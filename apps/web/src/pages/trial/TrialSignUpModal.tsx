@@ -15,7 +15,7 @@ export function TrialSignUpModal({ open, onClose }: TrialSignUpModalProps) {
           Garder ton score ?
         </h2>
         <p className="muted" style={{ margin: 0 }}>
-          Inscris-toi pour sauvegarder ton score et grimper dans le ladder.
+          Inscris-toi pour sauvegarder ton score et grimper au classement.
         </p>
       </div>
       <div className="trial-modal-actions">
