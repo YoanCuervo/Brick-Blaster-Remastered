@@ -8,6 +8,8 @@ import {
   playerCardQuery,
   playerCardReply,
   profileReply,
+  type ScoreTables,
+  scoreTablesReply,
 } from "@brick-blaster/contracts";
 import type { FastifyInstance } from "fastify";
 import { clearSessionCookie, findSession } from "../auth/sessions";
@@ -32,6 +34,24 @@ export function scoreRoutes(app: FastifyInstance, deps: GameDeps): void {
       }
       const profile: Profile = { ...me, ...(await store.profile(session.userId)) };
       return profile;
+    },
+  );
+
+  app.get(
+    "/me/score-tables",
+    { schema: { response: { 200: scoreTablesReply, 401: errorReply } } },
+    async (req, res) => {
+      const session = await findSession(accounts, req, now());
+      const me = session && (await accounts.getMe(session.userId));
+      if (!session || !me) {
+        clearSessionCookie(res);
+        return res.code(401).send({ error: "unauthorized" });
+      }
+      const tables: ScoreTables = {
+        pseudo: me.pseudo,
+        tables: await store.scoreTables(session.userId),
+      };
+      return tables;
     },
   );
 

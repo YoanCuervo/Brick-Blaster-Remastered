@@ -93,7 +93,34 @@ export interface ScoreTables {
   id: ScoreTableId;
   load(id: ScoreTableId): ScoreEntry[];
   title(id: ScoreTableId): string;
+  /** A table of the website's server: the screen shows that one only. */
+  fixed?: boolean;
 }
+
+/** A row of a table the website's server keeps, best first. */
+export interface ServerScoreRow {
+  score: number;
+  level: number;
+  /** The account's pseudo. */
+  name: string;
+}
+
+/**
+ * The server's rows as the screen shows them: names through 0x408D3C like a typed one, cut to
+ * the name column, and the rows of the exe below the last game (null: none could be read).
+ */
+export function serverTable(rows: readonly ServerScoreRow[] | null): ScoreEntry[] {
+  const kept = (rows ?? []).slice(0, SCORE_ROWS).map((row) => ({
+    value: row.score,
+    text: entryText(row.score, row.level),
+    name: [...row.name.slice(0, NAME_LENGTH)]
+      .map((c) => nameChar(c) ?? " ")
+      .join("")
+      .padEnd(NAME_LENGTH),
+  }));
+  return [...kept, ...defaultScores().slice(kept.length)];
+}
+
 /** 0x408C41: the name column, 12 characters into the row. */
 const NAME_X = 0x12c;
 const CURSOR_W = 0xf;
@@ -216,7 +243,7 @@ export class ScoresScreen {
 
   /** A new entry stays on the table of its game. */
   get switchable(): boolean {
-    return this.tables !== null && this.rank === null;
+    return this.tables !== null && !this.tables.fixed && this.rank === null;
   }
 
   get tableId(): ScoreTableId | null {

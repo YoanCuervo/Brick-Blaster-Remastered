@@ -9,7 +9,9 @@ import {
   type PerDifficulty,
   type PlayerCard,
   type Profile,
+  SCORE_TABLE_ROWS,
   SHOWN_RANKS,
+  type ScoreTableRow,
   TICKS_PER_SECOND,
   WORLD_IDS,
   type WorldId,
@@ -42,6 +44,11 @@ export interface GameStore {
   profile(userId: number): Promise<Omit<Profile, "pseudo" | "pseudoChosen" | "avatar">>;
   leaderboard(difficulty: DifficultyId, userId: number | null): Promise<Leaderboard>;
   playerCard(pseudo: string, difficulty: DifficultyId): Promise<PlayerCard | null>;
+  /**
+   * The player's private score tables: unranked games that reached their end, best first and,
+   * on a tie, the newest above (0x408C24), SCORE_TABLE_ROWS per world and difficulty.
+   */
+  scoreTables(userId: number): Promise<Record<WorldId, PerDifficulty<ScoreTableRow[]>>>;
 
   cleanup(cutoffs: GameCleanupCutoffs): Promise<void>;
 }
@@ -112,13 +119,17 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
   const bestEntry = async (db: Queryable, userId: number, difficulty: number) => {
     const [row] = await rows(
       db,
-      "SELECT game_id, score FROM limbes_top WHERE user_id = ? AND difficulty = ? " +
-        "ORDER BY score DESC, game_id LIMIT 1",
+      "SELECT t.game_id, t.score, g.level FROM limbes_top t JOIN games g ON g.id = t.game_id " +
+        "WHERE t.user_id = ? AND t.difficulty = ? ORDER BY t.score DESC, t.game_id LIMIT 1",
       [userId, difficulty],
     );
     if (!row) return null;
     const score = Number(row["score"]);
-    return { score, rank: await rankOf(db, difficulty, Number(row["game_id"]), score) };
+    return {
+      score,
+      level: Number(row["level"]),
+      rank: await rankOf(db, difficulty, Number(row["game_id"]), score),
+    };
   };
 
   /** Ranked games played per player at a difficulty, left ones included. */
@@ -408,8 +419,9 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
     async leaderboard(difficulty, userId) {
       const top = await rows(
         pool,
-        "SELECT t.user_id, t.score, u.pseudo, u.avatar FROM limbes_top t " +
-          "JOIN users u ON u.id = t.user_id WHERE t.difficulty = ? " +
+        "SELECT t.user_id, t.score, g.level, u.pseudo, u.avatar FROM limbes_top t " +
+          "JOIN users u ON u.id = t.user_id JOIN games g ON g.id = t.game_id " +
+          "WHERE t.difficulty = ? " +
           `ORDER BY t.score DESC, t.game_id LIMIT ${SHOWN_RANKS}`,
         [difficulty],
       );
@@ -423,6 +435,7 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
         pseudo: String(r["pseudo"]),
         avatar: r["avatar"] === null ? null : Number(r["avatar"]),
         score: Number(r["score"]),
+        level: Number(r["level"]),
         gamesPlayed: counts.get(Number(r["user_id"])) ?? 0,
       }));
       let me: LeaderboardEntry | null = null;
@@ -433,6 +446,7 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
           pseudo: String(u!["pseudo"]),
           avatar: u!["avatar"] === null ? null : Number(u!["avatar"]),
           score: mine.score,
+          level: mine.level,
           gamesPlayed: counts.get(userId!) ?? 0,
         };
       }
@@ -455,6 +469,29 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
         score: Number(row["score"]),
         gamesPlayed: (await rankedCounts([id], difficulty)).get(id) ?? 0,
       };
+    },
+
+    async scoreTables(userId) {
+      // Served by games_user_mode (user_id, world, difficulty, ranked, score).
+      const kept = await rows(
+        pool,
+        "SELECT world, difficulty, score, level FROM (SELECT world, difficulty, score, level, " +
+          "ROW_NUMBER() OVER (PARTITION BY world, difficulty " +
+          "ORDER BY score DESC, ended_at DESC, id DESC) AS place FROM games " +
+          `WHERE user_id = ? AND ranked = FALSE AND ${SCORED}) unranked ` +
+          `WHERE place <= ${SCORE_TABLE_ROWS} ORDER BY world, difficulty, place`,
+        [userId],
+      );
+      return Object.fromEntries(
+        WORLD_IDS.map((w) => [
+          w,
+          triple((d) =>
+            kept
+              .filter((r) => r["world"] === w && Number(r["difficulty"]) === d)
+              .map((r) => ({ score: Number(r["score"]), level: Number(r["level"]) })),
+          ),
+        ]),
+      ) as Record<WorldId, PerDifficulty<ScoreTableRow[]>>;
     },
 
     async cleanup(c) {

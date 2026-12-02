@@ -185,15 +185,16 @@ describe.skipIf(!migrated)("the game store on MySQL", () => {
     const nova = await newUser("d");
     const kasso = await newUser("e");
     expect((await play(nova, TOP + 5)).rank).toBe(1);
-    expect((await play(kasso, TOP + 9)).rank).toBe(1);
+    const limbesHard = { world: "limbes", difficulty: 2, ranked: true } as const;
+    expect((await play(kasso, TOP + 9, limbesHard, { level: 7 })).rank).toBe(1);
     expect((await play(kasso, TOP + 5)).rank).toBe(3);
-    await play(nova, TOP + 1, { world: "limbes", difficulty: 2, ranked: true }, { kind: "left" });
+    await play(nova, TOP + 1, limbesHard, { kind: "left" });
 
     const board = await store.leaderboard(2, nova);
     expect(board.entries.slice(0, 3)).toEqual([
-      { rank: 1, pseudo: `e${tag}`, avatar: null, score: TOP + 9, gamesPlayed: 2 },
-      { rank: 2, pseudo: `d${tag}`, avatar: null, score: TOP + 5, gamesPlayed: 2 },
-      { rank: 3, pseudo: `e${tag}`, avatar: null, score: TOP + 5, gamesPlayed: 2 },
+      { rank: 1, pseudo: `e${tag}`, avatar: null, score: TOP + 9, level: 7, gamesPlayed: 2 },
+      { rank: 2, pseudo: `d${tag}`, avatar: null, score: TOP + 5, level: 4, gamesPlayed: 2 },
+      { rank: 3, pseudo: `e${tag}`, avatar: null, score: TOP + 5, level: 4, gamesPlayed: 2 },
     ]);
     expect(board.me).toEqual(board.entries[1]);
     expect((await store.leaderboard(2, null)).me).toBeNull();
@@ -205,6 +206,38 @@ describe.skipIf(!migrated)("the game store on MySQL", () => {
       gamesPlayed: 2,
     });
     expect(await store.playerCard(`d${tag}`, 1)).toBeNull();
+  });
+
+  it("gives the private score tables: unranked ends only, newest first on a tie, 15 each", async () => {
+    const userId = await newUser("i");
+    const other = await newUser("j");
+    const arcadeEasy = { world: "arcade", difficulty: 0, ranked: false } as const;
+    const ended = (minute: number) => ({
+      endedAt: at(`2099-11-17T13:${String(minute).padStart(2, "0")}:00.000Z`),
+    });
+    for (let i = 0; i < 16; i++) await play(userId, 1_000 + i * 10, arcadeEasy, ended(i));
+    await play(userId, 1_150, arcadeEasy, { level: 9, ...ended(30) });
+    await play(userId, 1_150, arcadeEasy, { level: 8, ...ended(20) });
+    await play(userId, 5_000, arcadeEasy, { kind: "left" });
+    await play(userId, 7_000, arcadeEasy, { kind: "finished", level: 50 });
+    // Medium: the other tests count the ranked entries of easy and hard.
+    await play(userId, 6_000, { world: "limbes", difficulty: 1, ranked: true });
+    await play(userId, 3_000, { world: "limbes", difficulty: 1, ranked: false });
+    await play(other, 9_000, arcadeEasy);
+
+    const tables = await store.scoreTables(userId);
+    const arcade = tables.arcade[0];
+    expect(arcade).toHaveLength(15);
+    expect(arcade.slice(0, 4)).toEqual([
+      { score: 7_000, level: 50 },
+      { score: 1_150, level: 9 },
+      { score: 1_150, level: 8 },
+      { score: 1_150, level: 4 },
+    ]);
+    expect(arcade[14]).toEqual({ score: 1_040, level: 4 });
+    expect(tables.limbes).toEqual([[], [{ score: 3_000, level: 4 }], []]);
+    expect(tables.espace).toEqual([[], [], []]);
+    expect(tables.arcade.slice(1)).toEqual([[], []]);
   });
 
   it("keeps the best 1000 of a difficulty, and the logs of those only", async () => {

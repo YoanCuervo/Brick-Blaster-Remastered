@@ -5,6 +5,7 @@ import { GameFrame, type GameStart } from "../../components/GameFrame";
 import { GameOutcomeLine } from "../../components/GameOutcomeLine";
 import { PageLayout } from "../../components/PageLayout";
 import { useAccountSettings } from "../../hooks/useAccountSettings";
+import { useScoreTables } from "../../hooks/useScoreTables";
 import { SITE_WORLDS, useServerGames, type EngineGame } from "../../hooks/useServerGames";
 import { Link, navigate } from "../../router";
 import { ROUTES, WORLD_PARAMS, difficultyParam, signInUrl } from "../../routes";
@@ -59,13 +60,18 @@ export function Play() {
   }, []);
 
   // Every game of the page is the one chosen: a ranked game stays ranked after a game over.
-  const games = useServerGames(async ({ world, difficulty }: EngineGame) => {
-    const site = SITE_WORLDS[world];
-    const ranked = chosen?.ranked === true && site === "limbes" && difficulty === chosen.difficulty;
-    const reply = await startGame({ world: site, difficulty, ranked });
+  const isRanked = ({ world, difficulty }: EngineGame) =>
+    chosen?.ranked === true && SITE_WORLDS[world] === "limbes" && difficulty === chosen.difficulty;
+  const games = useServerGames(async (game: EngineGame) => {
+    const reply = await startGame({
+      world: SITE_WORLDS[game.world],
+      difficulty: game.difficulty,
+      ranked: isRanked(game),
+    });
     if (!reply.ok && reply.error === "unauthorized") signInAgain();
     return reply;
   });
+  const tables = useScoreTables(games.replayed, isRanked);
   const settings = useAccountSettings();
 
   if (!chosen) return null;
@@ -84,7 +90,13 @@ export function Play() {
       <div className="play">
         {signedIn && (
           <GameFrame
-            game={{ start, newSeed: games.newSeed, onGameEnd: games.onGameEnd, ...settings }}
+            game={{
+              start,
+              newSeed: games.newSeed,
+              onGameEnd: games.onGameEnd,
+              loadScoreTables: tables.loadScoreTables,
+              ...settings,
+            }}
             info={
               <>
                 <span>{chosen.ranked ? "Limbes classé" : worldName(chosen.world)}</span>

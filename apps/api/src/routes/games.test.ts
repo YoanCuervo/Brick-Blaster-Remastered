@@ -309,6 +309,86 @@ describe("the Limbes leaderboard", () => {
     expect((await call(t, "GET", "/players/Nova%20Krak?difficulty=0")).statusCode).toBe(404);
     expect((await call(t, "GET", "/players/Personne?difficulty=1")).statusCode).toBe(404);
   });
+
+  it("gives the level of each entry", async () => {
+    const t = testApp();
+    const cookie = await signedIn(t);
+    const game = await start(t, cookie);
+    t.clock.advance(5 * ONE_MINUTE);
+    t.replay = async () => ({ ...DEFAULT_OUTCOME, level: 12 });
+    await send(t, game, { cookie });
+    const board = (await call(t, "GET", "/leaderboard/1", { cookie })).json();
+    expect(board.entries[0]).toMatchObject({ score: 12_000, level: 12 });
+    expect(board.me).toMatchObject({ score: 12_000, level: 12 });
+  });
+});
+
+describe("the private score tables", () => {
+  const arcadeHard = { world: "arcade", difficulty: 2, ranked: false } as const;
+
+  it("need a session", async () => {
+    const t = testApp();
+    const res = await call(t, "GET", "/me/score-tables");
+    expect(res.statusCode).toBe(401);
+    expect(res.json()).toEqual({ error: "unauthorized" });
+  });
+
+  it("hold the player's unranked ends only, best first, the newest above on a tie", async () => {
+    const t = testApp();
+    const nova = await signedIn(t);
+    const kasso = await signedIn(t, "kasso@exemple.fr");
+    await play(t, nova, 4_000, arcadeHard);
+    await play(t, nova, 4_000, arcadeHard);
+    await play(t, nova, 8_000, arcadeHard);
+    // Ranked, left, or another player's: none of them enters.
+    await play(t, nova, 9_000, { world: "limbes", difficulty: 2, ranked: true });
+    await play(t, kasso, 7_000, arcadeHard);
+    const left = await start(t, nova, arcadeHard);
+    t.clock.advance(5 * ONE_MINUTE);
+    t.replay = async () => ({ ...DEFAULT_OUTCOME, kind: "left", score: 99_000 });
+    expect((await send(t, left, { cookie: nova })).statusCode).toBe(200);
+    // The newest of the two 4000 games ended at level 6.
+    const games = [...t.games.games.values()].filter((g) => g.outcome?.score === 4_000);
+    games.at(-1)!.outcome!.level = 6;
+
+    const res = await call(t, "GET", "/me/score-tables", { cookie: nova });
+    expect(res.statusCode).toBe(200);
+    const { pseudo, tables } = res.json();
+    expect(pseudo).toBe((await call(t, "GET", "/me/profile", { cookie: nova })).json().pseudo);
+    expect(tables.arcade).toEqual([
+      [],
+      [],
+      [
+        { score: 8_000, level: 3 },
+        { score: 4_000, level: 6 },
+        { score: 4_000, level: 3 },
+      ],
+    ]);
+    expect(tables.limbes).toEqual([[], [], []]);
+    expect(tables.espace).toEqual([[], [], []]);
+    const theirs = (await call(t, "GET", "/me/score-tables", { cookie: kasso })).json();
+    expect(theirs.tables.arcade[2]).toEqual([{ score: 7_000, level: 3 }]);
+  });
+
+  it("stop at 15 rows per world and difficulty", async () => {
+    const t = testApp();
+    const cookie = await signedIn(t);
+    for (let i = 0; i < 20; i++) {
+      const id = (await t.games.startGame(
+        { userId: 1 },
+        { ...arcadeHard, seed: i, startedAt: t.clock.now },
+      ))!;
+      await t.games.endGame(
+        id,
+        { ...DEFAULT_OUTCOME, score: 100 * i, endedAt: t.clock.now },
+        Buffer.from("log"),
+      );
+    }
+    const { tables } = (await call(t, "GET", "/me/score-tables", { cookie })).json();
+    expect(tables.arcade[2]).toHaveLength(15);
+    expect(tables.arcade[2][0].score).toBe(1_900);
+    expect(tables.arcade[2][14].score).toBe(500);
+  });
 });
 
 describe("the trial game", () => {

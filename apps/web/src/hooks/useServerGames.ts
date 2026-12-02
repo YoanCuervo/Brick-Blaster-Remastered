@@ -30,6 +30,8 @@ export function useServerGames(start: (game: EngineGame) => Promise<Reply<StartG
   const [outcome, setOutcome] = useState<GameOutcome | null>(null);
   /** The game being played: the engine plays one at a time. */
   const gameId = useRef<number | null>(null);
+  /** The last log sent, done once the server has replayed it, accepted or not. */
+  const lastLog = useRef<Promise<unknown>>(Promise.resolve());
 
   const newSeed = async (game: EngineGame): Promise<number> => {
     gameId.current = null;
@@ -48,12 +50,15 @@ export function useServerGames(start: (game: EngineGame) => Promise<Reply<StartG
     if (report.log === null || id === null) return;
     gameId.current = null;
     setOutcome({ state: "checking" });
-    void sendLog(id, report.log).then((reply) =>
+    lastLog.current = sendLog(id, report.log).then((reply) =>
       setOutcome(
         reply.ok ? { state: "done", result: reply.data } : { state: "failed", error: reply.error },
       ),
     );
   };
 
-  return { newSeed, onGameEnd, outcome };
+  /** Resolves once the last game sent is replayed: only then is it in the score tables. */
+  const replayed = (): Promise<void> => lastLog.current.then(() => undefined);
+
+  return { newSeed, onGameEnd, outcome, replayed };
 }

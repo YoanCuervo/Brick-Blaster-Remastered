@@ -4,6 +4,7 @@ import {
   type LeaderboardEntry,
   PROFILE_GAMES,
   type Profile,
+  SCORE_TABLE_ROWS,
   SHOWN_RANKS,
   TICKS_PER_SECOND,
   WORLD_IDS,
@@ -53,6 +54,7 @@ export function memoryGames(accounts: MemoryAccounts): MemoryGames {
       pseudo: user.pseudo,
       avatar: user.avatar,
       score: g.outcome.score,
+      level: g.outcome.level,
       gamesPlayed: rankedCount(user.id, g.difficulty),
     };
   };
@@ -207,6 +209,23 @@ export function memoryGames(accounts: MemoryAccounts): MemoryGames {
       if (!entry) return null;
       const { pseudo: name, avatar, score, gamesPlayed } = entryOf(entry, 0);
       return { pseudo: name, avatar, score, gamesPlayed };
+    },
+
+    async scoreTables(userId) {
+      const table = (w: string, d: number) =>
+        ended(userId)
+          .filter((g) => g.world === w && g.difficulty === d && !g.ranked && scored(g))
+          .sort(
+            (a, b) =>
+              b.outcome!.score - a.outcome!.score ||
+              b.outcome!.endedAt.getTime() - a.outcome!.endedAt.getTime() ||
+              b.id - a.id,
+          )
+          .slice(0, SCORE_TABLE_ROWS)
+          .map((g) => ({ score: g.outcome!.score, level: g.outcome!.level }));
+      return Object.fromEntries(
+        WORLD_IDS.map((w) => [w, [table(w, 0), table(w, 1), table(w, 2)]]),
+      ) as unknown as Awaited<ReturnType<GameStore["scoreTables"]>>;
     },
 
     async cleanup(c) {

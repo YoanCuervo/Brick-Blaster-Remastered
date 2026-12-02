@@ -217,6 +217,8 @@ export interface LeaderboardEntry {
   avatar: number | null;
   /** The score of this entry: a player may hold several. */
   score: number;
+  /** Level reached by the game of this entry. */
+  level: number;
   /** The player's ranked games at this difficulty. */
   gamesPlayed: number;
 }
@@ -229,13 +231,14 @@ export interface Leaderboard {
 
 const entry = {
   type: "object",
-  required: ["rank", "pseudo", "avatar", "score", "gamesPlayed"],
+  required: ["rank", "pseudo", "avatar", "score", "level", "gamesPlayed"],
   additionalProperties: false,
   properties: {
     rank: int,
     pseudo: { type: "string" },
     avatar: intOrNull,
     score: int,
+    level: int,
     gamesPlayed: int,
   },
 } as const;
@@ -293,4 +296,47 @@ export const playerCardReply = {
   required: ["pseudo", "avatar", "score", "gamesPlayed"],
   additionalProperties: false,
   properties: { pseudo: { type: "string" }, avatar: intOrNull, score: int, gamesPlayed: int },
+} as const;
+
+/** Rows of a score table of the game, as in the .scr file (BRICK_BLASTER_ANALYSE.md). */
+export const SCORE_TABLE_ROWS = 15;
+
+export interface ScoreTableRow {
+  score: number;
+  level: number;
+}
+
+/**
+ * GET /api/me/score-tables: the player's private tables, one per world and difficulty, best
+ * first. Only unranked games that reached their end count; every name is `pseudo`.
+ */
+export interface ScoreTables {
+  pseudo: string;
+  tables: Record<WorldId, PerDifficulty<readonly ScoreTableRow[]>>;
+}
+
+const scoreTable = {
+  type: "array",
+  maxItems: SCORE_TABLE_ROWS,
+  items: {
+    type: "object",
+    required: ["score", "level"],
+    additionalProperties: false,
+    properties: { score: int, level: int },
+  },
+} as const;
+
+export const scoreTablesReply = {
+  type: "object",
+  required: ["pseudo", "tables"],
+  additionalProperties: false,
+  properties: {
+    pseudo: { type: "string" },
+    tables: {
+      type: "object",
+      required: [...WORLD_IDS],
+      additionalProperties: false,
+      properties: Object.fromEntries(WORLD_IDS.map((w) => [w, triple(scoreTable)])),
+    },
+  },
 } as const;
