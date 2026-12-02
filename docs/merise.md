@@ -1,6 +1,6 @@
 # Modèle de données — méthode Merise
 
-Schéma MySQL de l'API (`apps/api`). Les tables des comptes (§ 1 à 5) reprennent exactement `apps/api/migrations/0001_create_accounts.sql`, celles des parties, scores et stats (§ 6) `0002_create_games.sql`, tirées de [`cadrage.md`](cadrage.md) (§ Scores et classements, § Stats). Les réglages (§ 7) sont deux colonnes de `users` ajoutées par `0003_add_user_settings.sql` ; la date de dernière activité et l'avertissement avant suppression des comptes inactifs (§ 9) sont deux colonnes de `users` ajoutées par `0004_track_account_activity.sql` ; les avatars personnels (§ 8) sont prévus.
+Schéma MySQL de l'API (`apps/api`). Les tables des comptes (§ 1 à 5) reprennent exactement `apps/api/migrations/0001_create_accounts.sql`, celles des parties, scores et stats (§ 6) `0002_create_games.sql`, tirées de [`cadrage.md`](cadrage.md) (§ Scores et classements, § Stats). Les réglages (§ 7) sont deux colonnes de `users` ajoutées par `0003_add_user_settings.sql` ; la date de dernière activité et l'avertissement avant suppression des comptes inactifs (§ 9) sont deux colonnes de `users` ajoutées par `0004_track_account_activity.sql` ; `0005_solo_bests_only.sql` reconstruit `player_bests` sans les parties classées (§ 6, remarque 8) ; les avatars personnels (§ 8) sont prévus.
 
 Base : MySQL 8.0, InnoDB, jeu de caractères par défaut `utf8mb4`, collation `utf8mb4_0900_ai_ci`. Toutes les dates sont écrites en UTC par l'API (le pilote est réglé sur `timezone: "Z"`, `apps/api/src/db.ts`) ; MySQL ne l'impose pas.
 
@@ -193,7 +193,7 @@ Implémenté : le MPD reprend exactement `apps/api/migrations/0002_create_games.
 - RG4. Espace et arcade : tables privées par monde et par difficulté, visibles du seul joueur.
 - RG5. Limbes classé : un classement par difficulté, partagé ; plusieurs entrées par joueur ; la base en garde les 1000 meilleures, le site affiche les 100 premières. À score égal, la partie la plus ancienne passe devant.
 - RG6. Le journal d'entrées n'est gardé que pour les parties du top 1000 du Limbes ; il disparaît quand la partie en sort.
-- RG7. Une ligne de compteurs par joueur, mise à jour à chaque partie : parties jouées, temps total, niveau maximal, briques cassées, vies perdues ; et une ligne de meilleur score par monde et difficulté joués.
+- RG7. Une ligne de compteurs par joueur, mise à jour à chaque partie : parties jouées, temps total, niveau maximal, briques cassées, vies perdues ; et une ligne de meilleur score par monde et difficulté joués hors partie classée : le Limbes classé a son propre classement (RG5).
 - RG8. Une partie jamais envoyée est supprimée 12 heures après son lancement ; lancer une partie supprime celle que le joueur n'a pas envoyée.
 
 ### Dictionnaire de données
@@ -213,7 +213,7 @@ Implémenté : le MPD reprend exactement `apps/api/migrations/0002_create_games.
 | lancée le, finie le | | dates | |
 | journal | `ReplayLog` en JSON compressé (gzip) | binaire | top 1000 du Limbes seulement |
 | parties jouées, temps de jeu, niveau max | Cumuls du joueur | entiers | |
-| meilleur score | Par joueur, monde et difficulté | entier | parties classées comprises, quittées exclues |
+| meilleur score | Par joueur, monde et difficulté | entier | parties classées et quittées exclues |
 
 ### MCD
 
@@ -374,6 +374,7 @@ Toutes les colonnes sont `NOT NULL` sauf celles marquées `NULL`. Les tables ne 
 5. **Briques et vies par partie.** Gardées sur la ligne de la partie, pas seulement dans les cumuls : la partie d'essai les apporte au compte à l'inscription.
 6. **RGPD.** Aucune IP en base : la limite par IP des lancements et des journaux vit en mémoire. Les journaux, qui décrivent le jeu d'une personne tick par tick, ne sont gardés que pour le top 1000 du Limbes (finalité : revérifier un score affiché publiquement). Un essai non converti disparaît en 24 heures. Jugé conforme par l'audit `/conform-cnil` du 22/11/2026 (points A1, A2 et C1).
 7. **Assumé.** `games.id` reste un `BIGINT AUTO_INCREMENT`, donc prévisible (point F11 de l'audit `/conform-cnil` du 22/11/2026, `docs/audits/audit-cnil.md`). Seul le joueur reçoit le numéro de sa partie, au lancement (`POST /api/games`, `POST /api/trial`, réponse `{ id, seed }`), et il ne sert qu'à envoyer le journal (`POST /api/games/:id/log`). Cette route vérifie que la partie appartient à la session ou à l'essai en cours (`ownGame`, `apps/api/src/routes/games.ts`). Une partie d'un autre répond 404, comme une partie qui n'existe pas. Le classement, la carte joueur et le profil ne l'exposent pas, et aucune page du site ne le met dans son URL. Essayer un autre numéro ne donne donc accès à rien : on n'en tire que l'ordre de grandeur du nombre de parties lancées, qui n'est pas une donnée personnelle. L'ordre des numéros sert aussi au classement : à score égal, la partie la plus ancienne passe devant (RG5, `ORDER BY score DESC, game_id`, index `limbes_top_rank`). Un identifiant aléatoire demanderait de migrer une clé reprise par `limbes_top` et `replay_logs`, de stocker une date dans `limbes_top` pour départager les scores égaux, et d'utiliser un index moins compact. Il faudrait aussi changer les contrats, le site et les tests, sans gain de sécurité.
+8. **Meilleurs scores solo.** `player_bests` ne retient que les parties non classées : une partie classée entre dans `limbes_top` et dans le record classé du profil, pas dans le tableau des meilleurs scores, que le cadrage réserve aux tables solo par monde et difficulté (§ Scores et classements). Les compteurs de `player_stats` comptent toutes les parties, classées comprises. La règle a d'abord compté les parties classées : `0005_solo_bests_only.sql` reconstruit la table à partir de `games` (non classées, finies par game over ou au dernier niveau).
 
 ## 7. Réglages
 

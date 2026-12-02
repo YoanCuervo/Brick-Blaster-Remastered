@@ -136,7 +136,10 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
     return counts;
   };
 
-  /** Counters and best scores of the game's owner, inside the caller's transaction. */
+  /**
+   * Counters of the game's owner, every game counted, and their solo best scores: a ranked game
+   * belongs to the Limbes leaderboard only. Inside the caller's transaction.
+   */
   const addToPlayer = async (db: Queryable, userId: number, game: GameForPlayer) => {
     await run(
       db,
@@ -149,7 +152,7 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
         "lives_lost = player_stats.lives_lost + new.lives_lost",
       [userId, game.durationTicks, game.level, game.bricksBroken, game.livesLost],
     );
-    if (game.kind === "left") return;
+    if (game.kind === "left" || game.ranked) return;
     await run(
       db,
       "INSERT INTO player_bests (user_id, world, difficulty, best_score) VALUES (?, ?, ?, ?) " +
@@ -312,8 +315,8 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
       await transaction(null, async (db) => {
         const [row] = await rows(
           db,
-          "SELECT id, world, difficulty, status, score, level, duration_ticks, bricks_broken, " +
-            "lives_lost FROM games WHERE trial_hash = ? FOR UPDATE",
+          "SELECT id, world, difficulty, ranked, status, score, level, duration_ticks, " +
+            "bricks_broken, lives_lost FROM games WHERE trial_hash = ? FOR UPDATE",
           [trialHash],
         );
         if (row && row["status"] !== "started") {
@@ -325,6 +328,7 @@ export function createMysqlGameStore(pool: mysql.Pool): GameStore {
             kind: row["status"] as GameEndKind,
             world: row["world"] as WorldId,
             difficulty: Number(row["difficulty"]),
+            ranked: Boolean(row["ranked"]),
             score: Number(row["score"]),
             level: Number(row["level"]),
             durationTicks: Number(row["duration_ticks"]),
@@ -467,6 +471,7 @@ interface GameForPlayer {
   kind: GameEndKind;
   world: WorldId;
   difficulty: number;
+  ranked: boolean;
   score: number;
   level: number;
   durationTicks: number;

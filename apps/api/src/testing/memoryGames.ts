@@ -148,7 +148,7 @@ export function memoryGames(accounts: MemoryAccounts): MemoryGames {
           w,
           ([0, 1, 2] as const).map((d) => {
             const scores = mine
-              .filter((g) => g.world === w && g.difficulty === d && scored(g))
+              .filter((g) => g.world === w && g.difficulty === d && !g.ranked && scored(g))
               .map((g) => g.outcome!.score);
             return scores.length > 0 ? Math.max(...scores) : null;
           }),
