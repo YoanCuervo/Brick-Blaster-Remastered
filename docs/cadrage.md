@@ -107,7 +107,7 @@ Le journal d'entrées note ce que le moteur reçoit à chaque tick (déplacement
 | Mesure | Détail |
 |---|---|
 | Mots de passe | Hachés avec scrypt (paramètres au § Comptes), jamais journalisés. Passage à argon2id prévu quand `crypto.argon2` sera stable dans Node, re-hachage à la connexion. |
-| Session | Stockée côté serveur dans MySQL. Le cookie ne porte qu'un identifiant aléatoire : `HttpOnly`, `Secure`, `SameSite=Strict`. Expire après 7 jours d'inactivité, 30 jours au plus. Toutes les sessions sont révoquées au changement de mot de passe. Pas de jeton lisible par le front. |
+| Session | Stockée côté serveur dans MySQL. Le cookie ne porte qu'un identifiant aléatoire : `HttpOnly`, `Secure`, `SameSite=Strict`. Expire après 7 jours d'inactivité, 30 jours au plus ; renouvelée quand une partie est lancée dans ses dernières 24 heures, pour qu'aucune partie ne perde sa session. Toutes les sessions sont révoquées au changement de mot de passe. Pas de jeton lisible par le front. |
 | Validation | Chaque route de l'API valide son entrée contre un schéma (types, longueurs, champs en trop rejetés). Toute autorisation se décide côté serveur. |
 | Limitation de débit | Nombre de requêtes par IP et par minute plafonné sur l'inscription, la connexion, le mot de passe oublié et l'envoi de parties. |
 | Verrouillage progressif | Après 5 échecs de connexion sur un compte, délai croissant (1, 5, puis 15 minutes). Jamais de blocage définitif, qui permettrait de bloquer le compte d'un autre. |
