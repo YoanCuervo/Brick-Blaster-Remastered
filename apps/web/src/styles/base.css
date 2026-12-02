@@ -517,3 +517,13 @@ button.link {
     padding: 0 16px 24px;
   }
 }
+
+/* The 72px wordmark plus a top-bar button is wider than a phone screen. */
+@media (max-width: 480px) {
+  .topbar {
+    gap: 12px;
+  }
+  .wordmark img {
+    height: 48px;
+  }
+}

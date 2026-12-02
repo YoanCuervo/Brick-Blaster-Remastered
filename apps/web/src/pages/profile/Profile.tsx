@@ -357,7 +357,11 @@ export function ProfilePage() {
             </svg>
             <span className="profile-download-text">
               Télécharger pour Windows
-              <span className="muted">.exe, avec le mode coop</span>
+              {DOWNLOAD_URL ? (
+                <span className="muted">.exe, avec le mode coop</span>
+              ) : (
+                <span className="subtle">Bientôt disponible</span>
+              )}
             </span>
           </a>
         </aside>

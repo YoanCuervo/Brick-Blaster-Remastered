@@ -521,9 +521,14 @@ a.profile-tile[href]:hover {
   align-items: center;
   text-align: center;
 }
-.profile-download-text .muted {
+.profile-download-text .muted,
+.profile-download-text .subtle {
   font-size: 12.2px;
   font-weight: 400;
+}
+.profile-download[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .profile-footer {
