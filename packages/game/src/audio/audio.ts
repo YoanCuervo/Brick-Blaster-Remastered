@@ -1,6 +1,6 @@
 import type { SoundName } from "../game/game";
 import { Music } from "./music";
-import { type MusicName, soundToPlay } from "./rules";
+import { type MusicName, soundToPlay, soundVolumeFor } from "./rules";
 import { Sfx } from "./sfx";
 
 /** Sound and music of the game, silent until the first user gesture allows the audio context. */
@@ -49,8 +49,10 @@ export class GameAudio {
     return this.music_.order;
   }
 
-  setMusicVolume(volume: number): void {
-    this.music_.setVolume(volume);
+  /** The music volume, which the sounds follow. */
+  setVolume(musicVolume: number): void {
+    this.music_.setVolume(musicVolume);
+    this.sfx.setVolume(soundVolumeFor(musicVolume));
   }
 
   /** To call after each tick, with the sounds that tick started. */

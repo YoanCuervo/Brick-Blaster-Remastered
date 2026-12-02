@@ -116,6 +116,15 @@ export function musicTrim(name: MusicName): number {
   return rms === undefined ? 1 : 10 ** ((MUSIC_TARGET_DB - rms) / 20);
 }
 
+/**
+ * Not in the original, whose menu bar only sets the music (0x401903) and leaves the sounds at
+ * their .usr volume: the one volume of the remake drives both. Twice the music volume, so the
+ * defaults give the original's pair (32, 64), and never above the original's 64.
+ */
+export function soundVolumeFor(musicVolume: number): number {
+  return Math.min(musicVolume * 2, MAX_VOLUME);
+}
+
 /** Gain of a sound under a module, 0x40C9E2: the volume product stops at 63/64. */
 export function soundGain(name: SoundName, moduleChannels: number, soundVolume: number): number {
   const own = HALF_VOLUME_SOUNDS.includes(name) ? MAX_VOLUME / 2 : MAX_VOLUME;

@@ -19,7 +19,9 @@ import {
   soundGain,
   soundPan,
   soundToPlay,
+  soundVolumeFor,
   voiceGain,
+  MAX_VOLUME,
 } from "./rules";
 
 describe("sound rules", () => {
@@ -62,6 +64,14 @@ describe("sound rules", () => {
     expect(soundGain("bounce", 6, 32)).toBeCloseTo((32 / 64) * (1 / 4));
     expect(soundGain("wall", 6, 32)).toBeCloseTo((16 / 64) * (1 / 4));
     expect(soundGain("bounce", 6, 0)).toBe(0);
+  });
+
+  it("gives the sounds twice the music volume, at most the original's 64", () => {
+    expect(soundVolumeFor(DEFAULT_MUSIC_VOLUME)).toBe(DEFAULT_SOUND_VOLUME);
+    expect(soundVolumeFor(0)).toBe(0);
+    expect(soundVolumeFor(16)).toBe(32);
+    expect(soundVolumeFor(62)).toBe(MAX_VOLUME);
+    expect(soundGain("bounce", 4, soundVolumeFor(0))).toBe(0);
   });
 
   it("pans the sound voice by the voice count of the module", () => {

@@ -30,7 +30,7 @@ interface GameSettingsProps {
   onChange: (change: Partial<Settings>) => void;
 }
 
-/** Mouse sensitivity then music volume of the running game, as two cells of its bar. */
+/** Mouse sensitivity then volume (music and sounds) of the running game, as two cells of its bar. */
 export function GameSettings({ settings, onChange }: GameSettingsProps) {
   // The volume to bring back after a mute; the default if the game started muted.
   const beforeMute = useRef(MAX_VOLUME / 2);
@@ -96,7 +96,7 @@ export function GameSettings({ settings, onChange }: GameSettingsProps) {
         <button
           type="button"
           className="game-setting-icon"
-          aria-label={volume > 0 ? "Couper la musique" : "Remettre la musique"}
+          aria-label={volume > 0 ? "Couper le son" : "Remettre le son"}
           disabled={disabled}
           onClick={toggleMute}
         >
@@ -109,7 +109,7 @@ export function GameSettings({ settings, onChange }: GameSettingsProps) {
           max={100}
           value={percent}
           disabled={disabled}
-          aria-label="Volume de la musique"
+          aria-label="Volume"
           aria-valuetext={`${percent} %`}
           style={{ "--fill": `${percent}%` } as CSSProperties}
           onChange={(event) => onChange({ musicVolume: fromPercent(Number(event.target.value)) })}
