@@ -65,6 +65,7 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH, Screen } from "./render/screen";
 import { ACTIVE_SKIN, type PlayerSkin, skinnedCapsule, skinnedFrame } from "./render/skin";
 import { ENDING_STEPS, Film } from "./ui/film";
 import { FinalScreen } from "./ui/final";
+import { type StopReason, leaveTarget } from "./ui/leave";
 import { type Arrow, Menu, type MenuEvent, withLimbesLabel } from "./ui/menu";
 import {
   type ScoreTableId,
@@ -89,6 +90,7 @@ import { Transition, quitVolume } from "./ui/transition";
 export type { Difficulty } from "./data/config";
 export type { World } from "./data/images";
 export type { KeptSettings, Settings } from "./ui/settings";
+export type { StopReason } from "./ui/leave";
 
 /** A game that ended, with what the server needs to replay it. */
 export interface GameEndReport {
@@ -113,6 +115,14 @@ export interface MountOptions {
    */
   waitForBegin?: boolean;
   /**
+   * False, with `start`: the engine never shows its menu. Where it would go back to it (a refused
+   * seed, Esc, the end of the world), it stops on a black screen, calls `onStop`, and
+   * `GameHandle.begin()` starts the same game again. True by default.
+   */
+  menu?: boolean;
+  /** Called once the game stopped on a black screen, with `menu: false`. */
+  onStop?: (reason: StopReason) => void;
+  /**
    * "window": the canvas takes the largest integer scale the window allows.
    * "host": the page sizes the canvas itself, by CSS.
    */
@@ -124,7 +134,8 @@ export interface MountOptions {
   /**
    * The seed of each solo game, from the website's server. With it, a game over no longer goes
    * on in the same engine: the next game is a new one with a seed of its own (docs/cadrage.md,
-   * Stack V2). A rejection goes back to the menu. Without it, the engine draws its own seeds.
+   * Stack V2). A rejection goes back to the menu, or stops with `menu: false`. Without it, the
+   * engine draws its own seeds.
    */
   newSeed?: (game: { world: World; difficulty: Difficulty }) => Promise<number>;
   /**
@@ -138,7 +149,10 @@ export interface MountOptions {
 
 /** What the page can do with a mounted game. */
 export interface GameHandle {
-  /** Launches the `start` game that `waitForBegin` held back; does nothing after that. */
+  /**
+   * Launches the `start` game that `waitForBegin` held back, or launches it again after a stop
+   * with `menu: false`; does nothing while a game runs.
+   */
   begin(): void;
   /** The settings in use, as the in-game menu shows them. */
   readonly settings: Readonly<Settings>;
@@ -155,6 +169,7 @@ export async function mountGame(
   options: MountOptions = {},
 ): Promise<GameHandle | null> {
   const signal = options.signal ?? new AbortController().signal;
+  const start = options.start;
   const listen = <E extends Event>(target: EventTarget, type: string, handler: (e: E) => void) =>
     target.addEventListener(type, handler as EventListener, { signal });
 
@@ -365,7 +380,7 @@ export async function mountGame(
   function updateSeed(): void {
     if (pendingSeed?.failed) {
       pendingSeed = null;
-      returnToMenu(false);
+      leave("seedRefused");
     } else if (pendingSeed?.seed !== undefined) {
       const { seed } = pendingSeed;
       pendingSeed = null;
@@ -410,6 +425,21 @@ export async function mountGame(
       onMusic: () => audio.playMusic(MENU_MUSIC),
     });
     startTransition(t, backToMenu);
+  }
+
+  /** Where a game ends for good: the menu, or a black screen handed to the page. */
+  function leave(reason: StopReason): void {
+    const target = leaveTarget(
+      { menu: options.menu ?? true, started: start !== undefined },
+      reason,
+    );
+    if (target.kind === "menu") return returnToMenu(target.waitRelease);
+    document.exitPointerLock();
+    // The music plays on: begin() starts the same world again.
+    startTransition(new Transition({ waitRelease: target.waitRelease }), () => {
+      setScene("waiting");
+      options.onStop?.(reason);
+    });
   }
 
   /** 0x408BB9, from a dark screen. The Transition after it starts with the wait for the release. */
@@ -620,7 +650,7 @@ export async function mountGame(
     if (gameKey === "Escape" && game.canLeave) {
       gameKey = null;
       reportEnd("left");
-      returnToMenu(true);
+      leave("left");
       return;
     }
     // 0x401F5C: fire, Space included, ends the demo once released; Esc does the same above.
@@ -717,7 +747,7 @@ export async function mountGame(
             openScores(
               backgroundAt(world, game.level),
               gameEntry(),
-              () => returnToMenu(true),
+              () => leave("finished"),
               game.coop,
             );
           }
@@ -793,7 +823,6 @@ export async function mountGame(
     unbindPointerLock();
     if (locked()) document.exitPointerLock();
   });
-  const start = options.start;
   if (start && options.waitForBegin) setScene("waiting");
   else if (start) startGame({ kind: "play", ...start, partner: null });
 

@@ -1,11 +1,13 @@
+import { useEffect, useState } from "react";
 import { startGame } from "../../api/games";
+import { checkSession } from "../../api/profile";
 import { GameFrame, type GameStart } from "../../components/GameFrame";
 import { GameOutcomeLine } from "../../components/GameOutcomeLine";
 import { PageLayout } from "../../components/PageLayout";
 import { useAccountSettings } from "../../hooks/useAccountSettings";
 import { SITE_WORLDS, useServerGames, type EngineGame } from "../../hooks/useServerGames";
-import { Link } from "../../router";
-import { ROUTES, WORLD_PARAMS, difficultyParam } from "../../routes";
+import { Link, navigate } from "../../router";
+import { ROUTES, WORLD_PARAMS, difficultyParam, signInUrl } from "../../routes";
 import { difficultyName, worldName } from "../profile/format";
 import "./Play.css";
 
@@ -18,7 +20,7 @@ interface Chosen {
   ranked: boolean;
 }
 
-/** The game chosen on the profile, from « ?monde=…&difficulte=…&classe=1 »; null opens the menu. */
+/** The game chosen on the profile, from « ?monde=…&difficulte=…&classe=1 »; null without one. */
 function readChoice(search: string): Chosen | null {
   const query = new URLSearchParams(search);
   const world = WORLD_PARAMS.find((w) => w === query.get("monde"));
@@ -28,19 +30,46 @@ function readChoice(search: string): Chosen | null {
   return { world, difficulty, ranked: world === "limbes" && query.get("classe") === "1" };
 }
 
+/** Sign-in, then back to this very game. */
+const signInAgain = () =>
+  navigate(signInUrl(window.location.pathname + window.location.search), { replace: true });
+
 export function Play() {
   const chosen = readChoice(window.location.search);
-  const start: GameStart | undefined = chosen
-    ? { world: ENGINE_WORLDS[chosen.world], difficulty: chosen.difficulty }
-    : undefined;
+  // The engine is only mounted once the session is known to be there.
+  const [signedIn, setSignedIn] = useState(false);
 
-  // The games that follow a ranked one, after a game over, stay ranked; the menu's do not.
-  const games = useServerGames(({ world, difficulty }: EngineGame) => {
+  useEffect(() => {
+    // The world and the difficulty are picked on the profile: the engine's menu stays hidden.
+    if (!chosen) {
+      navigate(ROUTES.profile, { replace: true });
+      return;
+    }
+    let live = true;
+    void checkSession().then((reply) => {
+      if (!live) return;
+      if (!reply.ok && reply.error === "unauthorized") signInAgain();
+      // An unreachable API still opens the frame: the first click shows its error.
+      else setSignedIn(true);
+    });
+    return () => {
+      live = false;
+    };
+    // Read once: a new choice is a new page load.
+  }, []);
+
+  // Every game of the page is the one chosen: a ranked game stays ranked after a game over.
+  const games = useServerGames(async ({ world, difficulty }: EngineGame) => {
     const site = SITE_WORLDS[world];
     const ranked = chosen?.ranked === true && site === "limbes" && difficulty === chosen.difficulty;
-    return startGame({ world: site, difficulty, ranked });
+    const reply = await startGame({ world: site, difficulty, ranked });
+    if (!reply.ok && reply.error === "unauthorized") signInAgain();
+    return reply;
   });
   const settings = useAccountSettings();
+
+  if (!chosen) return null;
+  const start: GameStart = { world: ENGINE_WORLDS[chosen.world], difficulty: chosen.difficulty };
 
   return (
     <PageLayout
@@ -53,26 +82,18 @@ export function Play() {
       }
     >
       <div className="play">
-        <GameFrame
-          game={{ start, newSeed: games.newSeed, onGameEnd: games.onGameEnd, ...settings }}
-          info={
-            <>
-              {chosen ? (
-                <>
-                  <span>{chosen.ranked ? "Limbes classé" : worldName(chosen.world)}</span>
-                  <span className="muted play-mode">{difficultyName(chosen.difficulty)}</span>
-                </>
-              ) : (
-                games.outcome === null && (
-                  <span className="subtle play-mode">
-                    Choisis ton monde et ta difficulté dans le menu du jeu.
-                  </span>
-                )
-              )}
-              <GameOutcomeLine outcome={games.outcome} />
-            </>
-          }
-        />
+        {signedIn && (
+          <GameFrame
+            game={{ start, newSeed: games.newSeed, onGameEnd: games.onGameEnd, ...settings }}
+            info={
+              <>
+                <span>{chosen.ranked ? "Limbes classé" : worldName(chosen.world)}</span>
+                <span className="muted play-mode">{difficultyName(chosen.difficulty)}</span>
+                <GameOutcomeLine outcome={games.outcome} />
+              </>
+            }
+          />
+        )}
       </div>
     </PageLayout>
   );

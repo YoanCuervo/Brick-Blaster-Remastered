@@ -2,7 +2,7 @@ import { gameErrorMessage, isSessionLost } from "../api/games";
 import type { GameOutcome } from "../hooks/useServerGames";
 import { formatScore } from "../pages/profile/format";
 import { Link } from "../router";
-import { ROUTES } from "../routes";
+import { signInUrl } from "../routes";
 
 /** The server's verdict on the last game, in the bar under the frame. */
 export function GameOutcomeLine({ outcome }: { outcome: GameOutcome | null }) {
@@ -21,7 +21,10 @@ export function GameOutcomeLine({ outcome }: { outcome: GameOutcome | null }) {
         {isSessionLost(outcome.error) && (
           <>
             {" "}
-            <Link className="link" to={ROUTES.signIn}>
+            <Link
+              className="link"
+              to={signInUrl(window.location.pathname + window.location.search)}
+            >
               Se connecter
             </Link>
           </>
