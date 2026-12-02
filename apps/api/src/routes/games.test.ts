@@ -263,7 +263,8 @@ describe("the Limbes leaderboard", () => {
       { rank: 2, record: 5_000 },
       { rank: 1, record: 99_000 },
     ]);
-    expect(profile.best.limbes).toEqual([null, 99_000, 99_000]);
+    // Ranked games stay out of the solo bests.
+    expect(profile.best.limbes).toEqual([null, 99_000, null]);
   });
 
   it("shows the top 100, keeps the top 1000 with their logs", async () => {

@@ -168,6 +168,19 @@ describe.skipIf(!migrated)("the game store on MySQL", () => {
     });
   });
 
+  it("counts a ranked game for the player, but keeps it out of the solo bests", async () => {
+    const userId = await newUser("h");
+    await play(userId, TOP + 7, { world: "limbes", difficulty: 1, ranked: true });
+    let profile = await store.profile(userId);
+    expect(profile.counters.gamesPlayed).toBe(1);
+    expect(profile.best.limbes).toEqual([null, null, null]);
+    expect(profile.ranked[1].record).toBe(TOP + 7);
+    await play(userId, 8_000, { world: "limbes", difficulty: 1, ranked: false });
+    profile = await store.profile(userId);
+    expect(profile.counters.gamesPlayed).toBe(2);
+    expect(profile.best.limbes).toEqual([null, 8_000, null]);
+  });
+
   it("ranks the Limbes, ties to the earlier game, with the player's line and card", async () => {
     const nova = await newUser("d");
     const kasso = await newUser("e");
