@@ -8,6 +8,7 @@ export class Sfx {
   private readonly panner: StereoPannerNode;
   private source: AudioBufferSourceNode | null = null;
   private channels = 4;
+  private volume = DEFAULT_SOUND_VOLUME;
 
   constructor(
     private readonly ctx: AudioContext,
@@ -31,13 +32,18 @@ export class Sfx {
     this.panner.pan.value = soundPan(channels);
   }
 
+  /** 0..64, from the next sound on. */
+  setVolume(volume: number): void {
+    this.volume = volume;
+  }
+
   play(name: SoundName): void {
     if (this.ctx.state !== "running") return;
     this.source?.stop();
     this.source = this.ctx.createBufferSource();
     this.source.buffer = this.buffers.get(name)!;
     this.source.connect(this.gain);
-    this.gain.gain.value = soundGain(name, this.channels, DEFAULT_SOUND_VOLUME);
+    this.gain.gain.value = soundGain(name, this.channels, this.volume);
     this.source.start();
   }
 }

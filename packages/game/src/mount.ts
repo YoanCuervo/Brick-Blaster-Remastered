@@ -209,7 +209,7 @@ export async function mountGame(
   const storage = browserStorage();
   const settings = keptSettings ? adoptSettings(storage, kept ?? null) : loadSettings(storage);
   const audio = new GameAudio(assets.sounds, signal);
-  audio.setMusicVolume(settings.musicVolume);
+  audio.setVolume(settings.musicVolume);
   /** Electron serves dist/ over app://. The desktop version stays with the original on these. */
   const desktop = location.protocol === "app:";
   const menuRenderer = new MenuRenderer(
@@ -600,13 +600,13 @@ export async function mountGame(
     const t = new Transition();
     const onTick = () => {
       volume = quitVolume(volume);
-      audio.setMusicVolume(volume);
+      audio.setVolume(volume);
     };
     startTransition(
       t,
       () => {
         window.close();
-        audio.setMusicVolume(settings.musicVolume);
+        audio.setVolume(settings.musicVolume);
         backToMenu();
       },
       onTick,
@@ -630,7 +630,7 @@ export async function mountGame(
   }
 
   function applySettings(): void {
-    audio.setMusicVolume(settings.musicVolume);
+    audio.setVolume(settings.musicVolume);
     mouse.sensitivity = settings.mouseSensitivity;
     saveSettings(storage, settings);
     options.onSettingsChange?.({ ...settings });
