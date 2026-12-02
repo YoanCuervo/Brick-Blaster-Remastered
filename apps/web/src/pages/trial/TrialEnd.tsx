@@ -1,98 +1,71 @@
-import { useState, type FormEvent } from "react";
+import { Laurel } from "../leaderboard/Laurel";
+import "../leaderboard/Leaderboard.css";
+import { formatScore } from "../profile/format";
+import { trialRivals, type ScoreRow } from "./trialRivals";
 
-interface ScoreRow {
-  name: string;
-  score: number;
+/** A table names the account's pseudo, which the trial player does not have yet. */
+const PLAYER_NAME = "TOI";
+const PODIUM = ["lb-gold", "lb-silver", "lb-bronze"] as const;
+
+function RankCell({ rank }: { rank: number }) {
+  return <td className="lb-rank">{rank <= PODIUM.length ? <Laurel rank={rank} /> : rank}</td>;
 }
-
-/** Invented rivals, so the trial table looks played and gives the player scores to beat. */
-const TABLE: readonly ScoreRow[] = [
-  { name: "NOVA", score: 48250 },
-  { name: "PIXELKID", score: 31900 },
-  { name: "MEGABRICK", score: 20400 },
-  { name: "ZORGLUB", score: 11750 },
-  { name: "RETROFAN", score: 5300 },
-];
-
-const formatScore = (score: number) => score.toLocaleString("fr-FR");
-const ordinal = (rank: number) => (rank === 1 ? "1re" : `${rank}e`);
 
 interface TrialEndProps {
   /** The server's score for the trial game. */
   score: number;
-  onSubmit: (name: string) => void;
+  /** The score enters a table only after sign-up (docs/cadrage.md, Parcours, Essayer). */
+  onSubmit: () => void;
 }
 
+/** The trial's table, in the look of the Limbes leaderboard. */
 export function TrialEnd({ score, onSubmit }: TrialEndProps) {
-  const table = TABLE;
-  const [name, setName] = useState("");
-  // A tie goes above the existing entry, as in the game (0x408C24).
-  const index = table.filter((row) => row.score > score).length;
-  const rank = index + 1;
-  const trimmed = name.trim();
+  const { above, below } = trialRivals(score);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (trimmed) onSubmit(trimmed);
-  };
-
-  const otherRow = (row: ScoreRow, at: number) => (
-    <tr key={at}>
-      <td className="trial-end-rank">{at}</td>
+  const rivalRow = (row: ScoreRow, rank: number) => (
+    <tr key={rank} className={PODIUM[rank - 1]}>
+      <RankCell rank={rank} />
       <th scope="row">{row.name}</th>
-      <td className="num">{formatScore(row.score)}</td>
+      <td>{formatScore(row.score)}</td>
     </tr>
   );
 
   return (
-    <form className="card trial-end" aria-labelledby="trial-end-title" onSubmit={submit}>
+    <section className="card trial-end" aria-labelledby="trial-end-title">
       <div className="trial-end-head">
         <p className="label label-gold">Espace · Moyen</p>
         <h1 id="trial-end-title" className="h2">
           Partie terminée
         </h1>
         <p className="muted" style={{ margin: 0 }}>
-          Ton score entre à la <strong className="gold">{ordinal(rank)} place</strong>. Écris ton
-          nom puis valide.
+          Ton score entre à la <strong className="gold">2e place</strong>. Inscris-toi pour
+          enregistrer ton score.
         </p>
       </div>
-      <table className="tbl">
+      <table className="lb trial-end-table">
         <thead>
           <tr>
             <th scope="col">Rang</th>
-            <th scope="col">Nom</th>
-            <th scope="col" className="num">
-              Score
-            </th>
+            <th scope="col">Joueur</th>
+            <th scope="col">Score</th>
           </tr>
         </thead>
         <tbody>
-          {table.slice(0, index).map((row, i) => otherRow(row, i + 1))}
-          <tr className="me">
-            <td className="trial-end-rank">{rank}</td>
+          {rivalRow(above, 1)}
+          <tr className="trial-end-me">
+            <RankCell rank={2} />
             <th scope="row">
-              <label htmlFor="trial-name" className="sr-only">
-                Ton nom
-              </label>
-              <input
-                id="trial-name"
-                className="input trial-end-name"
-                value={name}
-                maxLength={15}
-                autoComplete="off"
-                spellCheck={false}
-                autoFocus
-                onChange={(event) => setName(event.target.value)}
-              />
+              {PLAYER_NAME}
+              <span className="trial-end-tag">non enregistré</span>
             </th>
-            <td className="num">{formatScore(score)}</td>
+            <td>{formatScore(score)}</td>
           </tr>
-          {table.slice(index).map((row, i) => otherRow(row, rank + 1 + i))}
+          {below.map((row, i) => rivalRow(row, i + 3))}
         </tbody>
       </table>
-      <button className="btn btn-primary btn-lg trial-end-submit" type="submit" disabled={!trimmed}>
-        Valider
+      <button className="btn btn-primary btn-lg trial-end-submit" type="button" onClick={onSubmit}>
+        Enregistrer mon score
       </button>
-    </form>
+    </section>
   );
 }
