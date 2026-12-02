@@ -30,6 +30,8 @@ export interface GameSetup {
   onStop?: MountOptions["onStop"];
   /** The server's seed of each solo game (see MountOptions.newSeed). */
   newSeed?: MountOptions["newSeed"];
+  /** The server's score table after each solo game (see MountOptions.loadScoreTables). */
+  loadScoreTables?: MountOptions["loadScoreTables"];
   /** The settings kept on the account (see MountOptions.loadSettings). */
   loadSettings?: MountOptions["loadSettings"];
   onSettingsChange?: MountOptions["onSettingsChange"];
@@ -69,14 +71,17 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const onGameEnd = useRef(game?.onGameEnd);
   const onStop = useRef(game?.onStop);
   const newSeed = useRef(game?.newSeed);
+  const loadScoreTables = useRef(game?.loadScoreTables);
   const loadSettings = useRef(game?.loadSettings);
   const onSettingsChange = useRef(game?.onSettingsChange);
   const serverSeeds = game?.newSeed !== undefined;
+  const serverTables = game?.loadScoreTables !== undefined;
   const accountSettings = game?.loadSettings !== undefined;
   useEffect(() => {
     onGameEnd.current = game?.onGameEnd;
     onStop.current = game?.onStop;
     newSeed.current = game?.newSeed;
+    loadScoreTables.current = game?.loadScoreTables;
     loadSettings.current = game?.loadSettings;
     onSettingsChange.current = game?.onSettingsChange;
   });
@@ -139,6 +144,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
             onStop.current?.(reason);
           },
           newSeed: serverSeeds ? (setup) => newSeed.current!(setup) : undefined,
+          loadScoreTables: serverTables ? (setup) => loadScoreTables.current!(setup) : undefined,
           loadSettings: accountSettings ? () => loadSettings.current!() : undefined,
           onSettingsChange: (changed) => {
             setSettings(changed);
@@ -159,7 +165,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
         },
       );
     return () => controller.abort();
-  }, [hasGame, world, difficulty, serverSeeds, accountSettings]);
+  }, [hasGame, world, difficulty, serverSeeds, serverTables, accountSettings]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();

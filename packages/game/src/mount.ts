@@ -70,9 +70,11 @@ import { type Arrow, Menu, type MenuEvent, withLimbesLabel } from "./ui/menu";
 import {
   type ScoreTableId,
   ScoresScreen,
+  type ServerScoreRow,
   loadScores,
   saveScores,
   scoresKey,
+  serverTable,
   tableTitle,
 } from "./ui/scores";
 import {
@@ -91,6 +93,7 @@ export type { Difficulty } from "./data/config";
 export type { World } from "./data/images";
 export type { KeptSettings, Settings } from "./ui/settings";
 export type { StopReason } from "./ui/leave";
+export type { ServerScoreRow } from "./ui/scores";
 
 /** A game that ended, with what the server needs to replay it. */
 export interface GameEndReport {
@@ -143,6 +146,17 @@ export interface MountOptions {
    * before the game reads it; a rejection keeps localStorage's. Without it, localStorage only.
    */
   loadSettings?: () => Promise<KeptSettings | null>;
+  /**
+   * The score table of each solo game that reached its end, from the website's server, which
+   * replayed the game and names it after the account (docs/cadrage.md, Scores et classements).
+   * With it, the end of a game asks no name and writes nothing to localStorage: it shows this
+   * table, on a black screen until it comes, or the exe's table on a rejection. Coop games and
+   * the menu's visits keep the local tables.
+   */
+  loadScoreTables?: (game: {
+    world: World;
+    difficulty: Difficulty;
+  }) => Promise<readonly ServerScoreRow[]>;
   /** Called after each settings change in the menu, once localStorage has it. */
   onSettingsChange?: (settings: Settings) => void;
 }
@@ -223,6 +237,7 @@ export async function mountGame(
     | "transition"
     | "notice"
     | "seed"
+    | "table"
     | "waiting";
   let scene: Scene = "slides";
   let menu = newMenu();
@@ -369,6 +384,22 @@ export async function mountGame(
     );
   }
 
+  /** The score table of the game that just ended: rows undefined until it comes, null if it failed. */
+  let pendingTable: { rows?: readonly ServerScoreRow[] | null } | null = null;
+  let afterTable = () => {};
+
+  /** Asked at the end, after onGameEnd: the page sends the log first. */
+  function askTable(): void {
+    pendingTable = null;
+    if (!options.loadScoreTables || partner !== null) return;
+    const asked: { rows?: readonly ServerScoreRow[] | null } = {};
+    pendingTable = asked;
+    options.loadScoreTables({ world, difficulty }).then(
+      (rows) => (asked.rows = rows),
+      () => (asked.rows = null),
+    );
+  }
+
   /** Runs `then` with the seed of the next game, on a black screen until the server's is there. */
   function withSeed(then: (seed: number) => void): void {
     if (!pendingSeed) return then(Date.now() >>> 0);
@@ -449,13 +480,29 @@ export async function mountGame(
     leave: () => void,
     coop: boolean,
   ): void {
+    const asked = entry && pendingTable;
+    if (asked) {
+      if (asked.rows === undefined) {
+        afterTable = () => openScores(background, entry, leave, coop);
+        setScene("table");
+        return;
+      }
+      pendingTable = null;
+    }
     const ticks = musicTicks(SCORES_MUSIC);
     audio.playMusic(SCORES_MUSIC);
     scoresCoop = coop;
-    const load = (table: ScoreTableId | null) => loadScores(storage, scoresKey(table, coop));
-    const id = desktop ? null : { world, difficulty, coop };
     const title = (table: ScoreTableId) => tableTitle(table, menuTexts);
-    scores = new ScoresScreen(load(id), entry, ticks, id && { id, load, title });
+    if (asked) {
+      // The server already holds the game, with the pseudo for a name: nothing to enter.
+      const table = serverTable(asked.rows!);
+      const id = { world, difficulty };
+      scores = new ScoresScreen(table, null, ticks, { id, load: () => table, title, fixed: true });
+    } else {
+      const load = (table: ScoreTableId | null) => loadScores(storage, scoresKey(table, coop));
+      const id = desktop ? null : { world, difficulty, coop };
+      scores = new ScoresScreen(load(id), entry, ticks, id && { id, load, title });
+    }
     scoresBackground = background;
     afterScores = leave;
     setScene("scores");
@@ -763,6 +810,9 @@ export async function mountGame(
         case "seed":
           updateSeed();
           break;
+        case "table":
+          if (pendingTable?.rows !== undefined) afterTable();
+          break;
         case "waiting":
           break;
       }
@@ -778,7 +828,7 @@ export async function mountGame(
         applyFade(ctx, transition!.fade);
       } else if (scene === "slides") {
         drawSlide(ctx, show, assets.images, films);
-      } else if (scene === "seed" || scene === "waiting") {
+      } else if (scene === "seed" || scene === "table" || scene === "waiting") {
         black(ctx);
       } else if (scene === "film") {
         if (endFilm) films.draw(ctx, endFilm, endFilm.fade);
@@ -858,6 +908,7 @@ export async function mountGame(
       level: game.level,
       log: recorder?.log ?? null,
     });
+    if (kind !== "left") askTable();
   }
 
   function worldSheet(background: string): HTMLCanvasElement {

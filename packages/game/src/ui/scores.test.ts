@@ -17,6 +17,7 @@ import {
   saveScores,
   scoreRows,
   scoresKey,
+  serverTable,
   stepTable,
   tableTitle,
 } from "./scores";
@@ -369,5 +370,61 @@ describe("scores screen of the desktop version", () => {
     expect(s.rowsY).toBe(SCORES_POS.y);
     s.arrow("right");
     expect(s.table).toBe(table);
+  });
+});
+
+describe("tables of the website's server", () => {
+  const rows = [
+    { score: 12_340, level: 7, name: "Nova Pilot" },
+    { score: 12_340, level: 5, name: "Nova Pilot" },
+    { score: 900, level: 2, name: "Nova Pilot" },
+  ];
+
+  it("shows the rows best first, the exe's rows below them", () => {
+    const table = serverTable(rows);
+    expect(table).toHaveLength(SCORE_ROWS);
+    expect(table.slice(0, 3).map((e) => e.value)).toEqual([12_340, 12_340, 900]);
+    expect(table.slice(3)).toEqual(defaultScores().slice(3));
+    // The row a typed name would give after insertScore.
+    const typed = defaultScores();
+    insertScore(typed, 12_340, 7);
+    typed[0]!.name = "nova pilot".padEnd(NAME_LENGTH);
+    expect(scoreRows(table)[0]).toBe(scoreRows(typed)[0]);
+  });
+
+  it("writes the pseudo as a typed name: lowercase, padded to the name column (0x408D3C)", () => {
+    const [first] = serverTable([{ score: 1, level: 1, name: "ABC-def" }]);
+    expect(first!.name).toBe("abc-def".padEnd(NAME_LENGTH));
+    const [long] = serverTable([{ score: 1, level: 1, name: "x".repeat(20) }]);
+    expect(long!.name).toBe("x".repeat(NAME_LENGTH));
+  });
+
+  it("keeps 15 rows, and the exe's table when the server could not be read (0x408DDD)", () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ score: 100 - i, level: 1, name: "a" }));
+    expect(serverTable(many)).toHaveLength(SCORE_ROWS);
+    expect(serverTable(null)).toEqual(defaultScores());
+    expect(serverTable([])).toEqual(defaultScores());
+  });
+
+  it("asks no name, writes nothing and shows that table only", () => {
+    const table = serverTable(rows);
+    const title = (id: ScoreTableId) => `${id.world} ${id.difficulty}`;
+    const s = new ScoresScreen(table, null, 0, {
+      id: SPACE_EASY,
+      load: () => table,
+      title,
+      fixed: true,
+    });
+    expect(s.rank).toBeNull();
+    expect(s.switchable).toBe(false);
+    expect(s.title).toBe("space 0");
+    s.arrow("right");
+    expect(s.tableId).toEqual(SPACE_EASY);
+    fadeIn(s);
+    expect(s.editing).toBe(false);
+    expect(s.cursor).toBeNull();
+    s.key("z");
+    expect(s.table).toEqual(serverTable(rows));
+    expect(s.tick(true, false)).toBe(true);
   });
 });

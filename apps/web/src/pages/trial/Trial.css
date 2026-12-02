@@ -12,7 +12,7 @@
 }
 
 .trial-end {
-  width: min(560px, 100%);
+  width: min(640px, 100%);
   padding: 32px;
   display: flex;
   flex-direction: column;
@@ -25,22 +25,41 @@
   gap: 6px;
 }
 
-.trial-end .tbl tbody tr.me th {
-  padding: 6px 0;
+/* The Limbes leaderboard's table (.lb), bled to the card's edges as on its page. */
+.trial-end-table {
+  width: calc(100% + 64px);
+  margin: 0 -32px;
 }
 
-.trial-end-name {
-  width: 200px;
-  min-height: 36px;
-  border-color: var(--green);
+/* A gold band over the player's row, so their place reads at a glance. */
+.lb.trial-end-table tr.trial-end-me > *,
+.lb.trial-end-table tr.trial-end-me > :first-child,
+.lb.trial-end-table tr.trial-end-me > :last-child {
+  height: 72px;
+  border-top: none;
+  background: var(--orange);
+  color: #000000;
+}
+.lb.trial-end-table tr.trial-end-me th {
+  font-size: 18.2px;
+  font-weight: 700;
+}
+.lb.trial-end-table tr.trial-end-me + tr > * {
+  border-top: none;
 }
 
-.trial-end-rank {
-  width: 60px;
+.trial-end-tag {
+  margin-left: 12px;
+  padding: 2px 8px;
+  border: 1px solid #000000;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: middle;
 }
 
 .trial-end-submit {
-  align-self: flex-end;
+  align-self: stretch;
 }
 
 .trial-modal-head {
