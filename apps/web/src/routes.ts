@@ -38,6 +38,23 @@ export function playUrl(
   return `${ROUTES.play}?${query.toString()}`;
 }
 
+/** Query key of /connexion: where to go back once signed in. */
+export const RETURN_PARAM = "retour";
+
+/** /connexion, then back to `path` once signed in (only a /jouer path is followed). */
+export const signInUrl = (path: string): string =>
+  `${ROUTES.signIn}?${new URLSearchParams({ [RETURN_PARAM]: path }).toString()}`;
+
+/**
+ * Where /connexion sends the player once signed in: back to the game they were sent from, or
+ * the profile. Only /jouer is followed, so a crafted link cannot send anyone off the site.
+ */
+export function afterSignIn(search: string): string {
+  const back = new URLSearchParams(search).get(RETURN_PARAM);
+  const play = back !== null && (back === ROUTES.play || back.startsWith(`${ROUTES.play}?`));
+  return play ? back : ROUTES.profile;
+}
+
 /** /classement on the tab of one difficulty. */
 export const leaderboardUrl = (difficulty: 0 | 1 | 2): string =>
   `${ROUTES.leaderboard}?difficulte=${DIFFICULTY_PARAMS[difficulty]}`;

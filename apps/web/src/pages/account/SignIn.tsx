@@ -4,7 +4,7 @@ import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
 import { TextField } from "../../components/TextField";
 import { Link, navigate } from "../../router";
-import { ROUTES } from "../../routes";
+import { ROUTES, afterSignIn } from "../../routes";
 import { checkEmail } from "./validation";
 
 /** Query flag set by the reset-password screen after a successful change. */
@@ -45,7 +45,7 @@ export function SignIn() {
     const reply = await signIn({ email: email.trim(), password });
     setPending(false);
     if (reply.ok) {
-      navigate(ROUTES.profile);
+      navigate(afterSignIn(window.location.search));
       return;
     }
     switch (reply.error) {

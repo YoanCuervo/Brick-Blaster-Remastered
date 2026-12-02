@@ -20,9 +20,14 @@ const BOTTOM_SPACE = 32;
 export type GameStart = NonNullable<MountOptions["start"]>;
 
 export interface GameSetup {
-  /** Starts this game at once; without it, the game opens on its own menu. */
+  /**
+   * Starts this game at once, and the engine's menu never shows: each stop offers the same game
+   * again. Without it, the game opens on its own menu.
+   */
   start?: GameStart;
   onGameEnd?: (report: GameEndReport) => void;
+  /** The game stopped on a black screen (see MountOptions.onStop). */
+  onStop?: MountOptions["onStop"];
   /** The server's seed of each solo game (see MountOptions.newSeed). */
   newSeed?: MountOptions["newSeed"];
   /** The settings kept on the account (see MountOptions.loadSettings). */
@@ -62,6 +67,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const difficulty = game?.start?.difficulty;
   // Read through a ref: a new callback from the page must not restart the game.
   const onGameEnd = useRef(game?.onGameEnd);
+  const onStop = useRef(game?.onStop);
   const newSeed = useRef(game?.newSeed);
   const loadSettings = useRef(game?.loadSettings);
   const onSettingsChange = useRef(game?.onSettingsChange);
@@ -69,6 +75,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const accountSettings = game?.loadSettings !== undefined;
   useEffect(() => {
     onGameEnd.current = game?.onGameEnd;
+    onStop.current = game?.onStop;
     newSeed.current = game?.newSeed;
     loadSettings.current = game?.loadSettings;
     onSettingsChange.current = game?.onSettingsChange;
@@ -122,9 +129,15 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
           signal: controller.signal,
           start,
           waitForBegin: true,
+          menu: start === undefined,
           fit: "host",
           fullscreenTarget: screen,
           onGameEnd: (report) => onGameEnd.current?.(report),
+          onStop: (reason) => {
+            // The same game is offered again, a click away.
+            if (!controller.signal.aborted) setBegun(false);
+            onStop.current?.(reason);
+          },
           newSeed: serverSeeds ? (setup) => newSeed.current!(setup) : undefined,
           loadSettings: accountSettings ? () => loadSettings.current!() : undefined,
           onSettingsChange: (changed) => {

@@ -10,7 +10,10 @@ export const ENDING_STEPS = 0x180;
 const Phase = { Release: 0, FadeIn: 1, Play: 2 } as const;
 type Phase = (typeof Phase)[keyof typeof Phase];
 
-/** No input ends it: neither these loops nor 0x40959F test any, and [0x41C877] is never set. */
+/**
+ * No input ends it: neither these loops nor 0x40959F test any, and [0x41C877] is never set.
+ * Only a `skippable` film, a web addition, ends on one.
+ */
 export class Film {
   readonly decoder: FlcDecoder;
   /** False for the black of 0x4070CA, before the first picture. */
@@ -20,19 +23,27 @@ export class Film {
   private phase: Phase = Phase.Release;
   private step = 0;
 
-  /** @param steps calls of 0x40959F before the caller stops by itself (0x407217) */
+  /**
+   * @param steps calls of 0x40959F before the caller stops by itself (0x407217)
+   * @param skippable not in the original: once shown, fire or a key ends the film. The web
+   *   versions let a player who saw the ending many times go past it.
+   */
   constructor(
     file: FlcFile,
     private steps = Infinity,
+    private readonly skippable = false,
   ) {
     this.decoder = new FlcDecoder(file);
   }
 
   /**
    * @param fire held
+   * @param key a key pressed since the last tick
    * @returns true once the film is over, on the tick of its last picture if it has one
    */
-  tick(fire: boolean): boolean {
+  tick(fire: boolean, key = false): boolean {
+    // Fire still held from the last level only ends the wait for its release.
+    if (this.skippable && this.phase !== Phase.Release && (fire || key)) return true;
     switch (this.phase) {
       case Phase.Release:
         // 0x4070E9: then the first picture, under the black palette.

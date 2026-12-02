@@ -16,6 +16,9 @@ export async function getMe(): Promise<Me | null> {
   return reply.ok ? reply.data : null;
 }
 
+/** GET /api/me as it is: tells a lost session (401) from an API that cannot be reached. */
+export const checkSession = (): Promise<Reply<Me>> => request("GET", "/me");
+
 export const changePseudo = (pseudo: string): Promise<Reply<void>> =>
   request("PUT", "/me/pseudo", { pseudo } satisfies PseudoBody);
 
