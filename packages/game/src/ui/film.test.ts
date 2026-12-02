@@ -79,3 +79,29 @@ describe("the end film (0x407143)", () => {
     expect(f.decoder.pixels[0]).toBe(ENDING_STEPS & 0xff);
   });
 });
+
+describe("a skippable end film (web only, not in the original)", () => {
+  it("ignores keys too when not skippable, as the original", () => {
+    const f = new Film(file(ENDING_STEPS + 10), ENDING_STEPS);
+    run(f, toPlaying);
+    expect(f.tick(false, true)).toBe(false);
+    expect(f.tick(true, true)).toBe(false);
+  });
+
+  it("keeps the wait for the release: the fire of the last level does not skip it", () => {
+    const f = new Film(file(ENDING_STEPS + 10), ENDING_STEPS, true);
+    for (let i = 0; i < 20; i++) expect(f.tick(true)).toBe(false);
+    expect(f.shown).toBe(false);
+    expect(f.tick(false)).toBe(false);
+    expect(f.shown).toBe(true);
+  });
+
+  it("ends on a new fire or a key, from its fade in onwards", () => {
+    const fired = new Film(file(ENDING_STEPS + 10), ENDING_STEPS, true);
+    run(fired, 2);
+    expect(fired.tick(true)).toBe(true);
+    const keyed = new Film(file(ENDING_STEPS + 10), ENDING_STEPS, true);
+    run(keyed, toPlaying + 20);
+    expect(keyed.tick(false, true)).toBe(true);
+  });
+});

@@ -514,9 +514,10 @@ export async function mountGame(
       if (endFile === undefined) return;
       // 0x40715E goes on without the film.
       if (endFile === null) return showFinal();
-      endFilm = new Film(endFile, ENDING_STEPS);
+      // The .exe keeps the original's film, which nothing ends.
+      endFilm = new Film(endFile, ENDING_STEPS, !desktop);
     }
-    if (endFilm.tick(fire.take())) {
+    if (endFilm.tick(fire.take(), anyKeyPressed)) {
       // The last picture is on screen as soon as it is decoded: it is the one that fades out.
       films.draw(ctx, endFilm, endFilm.fade);
       startTransition(new Transition(), showFinal);
