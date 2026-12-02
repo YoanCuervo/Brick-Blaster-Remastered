@@ -1,5 +1,6 @@
 import { KEPT_RANKS, SHOWN_RANKS } from "@brick-blaster/contracts";
 import { describe, expect, it } from "vitest";
+import { SESSION_MAX_MS, SESSION_RENEW_BEFORE_MS } from "../auth/sessions";
 import { newToken, sha256 } from "../auth/tokens";
 import { TRIAL_COOKIE, TRIAL_TTL_MS } from "../auth/trial";
 import { STARTED_KEEP_MS, cleanupCutoffs } from "../cleanup";
@@ -11,7 +12,7 @@ const ONE_MINUTE = 60_000;
 const ranked = { world: "limbes", difficulty: 1, ranked: true } as const;
 
 /** A signed-in player made straight in the store: sign-ups are limited per IP. */
-async function sessionFor(t: TestApp, n: number): Promise<string> {
+async function sessionFor(t: TestApp, n: number, expiresInMs = SESSION_MAX_MS): Promise<string> {
   const created = await t.store.createUser({
     email: `p${n}@exemple.fr`,
     passwordHash: "unused",
@@ -25,7 +26,7 @@ async function sessionFor(t: TestApp, n: number): Promise<string> {
     userId: created.id,
     createdAt: t.clock.now,
     lastSeenAt: t.clock.now,
-    expiresAt: new Date(t.clock.now.getTime() + 3600_000),
+    expiresAt: new Date(t.clock.now.getTime() + expiresInMs),
   });
   return id;
 }
@@ -83,6 +84,37 @@ describe("starting a game", () => {
     const first = await start(t, cookie);
     await start(t, cookie);
     expect(t.games.games.has(first.id)).toBe(false);
+  });
+
+  it("keeps a session with more than a day left", async () => {
+    const t = testApp();
+    const cookie = await sessionFor(t, 1, SESSION_RENEW_BEFORE_MS + ONE_MINUTE);
+    const res = await call(t, "POST", "/games", { cookie, body: ranked });
+    expect(res.statusCode).toBe(201);
+    expect(cookieOf(res)).toBeNull();
+    await start(t, cookie);
+  });
+
+  it("renews a session in its last day, and the game goes on with the new one", async () => {
+    const t = testApp();
+    const old = await sessionFor(t, 1, SESSION_RENEW_BEFORE_MS - ONE_MINUTE);
+    const res = await call(t, "POST", "/games", { cookie: old, body: ranked });
+    expect(res.statusCode).toBe(201);
+    const renewed = cookieOf(res);
+    expect(renewed).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(renewed).not.toBe(old);
+    expect(String(res.headers["set-cookie"])).toContain(`Max-Age=${SESSION_MAX_MS / 1000}`);
+    expect((await t.store.findSession(sha256(renewed!)))!.expiresAt).toEqual(
+      new Date(t.clock.now.getTime() + SESSION_MAX_MS),
+    );
+
+    // The game outlives the old session's end.
+    t.clock.advance(SESSION_RENEW_BEFORE_MS);
+    const game = res.json<{ id: number; seed: number }>();
+    expect((await send(t, game, { cookie: old })).statusCode).toBe(404);
+    expect((await send(t, game, { cookie: renewed! })).statusCode).toBe(200);
+    expect((await call(t, "POST", "/games", { cookie: old, body: ranked })).statusCode).toBe(401);
+    await start(t, renewed!);
   });
 });
 

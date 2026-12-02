@@ -11,12 +11,15 @@ import { newToken, sha256 } from "./tokens";
 export const SESSION_COOKIE = "__Host-sid";
 export const SESSION_IDLE_MS = 7 * 24 * 3600_000;
 export const SESSION_MAX_MS = 30 * 24 * 3600_000;
+/** Starting a game this close to the 30-day end renews the session: a game always has a day ahead. */
+export const SESSION_RENEW_BEFORE_MS = 24 * 3600_000;
 /** Writing last_seen_at on every request would buy nothing at a 7-day scale. */
 const TOUCH_EVERY_MS = 3600_000;
 
 export interface CurrentSession {
   userId: number;
   idHash: Buffer;
+  expiresAt: Date;
 }
 
 function cookie(value: string, maxAgeSeconds: number): string {
@@ -77,5 +80,17 @@ export async function findSession(
     await store.touchSession(idHash, now);
     await store.markActive(session.userId, now);
   }
-  return { userId: session.userId, idHash };
+  return { userId: session.userId, idHash, expiresAt: session.expiresAt };
+}
+
+/** Replaces a session that has less than a day left by a new one, sent in the same reply. */
+export async function renewSession(
+  store: AccountStore,
+  res: FastifyReply,
+  session: CurrentSession,
+  now: Date,
+): Promise<void> {
+  if (session.expiresAt.getTime() - now.getTime() >= SESSION_RENEW_BEFORE_MS) return;
+  await startSession(store, res, session.userId, now);
+  await store.deleteSession(session.idHash);
 }

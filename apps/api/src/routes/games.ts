@@ -16,7 +16,7 @@ import type { ReplayLog } from "@brick-blaster/game/headless";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { randomInt } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { findSession } from "../auth/sessions";
+import { findSession, renewSession } from "../auth/sessions";
 import { newToken, sha256 } from "../auth/tokens";
 import { TRIAL_TTL_MS, setTrialCookie, trialIdOf } from "../auth/trial";
 import { limitByIp } from "../http/rateLimit";
@@ -47,8 +47,9 @@ export function gameRoutes(app: FastifyInstance, deps: GameDeps): void {
       preHandler: limitByIp(limits.start),
     },
     async (req, res) => {
-      const userId = await userOf(req);
-      if (userId === null) return res.code(401).send({ error: "unauthorized" });
+      const session = await findSession(deps.accounts, req, now());
+      if (!session) return res.code(401).send({ error: "unauthorized" });
+      const { userId } = session;
       const { world, difficulty, ranked } = req.body;
       if (ranked && world !== "limbes") return res.code(400).send({ error: "bad_request" });
       const seed = deps.newSeed();
@@ -56,6 +57,7 @@ export function gameRoutes(app: FastifyInstance, deps: GameDeps): void {
         { userId },
         { world, difficulty, ranked, seed, startedAt: now() },
       );
+      await renewSession(deps.accounts, res, session, now());
       return res.code(201).send({ id, seed });
     },
   );

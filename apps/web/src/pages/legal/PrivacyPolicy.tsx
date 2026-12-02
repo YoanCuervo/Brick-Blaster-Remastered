@@ -66,7 +66,7 @@ const ROWS: Row[] = [
     data: "Session de connexion (identifiant aléatoire, dont seule l'empreinte est stockée)",
     purpose: "Te garder connecté",
     basis: CONTRACT,
-    kept: "7 jours sans visite, 30 jours au plus",
+    kept: "7 jours sans visite, 30 jours au plus, renouvelée quand tu lances une partie dans ses dernières 24 heures",
   },
   {
     data: "Liens envoyés par email (seule leur empreinte est stockée)",
@@ -178,7 +178,8 @@ export function PrivacyPolicy() {
         <p>Le site dépose deux cookies, tous deux strictement nécessaires :</p>
         <ul>
           <li>
-            <strong>__Host-sid</strong> : ta session de connexion, 30 jours au plus ;
+            <strong>__Host-sid</strong> : ta session de connexion, 30 jours au plus, renouvelée
+            quand tu lances une partie dans ses dernières 24 heures ;
           </li>
           <li>
             <strong>__Host-trial</strong> : ta partie d'essai sans compte, 24 heures.
