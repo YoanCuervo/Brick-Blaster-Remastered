@@ -4,12 +4,13 @@ import { type GameConfig, parseConfig } from "./config";
 import { type FlcFile, parseFlc } from "./flc";
 import {
   FREE_BACKGROUND_COLORS,
-  IMAGE_NAMES,
   type Images,
   ORIGINAL_WORLDS,
   type OriginalWorld,
   loadImage,
   loadImages,
+  packImageNames,
+  usesVersionedImage,
 } from "./images";
 import { type WorldLevelSets, parseLevels } from "./levels";
 import { LIMBES_LEVELS } from "./limbesLevels";
@@ -34,16 +35,31 @@ export interface Assets {
 }
 
 /** Unlike the pack, these are versioned: Vite bundles them, and their URLs are not derived. */
-const FREE_BACKGROUNDS = Object.entries(
-  import.meta.glob<string>("../assets/backgrounds/*.png", {
+const VERSIONED_IMAGES = Object.entries(
+  import.meta.glob<string>(["../assets/backgrounds/*.png", "../assets/walls/*.png"], {
     eager: true,
     query: "?url",
     import: "default",
   }),
-).map(([file, url]) => [`backgrounds/${file.split("/").pop()!.replace(".png", "")}`, url] as const);
+).map(([file, url]) => [file.replace("../assets/", "").replace(".png", ""), url] as const);
 
-const loadFreeBackgrounds = () =>
-  Promise.all(FREE_BACKGROUNDS.map(async ([name, url]) => [name, await loadImage(url)] as const));
+/** Colours 0..15 of the free art's backgrounds, written by tools/backgrounds/make_backgrounds.py. */
+const FREE_ART_COLORS = Object.values(
+  import.meta.glob<unknown>("../assets/backgrounds/colors.json", {
+    eager: true,
+    import: "default",
+  }),
+)[0];
+
+const loadVersionedImages = (freeArt: boolean) =>
+  Promise.all(
+    VERSIONED_IMAGES.filter(([name]) => usesVersionedImage(name, freeArt)).map(
+      async ([name, url]) => [name, await loadImage(url)] as const,
+    ),
+  );
+
+const prefixed = (colors: Record<string, BackgroundColors>) =>
+  Object.fromEntries(Object.entries(colors).map(([name, value]) => [`backgrounds/${name}`, value]));
 
 async function fetchOk(url: string): Promise<Response> {
   const res = await fetch(url);
@@ -83,28 +99,31 @@ async function loadFlc(url: string): Promise<FlcFile> {
 export const loadEndFilm = (base = import.meta.env.BASE_URL): Promise<FlcFile> =>
   loadFlc(`${base}video/blaster.flc`);
 
-// BASE_URL is "/": Electron serves this same build from the root of its app:// origin.
-export async function loadAssets(base = import.meta.env.BASE_URL): Promise<Assets> {
+/**
+ * `freeArt`: the website's own world backgrounds and walls instead of the pack's (images.ts).
+ * BASE_URL is "/": Electron serves this same build from the root of its app:// origin.
+ */
+export async function loadAssets(
+  base = import.meta.env.BASE_URL,
+  freeArt = false,
+): Promise<Assets> {
   const [config, levels, packImages, freeImages, palettes, backgroundColors, sounds, intro] =
     await Promise.all([
       fetchJson(`${base}config.json`).then(parseConfig),
       fetchJson(`${base}levels.json`).then(parseLevels),
-      loadImages(base, IMAGE_NAMES),
-      loadFreeBackgrounds(),
+      loadImages(base, packImageNames(freeArt)),
+      loadVersionedImages(freeArt),
       loadPalettes(base),
-      fetchJson(`${base}backgrounds/palettes.json`).then((json) =>
-        Object.fromEntries(
-          Object.entries(parseBackgroundPalettes(json)).map(([name, colors]) => [
-            `backgrounds/${name}`,
-            colors,
-          ]),
-        ),
-      ),
+      freeArt
+        ? prefixed(parseBackgroundPalettes(FREE_ART_COLORS))
+        : fetchJson(`${base}backgrounds/palettes.json`).then((json) =>
+            prefixed(parseBackgroundPalettes(json)),
+          ),
       loadSounds(base),
       loadFlc(`${base}video/intro.flc`),
     ]);
   for (const [name] of freeImages) {
-    backgroundColors[name] = backgroundColors[FREE_BACKGROUND_COLORS]!;
+    backgroundColors[name] ??= backgroundColors[FREE_BACKGROUND_COLORS]!;
   }
   return {
     config,

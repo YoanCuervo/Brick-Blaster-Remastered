@@ -31,6 +31,29 @@ export const LIMBES_BACKGROUNDS = range("backgrounds/limbes", WORLD_BACKGROUNDS)
 /** They have no palette of their own: colours 0..15 of the screen stay those of this one (§3.5). */
 export const FREE_BACKGROUND_COLORS = "backgrounds/space_1";
 
+/**
+ * The website's own art (tools/backgrounds/make_backgrounds.py, versioned in src/assets): world
+ * backgrounds under the pack's names, and walls drawn instead of the sheet's. The downloadable
+ * game keeps the pack's, untouched.
+ */
+export const FREE_ART_BACKGROUNDS = ORIGINAL_WORLDS.flatMap((world) =>
+  range(`backgrounds/${world}`, WORLD_BACKGROUNDS),
+);
+
+/** Walls of the free art: each world has its own, Limbes included. */
+export const freeArtWalls = (world: World) => ({
+  left: `walls/${world}_left`,
+  right: `walls/${world}_right`,
+});
+
+/** Whether a versioned image is used: Limbes always, the free art only on the website. */
+export const usesVersionedImage = (name: string, freeArt: boolean) =>
+  freeArt || LIMBES_BACKGROUNDS.includes(name);
+
+/** Pack images to load: with the free art, the world backgrounds come from src/assets. */
+export const packImageNames = (freeArt: boolean) =>
+  freeArt ? IMAGE_NAMES.filter((name) => !FREE_ART_BACKGROUNDS.includes(name)) : IMAGE_NAMES;
+
 /** 0x407430: background N = 1 + ((level − 1) & 7), so they cycle every 8 levels. */
 export function backgroundImage(world: World, level: number): string {
   const slot = (level - 1) & (WORLD_BACKGROUNDS - 1);

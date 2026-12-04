@@ -4,7 +4,7 @@ import { drawSprite, spriteAt } from "./atlas";
 import type { BitmapFont } from "./font";
 import { GLYPH_H, GLYPH_W } from "./font";
 import { PADDLE_X_MIN, PLAY_RIGHT } from "../game/paddle";
-import { drawPlayfield } from "./playfield";
+import { type Walls, drawPlayfield } from "./playfield";
 import { FINAL_POS, type FinalScreen } from "../ui/final";
 import { NOTICE_BLOCKS } from "../ui/notice";
 import { SCORES_POS, TABLE_TITLE_Y, type ScoresScreen } from "../ui/scores";
@@ -115,8 +115,9 @@ export function drawScores(
   background: CanvasImageSource,
   sheet: CanvasImageSource,
   font: BitmapFont,
+  walls?: Walls,
 ): void {
-  drawPlayfield(ctx, background, sheet);
+  drawPlayfield(ctx, background, sheet, walls);
   font.draw(ctx, screen.rows.join("\n"), SCORES_POS.x, screen.rowsY, false);
   const { title } = screen;
   if (title) {

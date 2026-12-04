@@ -7,5 +7,7 @@
 dist/
 dist-electron/
 .cache/
+# Written by tools/backgrounds/make_backgrounds.py
+packages/game/src/assets/backgrounds/colors.json
 # Hand-written docs: keep their layout
 *.md

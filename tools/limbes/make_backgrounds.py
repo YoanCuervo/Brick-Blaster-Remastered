@@ -1,7 +1,8 @@
-"""Backgrounds of Limbes: hydrogen orbitals, black outside the play area.
+"""Backgrounds of Limbes: hydrogen orbitals, framed by the side decor of Space and Arcade.
 
 usage: tools/.venv/Scripts/python.exe tools/limbes/make_backgrounds.py
 """
+import importlib.util
 import math
 from pathlib import Path
 
@@ -11,6 +12,15 @@ WIDTH, HEIGHT = 640, 480
 # PADDLE_X_MIN and PLAY_RIGHT of packages/game/src/game/paddle.ts.
 PLAY_LEFT, PLAY_RIGHT = 112, 528
 OUT = Path(__file__).resolve().parents[2] / "packages" / "game" / "src" / "assets" / "backgrounds"
+
+
+def side_decor():
+    """The decor of tools/backgrounds/make_backgrounds.py, which shares this script's file name."""
+    path = Path(__file__).resolve().parents[1] / "backgrounds" / "make_backgrounds.py"
+    spec = importlib.util.spec_from_file_location("world_backgrounds", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.space_decor()
 
 
 def laguerre(n, a, x):
@@ -61,8 +71,6 @@ def orbital(n, l, m, scale, stops, brightness):
                 break
     image = Image.new("RGB", (WIDTH, HEIGHT))
     image.putdata(pixels)
-    image.paste((0, 0, 0), (0, 0, PLAY_LEFT, HEIGHT))
-    image.paste((0, 0, 0), (PLAY_RIGHT, 0, WIDTH, HEIGHT))
     return image
 
 
@@ -85,8 +93,11 @@ def save(image, name):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    decor = side_decor()
     for i, (n, l, m, scale, stops, brightness) in enumerate(ORBITALS, 1):
-        save(orbital(n, l, m, scale, stops, brightness), f"limbes_{i}")
+        image = decor.copy()
+        image.paste(orbital(n, l, m, scale, stops, brightness).crop((PLAY_LEFT, 0, PLAY_RIGHT, HEIGHT)), (PLAY_LEFT, 0))
+        save(image, f"limbes_{i}")
 
 
 if __name__ == "__main__":

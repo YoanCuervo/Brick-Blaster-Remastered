@@ -137,6 +137,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
           menu: start === undefined,
           fit: "host",
           fullscreenTarget: screen,
+          freeArt: true,
           onGameEnd: (report) => onGameEnd.current?.(report),
           onStop: (reason) => {
             // The same game is offered again, a click away.
