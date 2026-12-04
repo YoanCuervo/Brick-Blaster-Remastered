@@ -43,7 +43,7 @@ npm workspaces: run every command from the root, which delegates to the right wo
 ```
 packages/game/  @brick-blaster/game: engine + browser version (index.html, vite.config.ts)
   src/          game code (core/, game/, input/, render/, audio/, ui/, data/)
-  src/assets/   free backgrounds and music of the browser version (versioned, credits in CREDITS.md)
+  src/assets/   free backgrounds, walls and music of the browser version (versioned, credits in CREDITS.md)
 apps/desktop/   @brick-blaster/desktop: Electron main process (compiled to dist-electron/); copy-game.js
                 copies packages/game/dist into apps/desktop/dist, served over app://
 packages/contracts/ @brick-blaster/contracts: JSON schemas, types and field rules shared by web and api
@@ -61,6 +61,7 @@ tools/extract/  DIET decompressor + asset extraction (Python)
 tools/re/       disassembly helpers (capstone), output in tools/re/out/
 tools/acceptance/ short-world dev config, never part of the build
 tools/limbes/   generates the Limbes backgrounds in packages/game/src/assets/backgrounds
+tools/backgrounds/ generates the website's own Space/Arcade backgrounds, walls and colors.json
 tools/logo/     make_logo.py: website logos (apps/web/src/assets/logo) from logo-source.png
 tools/          make_test_cfg.py, make_test_levels.py, blaster_cfg_original.txt
 docs/           cadrage.md

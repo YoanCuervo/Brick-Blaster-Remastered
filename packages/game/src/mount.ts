@@ -22,6 +22,7 @@ import {
   WORLD_SKIN,
   type World,
   backgroundImage,
+  freeArtWalls,
   worldImage,
 } from "./data/images";
 import { LEVEL_COLS, WORLD_LEVELS } from "./data/levels";
@@ -51,7 +52,7 @@ import { applyFade } from "./render/fade";
 import { IconFlasher } from "./render/flash";
 import { BONUS_ICON_POS, drawHud } from "./render/hud";
 import { MenuRenderer } from "./render/menu";
-import { drawPlayfield } from "./render/playfield";
+import { type Walls, drawPlayfield } from "./render/playfield";
 import {
   FilmRenderer,
   black,
@@ -159,6 +160,11 @@ export interface MountOptions {
   }) => Promise<readonly ServerScoreRow[]>;
   /** Called after each settings change in the menu, once localStorage has it. */
   onSettingsChange?: (settings: Settings) => void;
+  /**
+   * The website's own world backgrounds and walls instead of the asset pack's (data/images.ts).
+   * The downloadable game never sets it: it keeps the original art.
+   */
+  freeArt?: boolean;
 }
 
 /** What the page can do with a mounted game. */
@@ -174,8 +180,8 @@ export interface GameHandle {
   setSettings(change: Partial<Settings>): void;
 }
 
-// Loaded once per page: a page that mounts the game again does not fetch the pack again.
-let assetsLoad: Promise<Assets> | null = null;
+// Loaded once per page and art: a page that mounts the game again does not fetch the pack again.
+const assetsLoads = new Map<boolean, Promise<Assets>>();
 
 /** Runs the whole game, menus included, on `canvas`. Resolves once it is running. */
 export async function mountGame(
@@ -189,10 +195,15 @@ export async function mountGame(
 
   // Fetched along with the assets, not after them.
   const keptSettings = options.loadSettings?.().catch(() => null);
-  assetsLoad ??= loadAssets().catch((error: unknown) => {
-    assetsLoad = null;
-    throw error;
-  });
+  const freeArt = options.freeArt ?? false;
+  let assetsLoad = assetsLoads.get(freeArt);
+  if (!assetsLoad) {
+    assetsLoad = loadAssets(undefined, freeArt).catch((error: unknown) => {
+      assetsLoads.delete(freeArt);
+      throw error;
+    });
+    assetsLoads.set(freeArt, assetsLoad);
+  }
   const assets = await assetsLoad;
   const kept = await keptSettings;
   if (signal.aborted) return null;
@@ -225,6 +236,11 @@ export async function mountGame(
     : withLimbesLabel(assets.config.texts.menus);
   const newMenu = () => new Menu(menuTexts, settings, desktop ? ORIGINAL_WORLDS : WORLDS);
   const backgroundOf = (name: string): CanvasImageSource => assets.images.get(name)!;
+  const wallsOf = (w: World): Walls | undefined => {
+    if (!freeArt) return undefined;
+    const names = freeArtWalls(w);
+    return { left: assets.images.get(names.left)!, right: assets.images.get(names.right)! };
+  };
   const backgroundAt = (w: World, level: number) => backgroundImage(w, level);
 
   type Scene =
@@ -840,6 +856,7 @@ export async function mountGame(
           backgroundOf(scoresBackground),
           worldSheet(scoresBackground),
           font(),
+          wallsOf(world),
         );
       } else if (scene === "notice") {
         drawNotice(ctx);
@@ -922,7 +939,7 @@ export async function mountGame(
   function renderGame(alpha: number): void {
     const background = backgroundAt(world, game.level);
     const sheet = worldSheet(background);
-    drawPlayfield(ctx, backgroundOf(background), sheet);
+    drawPlayfield(ctx, backgroundOf(background), sheet, wallsOf(world));
     if (!game.bare) drawGame(alpha, sheet, background);
     applyFade(ctx, game.screenFade);
     if (!locked() && !game.demo) font().draw(ctx, "clic", 290, 220, false);

@@ -1,13 +1,19 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  FREE_ART_BACKGROUNDS,
   FREE_BACKGROUND_COLORS,
   LIMBES_BACKGROUNDS,
   IMAGE_NAMES,
+  WORLDS,
   WORLD_SPRITES,
   backgroundImage,
+  freeArtWalls,
+  packImageNames,
+  usesVersionedImage,
   worldImage,
 } from "./images";
+import { parseBackgroundPalettes } from "./palette";
 
 describe("backgroundImage (0x407430)", () => {
   it("cycles through the 8 backgrounds of the world", () => {
@@ -43,6 +49,52 @@ describe("worldImage", () => {
     for (const sprite of WORLD_SPRITES) {
       expect(worldImage("limbes", sprite)).toBe(worldImage("space", sprite));
       expect(IMAGE_NAMES).toContain(worldImage("limbes", sprite));
+    }
+  });
+});
+
+describe("free art of the website", () => {
+  const versioned = (name: string) => new URL(`../assets/${name}.png`, import.meta.url);
+
+  it("leaves the downloadable game on the pack: only Limbes comes from src/assets", () => {
+    expect(packImageNames(false)).toEqual(IMAGE_NAMES);
+    for (const name of FREE_ART_BACKGROUNDS) expect(usesVersionedImage(name, false)).toBe(false);
+    for (const name of LIMBES_BACKGROUNDS) expect(usesVersionedImage(name, false)).toBe(true);
+  });
+
+  it("takes every world background from src/assets, and nothing else of the pack", () => {
+    const pack = packImageNames(true);
+    for (let level = 1; level <= 8; level++) {
+      for (const world of ["space", "arcade"] as const) {
+        const name = backgroundImage(world, level);
+        expect(pack).not.toContain(name);
+        expect(FREE_ART_BACKGROUNDS).toContain(name);
+        expect(existsSync(versioned(name)), name).toBe(true);
+      }
+    }
+    expect(pack.length + FREE_ART_BACKGROUNDS.length).toBe(IMAGE_NAMES.length);
+  });
+
+  it("finds the walls of each world versioned, Limbes with its own", () => {
+    for (const world of WORLDS) {
+      const { left, right } = freeArtWalls(world);
+      expect(existsSync(versioned(left)), left).toBe(true);
+      expect(existsSync(versioned(right)), right).toBe(true);
+    }
+    expect(freeArtWalls("limbes")).not.toEqual(freeArtWalls("space"));
+  });
+
+  it("gives each background 16 colours, 0 and 15 black (§3.5)", () => {
+    const colors = parseBackgroundPalettes(
+      JSON.parse(
+        readFileSync(new URL("../assets/backgrounds/colors.json", import.meta.url), "utf8"),
+      ),
+    );
+    for (const name of FREE_ART_BACKGROUNDS) {
+      const entry = colors[name.replace("backgrounds/", "")];
+      expect(entry, name).toBeDefined();
+      expect(entry![0]).toEqual(entry![15]);
+      expect(entry![0]).toEqual([0, 0, 0]);
     }
   });
 });
