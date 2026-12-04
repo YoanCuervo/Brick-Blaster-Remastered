@@ -5,6 +5,8 @@ import {
   FREE_BACKGROUND_COLORS,
   LIMBES_BACKGROUNDS,
   IMAGE_NAMES,
+  MENU_FONT,
+  MENU_IMAGES,
   WORLDS,
   WORLD_SPRITES,
   backgroundImage,
@@ -13,6 +15,7 @@ import {
   usesVersionedImage,
   worldImage,
 } from "./images";
+import { BOOT_SLIDES, CREDITS_SLIDES } from "../ui/slideshow";
 import { parseBackgroundPalettes } from "./palette";
 
 describe("backgroundImage (0x407430)", () => {
@@ -82,6 +85,21 @@ describe("free art of the website", () => {
       expect(existsSync(versioned(right)), right).toBe(true);
     }
     expect(freeArtWalls("limbes")).not.toEqual(freeArtWalls("space"));
+  });
+
+  it("skips the images only the menu leads to, when the menu cannot show", () => {
+    const slides = [...BOOT_SLIDES, ...CREDITS_SLIDES].flatMap((s) =>
+      s.text ? [s.image, s.text] : [s.image],
+    );
+    for (const name of [...slides, "backgrounds/title", "sprites/menu", MENU_FONT]) {
+      expect(MENU_IMAGES).toContain(name);
+    }
+    for (const freeArt of [false, true]) {
+      const pack = packImageNames(freeArt, false);
+      for (const name of MENU_IMAGES) expect(pack).not.toContain(name);
+      expect(pack.length + MENU_IMAGES.length).toBe(packImageNames(freeArt).length);
+    }
+    expect(packImageNames(false, true)).toEqual(IMAGE_NAMES);
   });
 
   it("gives each background 16 colours, 0 and 15 black (§3.5)", () => {

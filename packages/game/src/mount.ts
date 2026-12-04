@@ -121,7 +121,8 @@ export interface MountOptions {
   /**
    * False, with `start`: the engine never shows its menu. Where it would go back to it (a refused
    * seed, Esc, the end of the world), it stops on a black screen, calls `onStop`, and
-   * `GameHandle.begin()` starts the same game again. True by default.
+   * `GameHandle.begin()` starts the same game again. The images only the menu leads to (its
+   * screen, the slides, the credits) are then not loaded. True by default.
    */
   menu?: boolean;
   /** Called once the game stopped on a black screen, with `menu: false`. */
@@ -180,8 +181,8 @@ export interface GameHandle {
   setSettings(change: Partial<Settings>): void;
 }
 
-// Loaded once per page and art: a page that mounts the game again does not fetch the pack again.
-const assetsLoads = new Map<boolean, Promise<Assets>>();
+// Loaded once per page, art and menu: mounting the game again does not fetch the pack again.
+const assetsLoads = new Map<string, Promise<Assets>>();
 
 /** Runs the whole game, menus included, on `canvas`. Resolves once it is running. */
 export async function mountGame(
@@ -196,13 +197,15 @@ export async function mountGame(
   // Fetched along with the assets, not after them.
   const keptSettings = options.loadSettings?.().catch(() => null);
   const freeArt = options.freeArt ?? false;
-  let assetsLoad = assetsLoads.get(freeArt);
+  const withMenu = !start || (options.menu ?? true);
+  const loadKey = `${freeArt}/${withMenu}`;
+  let assetsLoad = assetsLoads.get(loadKey);
   if (!assetsLoad) {
-    assetsLoad = loadAssets(undefined, freeArt).catch((error: unknown) => {
-      assetsLoads.delete(freeArt);
+    assetsLoad = loadAssets(undefined, freeArt, withMenu).catch((error: unknown) => {
+      assetsLoads.delete(loadKey);
       throw error;
     });
-    assetsLoads.set(freeArt, assetsLoad);
+    assetsLoads.set(loadKey, assetsLoad);
   }
   const assets = await assetsLoad;
   const kept = await keptSettings;
@@ -223,13 +226,16 @@ export async function mountGame(
   audio.setVolume(settings.musicVolume);
   /** Electron serves dist/ over app://. The desktop version stays with the original on these. */
   const desktop = location.protocol === "app:";
-  const menuRenderer = new MenuRenderer(
-    assets.images.get("backgrounds/title")!,
-    assets.images.get("sprites/menu")!,
-    assets.images.get(MENU_INDEX_MASK)!,
-    new BitmapFont(assets.images.get(MENU_FONT)!, "#000"),
-    !desktop,
-  );
+  /** Built on the first menu frame: without the menu, its images are not loaded. */
+  let menuRenderer: MenuRenderer | undefined;
+  const menuRendererOf = () =>
+    (menuRenderer ??= new MenuRenderer(
+      assets.images.get("backgrounds/title")!,
+      assets.images.get("sprites/menu")!,
+      assets.images.get(MENU_INDEX_MASK)!,
+      new BitmapFont(assets.images.get(MENU_FONT)!, "#000"),
+      !desktop,
+    ));
 
   const menuTexts = desktop
     ? assets.config.texts.menus
@@ -837,7 +843,7 @@ export async function mountGame(
     },
     render(alpha) {
       if (scene === "menu") {
-        menuRenderer.draw(ctx, menu);
+        menuRendererOf().draw(ctx, menu);
         applyFade(ctx, menu.fade);
       } else if (scene === "transition") {
         ctx.drawImage(frozen, 0, 0);

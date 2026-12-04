@@ -101,17 +101,19 @@ export const loadEndFilm = (base = import.meta.env.BASE_URL): Promise<FlcFile> =
 
 /**
  * `freeArt`: the website's own world backgrounds and walls instead of the pack's (images.ts).
+ * `menu`: false skips the images only the menu leads to (MENU_IMAGES).
  * BASE_URL is "/": Electron serves this same build from the root of its app:// origin.
  */
 export async function loadAssets(
   base = import.meta.env.BASE_URL,
   freeArt = false,
+  menu = true,
 ): Promise<Assets> {
   const [config, levels, packImages, freeImages, palettes, backgroundColors, sounds, intro] =
     await Promise.all([
       fetchJson(`${base}config.json`).then(parseConfig),
       fetchJson(`${base}levels.json`).then(parseLevels),
-      loadImages(base, packImageNames(freeArt)),
+      loadImages(base, packImageNames(freeArt, menu)),
       loadVersionedImages(freeArt),
       loadPalettes(base),
       freeArt
