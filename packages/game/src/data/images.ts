@@ -50,9 +50,15 @@ export const freeArtWalls = (world: World) => ({
 export const usesVersionedImage = (name: string, freeArt: boolean) =>
   freeArt || LIMBES_BACKGROUNDS.includes(name);
 
-/** Pack images to load: with the free art, the world backgrounds come from src/assets. */
-export const packImageNames = (freeArt: boolean) =>
-  freeArt ? IMAGE_NAMES.filter((name) => !FREE_ART_BACKGROUNDS.includes(name)) : IMAGE_NAMES;
+/**
+ * Pack images to load: with the free art, the world backgrounds come from src/assets; without
+ * the menu, nothing that only the menu leads to.
+ */
+export const packImageNames = (freeArt: boolean, menu = true) =>
+  IMAGE_NAMES.filter(
+    (name) =>
+      !(freeArt && FREE_ART_BACKGROUNDS.includes(name)) && (menu || !MENU_IMAGES.includes(name)),
+  );
 
 /** 0x407430: background N = 1 + ((level − 1) & 7), so they cycle every 8 levels. */
 export function backgroundImage(world: World, level: number): string {
@@ -78,6 +84,23 @@ export const creditImage = (n: number) => `credits/credit_${n}`;
 /** Its entries 0xE0..0xFF, which 0x401BD5 fades in first. */
 export const creditText = (n: number) => `${creditImage(n)}_text`;
 const CREDIT_IMAGES = 6;
+const CREDIT_NAMES = Array.from({ length: CREDIT_IMAGES }, (_, i) => [
+  creditImage(i + 1),
+  creditText(i + 1),
+]).flat();
+
+/**
+ * Images reached only through the menu: its screen, the slides before it and the credits it
+ * opens. A game started with `menu: false` never shows them (the website's pages).
+ */
+export const MENU_IMAGES = [
+  "backgrounds/title",
+  "backgrounds/media",
+  "sprites/menu",
+  MENU_INDEX_MASK,
+  MENU_FONT,
+  ...CREDIT_NAMES,
+];
 
 /** Every PNG written by tools/extract/extract_assets.py, without extension. */
 export const IMAGE_NAMES = [
@@ -92,10 +115,7 @@ export const IMAGE_NAMES = [
   MENU_INDEX_MASK,
   MENU_FONT,
   "sprites/monsters",
-  ...Array.from({ length: CREDIT_IMAGES }, (_, i) => [
-    creditImage(i + 1),
-    creditText(i + 1),
-  ]).flat(),
+  ...CREDIT_NAMES,
   ...ORIGINAL_WORLDS.flatMap((world) => WORLD_SPRITES.map((sprite) => worldImage(world, sprite))),
 ];
 
