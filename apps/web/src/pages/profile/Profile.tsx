@@ -7,6 +7,7 @@ import logoFull from "../../assets/logo/logo-full.png";
 import { Avatar } from "../../components/Avatar";
 import { Backdrop } from "../../components/Backdrop";
 import { BrickArt } from "../../components/BrickArt";
+import { GameDigits } from "../../components/GameDigits";
 import { Link, navigate } from "../../router";
 import { DOWNLOAD_URL, ROUTES } from "../../routes";
 import { AccountModal } from "./AccountModal";
@@ -81,13 +82,20 @@ function GameItem({ game, record }: { game: GameRow; record: boolean }) {
       <span className="profile-game-text">
         <span className="profile-game-title">
           {worldName(game.world)} · {difficultyName(game.difficulty)}
+          {record && (
+            <>
+              {" · "}
+              <span className="gold">record</span>
+            </>
+          )}
         </span>
         <span className="profile-game-sub">
           {formatDay(game.playedAt)} · {formatDuration(game.durationSeconds)} · niveau {game.level}
-          {record && " · record"}
         </span>
       </span>
-      <span className="profile-game-score">{formatScore(game.score)}</span>
+      <span className="profile-game-score">
+        <GameDigits value={game.score} world={game.world} label={formatScore(game.score)} />
+      </span>
     </li>
   );
 }

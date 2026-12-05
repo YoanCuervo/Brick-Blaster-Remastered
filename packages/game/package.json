@@ -6,7 +6,9 @@
   "type": "module",
   "exports": {
     "./mount": "./src/mount.ts",
-    "./headless": "./src/headless.ts"
+    "./headless": "./src/headless.ts",
+    "./font": "./src/render/font.ts",
+    "./fonts/*": "./src/assets/fonts/*"
   },
   "scripts": {
     "dev": "vite",
