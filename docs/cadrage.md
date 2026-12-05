@@ -122,6 +122,7 @@ Le journal d'entrées note ce que le moteur reçoit à chaque tick (déplacement
 | Élément | Statut |
 |---|---|
 | Choix du skin par le joueur | Dette technique, plus tard dans la V2 |
+| Raquettes et monstres propres au site | Dette technique de fin de projet (branche `feat/own-paddle-monsters`, essai abandonné) |
 | Interface d'administration (bannir, supprimer un score, renommer) | Plus tard |
 | Duel en temps réel en réseau | Exclu : le PvP est un classement |
 | Mode coop sur le site | Exclu : remplacé par le PvP, gardé dans le .exe |
@@ -217,4 +218,5 @@ Ces conclusions aident au cadrage. Elles ne remplacent pas l'avis d'un juriste.
 - Interface d'administration du site.
 - Avatars personnels (V2.0, avec la messagerie et l'administration) : le joueur envoie sa propre image, modérée par l'administration. Donnée personnelle (RGPD) et fichiers à stocker sur le serveur ; modèle esquissé dans [`merise.md`](merise.md), § 8.
 - Pack d'assets refait, pour publier le site et le .exe.
+- Raquettes et monstres personnalisés pour le site (dette de fin de projet) : un premier essai de pixel art procédural a été abandonné, le rendu ne valait pas l'original. À reprendre avec des assets dessinés, sur la branche isolée `feat/own-paddle-monsters`, jamais fusionnée dans `develop` : c'est une solution de repli si les droits imposent un jour de changer les graphismes. Le .exe garde toujours les sprites d'origine.
 - Passage éventuel du .exe à Tauri, si un livrable léger devient utile.
