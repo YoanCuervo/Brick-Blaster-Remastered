@@ -382,10 +382,7 @@
   color: var(--text);
 }
 .profile-game-score {
-  color: var(--orange);
-  font: 700 18.2px/24px var(--font-display);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  display: flex;
 }
 
 .profile-empty {

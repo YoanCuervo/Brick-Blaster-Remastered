@@ -20,6 +20,10 @@ The website shows its own world backgrounds and walls; the downloadable game kee
 
 The side decor, shared by both worlds and by Limbes, is computed too. The walls (`packages/game/src/assets/walls/`) were made for this project with an image generator: `wall_space.png` (frozen pipes), `wall_arcade.png` (plasma pipes) and `wall_limbes.png` (living pipes).
 
+## In-game font, website only
+
+The score, the level and the messages of the game are drawn with a font made for this project by `tools/font/make_font.py`, one colour per world (`packages/game/src/assets/fonts/`). It comes from no other work. The downloadable game keeps the original font.
+
 ## Backgrounds of Limbes
 
 `limbes_1` to `limbes_8` are hydrogen orbitals computed by `tools/limbes/make_backgrounds.py`, framed by the side decor of the website's Space and Arcade backgrounds. They come from no other work.

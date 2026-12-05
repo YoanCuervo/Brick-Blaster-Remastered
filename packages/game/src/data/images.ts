@@ -54,18 +54,32 @@ export const freeArtWalls = (world: World) => ({
 export const FREE_ART_DIM = 0.35;
 export const freeArtDim = (world: World) => (world === "limbes" ? 0 : FREE_ART_DIM);
 
+/** In-game font of the free art: each world has its own, Limbes included (tools/font/make_font.py). */
+export const freeArtFont = (world: World) => `fonts/${world}`;
+
+/** fonte.gif and its per-world copies: the free art draws none of them. */
+export const PACK_FONTS = [
+  "sprites/font",
+  ...ORIGINAL_WORLDS.map((world) => worldImage(world, "font")),
+];
+
+/** In-game font of `world`: the pack's, or the website's own with the free art. */
+export const fontImage = (world: World, freeArt: boolean) =>
+  freeArt ? freeArtFont(world) : worldImage(world, "font");
+
 /** Whether a versioned image is used: Limbes always, the free art only on the website. */
 export const usesVersionedImage = (name: string, freeArt: boolean) =>
   freeArt || LIMBES_BACKGROUNDS.includes(name);
 
 /**
- * Pack images to load: with the free art, the world backgrounds come from src/assets; without
- * the menu, nothing that only the menu leads to.
+ * Pack images to load: with the free art, the world backgrounds and the in-game font come from
+ * src/assets; without the menu, nothing that only the menu leads to.
  */
 export const packImageNames = (freeArt: boolean, menu = true) =>
   IMAGE_NAMES.filter(
     (name) =>
-      !(freeArt && FREE_ART_BACKGROUNDS.includes(name)) && (menu || !MENU_IMAGES.includes(name)),
+      !(freeArt && (FREE_ART_BACKGROUNDS.includes(name) || PACK_FONTS.includes(name))) &&
+      (menu || !MENU_IMAGES.includes(name)),
   );
 
 /** 0x407430: background N = 1 + ((level − 1) & 7), so they cycle every 8 levels. */

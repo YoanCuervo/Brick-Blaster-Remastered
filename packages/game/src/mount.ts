@@ -22,6 +22,7 @@ import {
   WORLD_SKIN,
   type World,
   backgroundImage,
+  fontImage,
   freeArtDim,
   freeArtWalls,
   worldImage,
@@ -958,7 +959,7 @@ export async function mountGame(
 
   function font(): BitmapFont {
     return new BitmapFont(
-      assets.images.get(worldImage(world, "font"))!,
+      assets.images.get(fontImage(world, freeArt))!,
       paletteColor(assets.palettes[WORLD_SKIN[world]], 0),
     );
   }
