@@ -1,0 +1,23 @@
+{
+  "name": "@brick-blaster/game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brick Blaster engine and browser version",
+  "type": "module",
+  "exports": {
+    "./mount": "./src/mount.ts",
+    "./headless": "./src/headless.ts",
+    "./font": "./src/render/font.ts",
+    "./fonts/*": "./src/assets/fonts/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "chiptune3": "0.8.9"
+  }
+}
