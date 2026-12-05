@@ -1,0 +1,8 @@
+.game-digits {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.game-digits > span {
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
