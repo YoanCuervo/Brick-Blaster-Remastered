@@ -648,8 +648,12 @@ def wall_left(world):
     reduced = src.crop((x0, 0, x1, src.height)).resize((WALL_DRAWN_W, WALL_H), Image.LANCZOS)
     rgb = sharpen(reduced.convert("RGB"), 60)
     reduced = Image.merge("RGBA", (*rgb.split(), reduced.split()[3]))
+    # A soft right edge would stop the solid pipe short of the play area, the decor showing
+    # between them: its last solid column goes one pixel from the edge, as in Space and Arcade.
+    a = reduced.split()[3]
+    solid = [x for x in range(reduced.width) if a.crop((x, 0, x + 1, WALL_H)).getextrema()[0] > 128]
     tile = Image.new("RGBA", (WALL_W, WALL_H))
-    tile.paste(reduced, (WALL_W - WALL_DRAWN_W, 0))
+    tile.paste(reduced, (WALL_W - 2 - solid[-1], 0))
     return tile
 
 
