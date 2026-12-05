@@ -46,6 +46,14 @@ export const freeArtWalls = (world: World) => ({
   right: `walls/${world}_right`,
 });
 
+/**
+ * Black veil over the play area of the free art's Space and Arcade backgrounds: full-colour
+ * photos and renders, brighter than the pack's, tire the eye that follows the ball. ×0.65 brings
+ * them to the pack's mean luminance. Limbes keeps its backgrounds as the downloadable game has them.
+ */
+export const FREE_ART_DIM = 0.35;
+export const freeArtDim = (world: World) => (world === "limbes" ? 0 : FREE_ART_DIM);
+
 /** Whether a versioned image is used: Limbes always, the free art only on the website. */
 export const usesVersionedImage = (name: string, freeArt: boolean) =>
   freeArt || LIMBES_BACKGROUNDS.includes(name);

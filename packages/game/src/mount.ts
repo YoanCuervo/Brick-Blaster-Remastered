@@ -22,6 +22,7 @@ import {
   WORLD_SKIN,
   type World,
   backgroundImage,
+  freeArtDim,
   freeArtWalls,
   worldImage,
 } from "./data/images";
@@ -245,7 +246,11 @@ export async function mountGame(
   const wallsOf = (w: World): Walls | undefined => {
     if (!freeArt) return undefined;
     const names = freeArtWalls(w);
-    return { left: assets.images.get(names.left)!, right: assets.images.get(names.right)! };
+    return {
+      left: assets.images.get(names.left)!,
+      right: assets.images.get(names.right)!,
+      dim: freeArtDim(w),
+    };
   };
   const backgroundAt = (w: World, level: number) => backgroundImage(w, level);
 

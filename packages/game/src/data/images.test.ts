@@ -6,10 +6,12 @@ import {
   LIMBES_BACKGROUNDS,
   IMAGE_NAMES,
   MENU_FONT,
+  FREE_ART_DIM,
   MENU_IMAGES,
   WORLDS,
   WORLD_SPRITES,
   backgroundImage,
+  freeArtDim,
   freeArtWalls,
   packImageNames,
   usesVersionedImage,
@@ -76,6 +78,13 @@ describe("free art of the website", () => {
       }
     }
     expect(pack.length + FREE_ART_BACKGROUNDS.length).toBe(IMAGE_NAMES.length);
+  });
+
+  it("dims Space and Arcade to x0.65, and leaves Limbes as the downloadable game has it", () => {
+    expect(freeArtDim("space")).toBe(FREE_ART_DIM);
+    expect(freeArtDim("arcade")).toBe(FREE_ART_DIM);
+    expect(1 - FREE_ART_DIM).toBeCloseTo(0.65);
+    expect(freeArtDim("limbes")).toBe(0);
   });
 
   it("finds the walls of each world versioned, Limbes with its own", () => {
