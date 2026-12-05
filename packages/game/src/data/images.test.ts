@@ -7,9 +7,12 @@ import {
   IMAGE_NAMES,
   MENU_FONT,
   MENU_IMAGES,
+  PACK_FONTS,
   WORLDS,
   WORLD_SPRITES,
   backgroundImage,
+  fontImage,
+  freeArtFont,
   freeArtWalls,
   packImageNames,
   usesVersionedImage,
@@ -17,6 +20,7 @@ import {
 } from "./images";
 import { BOOT_SLIDES, CREDITS_SLIDES } from "../ui/slideshow";
 import { parseBackgroundPalettes } from "./palette";
+import { GLYPH_H } from "../render/font";
 
 describe("backgroundImage (0x407430)", () => {
   it("cycles through the 8 backgrounds of the world", () => {
@@ -65,7 +69,7 @@ describe("free art of the website", () => {
     for (const name of LIMBES_BACKGROUNDS) expect(usesVersionedImage(name, false)).toBe(true);
   });
 
-  it("takes every world background from src/assets, and nothing else of the pack", () => {
+  it("takes every world background and the font from src/assets, and nothing else of the pack", () => {
     const pack = packImageNames(true);
     for (let level = 1; level <= 8; level++) {
       for (const world of ["space", "arcade"] as const) {
@@ -75,7 +79,37 @@ describe("free art of the website", () => {
         expect(existsSync(versioned(name)), name).toBe(true);
       }
     }
-    expect(pack.length + FREE_ART_BACKGROUNDS.length).toBe(IMAGE_NAMES.length);
+    expect(pack.length + FREE_ART_BACKGROUNDS.length + PACK_FONTS.length).toBe(IMAGE_NAMES.length);
+  });
+
+  it("keeps the pack's font in the downloadable game", () => {
+    for (const world of WORLDS) {
+      expect(fontImage(world, false)).toBe(worldImage(world, "font"));
+      expect(packImageNames(false)).toContain(fontImage(world, false));
+    }
+  });
+
+  it("draws the website's own font, and loads no font of the pack but the menu's", () => {
+    const packFonts = IMAGE_NAMES.filter((name) => name.endsWith("font") && name !== MENU_FONT);
+    expect([...PACK_FONTS].sort()).toEqual(packFonts.sort());
+    const pack = packImageNames(true, false);
+    for (const name of PACK_FONTS) expect(pack).not.toContain(name);
+    for (const world of WORLDS) {
+      expect(fontImage(world, true)).toBe(freeArtFont(world));
+      expect(usesVersionedImage(freeArtFont(world), true)).toBe(true);
+      expect(usesVersionedImage(freeArtFont(world), false)).toBe(false);
+    }
+    expect(freeArtFont("limbes")).not.toBe(freeArtFont("space"));
+  });
+
+  it("draws the font at the size of fonte.gif, 800x24 with transparency", () => {
+    for (const world of WORLDS) {
+      const png = readFileSync(versioned(freeArtFont(world)));
+      // IHDR: width and height at bytes 16 and 20, colour type 6 = RGBA.
+      expect(png.readUInt32BE(16), world).toBe(800);
+      expect(png.readUInt32BE(20), world).toBe(GLYPH_H + 2);
+      expect(png[25], world).toBe(6);
+    }
   });
 
   it("finds the walls of each world versioned, Limbes with its own", () => {
