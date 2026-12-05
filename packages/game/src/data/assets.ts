@@ -36,11 +36,14 @@ export interface Assets {
 
 /** Unlike the pack, these are versioned: Vite bundles them, and their URLs are not derived. */
 const VERSIONED_IMAGES = Object.entries(
-  import.meta.glob<string>(["../assets/backgrounds/*.png", "../assets/walls/*.png"], {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }),
+  import.meta.glob<string>(
+    ["../assets/backgrounds/*.png", "../assets/walls/*.png", "../assets/fonts/*.png"],
+    {
+      eager: true,
+      query: "?url",
+      import: "default",
+    },
+  ),
 ).map(([file, url]) => [file.replace("../assets/", "").replace(".png", ""), url] as const);
 
 /** Colours 0..15 of the free art's backgrounds, written by tools/backgrounds/make_backgrounds.py. */
@@ -100,7 +103,7 @@ export const loadEndFilm = (base = import.meta.env.BASE_URL): Promise<FlcFile> =
   loadFlc(`${base}video/blaster.flc`);
 
 /**
- * `freeArt`: the website's own world backgrounds and walls instead of the pack's (images.ts).
+ * `freeArt`: the website's own world backgrounds, walls and font instead of the pack's (images.ts).
  * `menu`: false skips the images only the menu leads to (MENU_IMAGES).
  * BASE_URL is "/": Electron serves this same build from the root of its app:// origin.
  */
