@@ -12,6 +12,64 @@
   padding: 10px clamp(10px, calc(10vw - 96px), 120px);
 }
 
+/* Cards rise in one after the other, in reading order, when the page arrives; the hero stays
+   still. Fill mode "backwards" only: a transform still in effect afterwards would trap the
+   fixed-position modals inside. */
+.profile-counter,
+.profile-best-card,
+.profile-game,
+.profile-empty,
+.profile-ident,
+.profile-chat,
+.profile-download {
+  animation: profile-card-in 500ms cubic-bezier(0, 0, 0.3, 1) var(--enter-delay, 0ms) backwards;
+}
+.profile-counter:nth-of-type(2) {
+  --enter-delay: 75ms;
+}
+.profile-counter:nth-of-type(3),
+.profile-best-card {
+  --enter-delay: 150ms;
+}
+.profile-counter:nth-of-type(4),
+.profile-game:nth-child(1),
+.profile-empty {
+  --enter-delay: 225ms;
+}
+.profile-counter:nth-of-type(5),
+.profile-game:nth-child(2),
+.profile-ident {
+  --enter-delay: 300ms;
+}
+.profile-game:nth-child(3),
+.profile-chat {
+  --enter-delay: 375ms;
+}
+.profile-game:nth-child(4),
+.profile-download {
+  --enter-delay: 450ms;
+}
+.profile-game:nth-child(5) {
+  --enter-delay: 525ms;
+}
+@keyframes profile-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-counter,
+  .profile-best-card,
+  .profile-game,
+  .profile-empty,
+  .profile-ident,
+  .profile-chat,
+  .profile-download {
+    animation: none;
+  }
+}
+
 .profile-main {
   display: flex;
   flex-direction: column;
@@ -125,6 +183,9 @@
   justify-content: space-between;
   gap: 12px;
 }
+.play-foot {
+  justify-content: flex-end;
+}
 
 .play-close,
 .play-foot-link {
@@ -173,6 +234,10 @@
 }
 
 .play-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   padding-bottom: 2px;
   color: var(--text-muted);
   font-size: 12.2px;
@@ -181,7 +246,7 @@
 .play-row {
   display: flex;
   align-items: center;
-  font: 700 12.2px/18px var(--font-display);
+  font: 700 14.2px/18px var(--font-display);
 }
 
 .play-cell {
@@ -218,12 +283,26 @@
   font-size: 12.2px;
   line-height: 17px;
 }
+.play-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
-.play-note {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12.2px;
-  line-height: 18px;
+.play-stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.play-stars svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.play-stars svg.is-filled {
+  fill: currentColor;
 }
 
 /* Stats, best scores, latest games: they share the height left under the hero. */
@@ -660,6 +739,7 @@ a.profile-tile[href]:hover {
 }
 
 /* See-through card: the page background shows through. */
-.card.profile-hero-text {
+.card.profile-hero-text,
+.card.profile-ident {
   background: transparent;
 }
