@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { signUp } from "../../api/account";
 import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
+import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
@@ -50,7 +51,11 @@ export function SignUp() {
   }
 
   return (
-    <AuthLayout title="Inscription" lead="Crée ton compte pour garder tes scores.">
+    <AuthLayout
+      art={ACCOUNT_ART.signUp}
+      title="Inscription"
+      lead="Crée ton compte pour garder tes scores."
+    >
       <form noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           id="signup-email"

@@ -10,6 +10,7 @@
 /tools/.venv/
 /tools/deark/
 /tools/re/out/
+/tools/level-art/out/
 __pycache__/
 
 # Node / build

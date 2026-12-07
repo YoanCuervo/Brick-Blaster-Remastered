@@ -26,6 +26,12 @@
       "port": 5188
     },
     {
+      "name": "level-art",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "tools/level-art/vite.level-art.config.ts"],
+      "port": 5189
+    },
+    {
       "name": "preview",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "preview"],

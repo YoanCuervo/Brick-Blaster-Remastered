@@ -16,30 +16,30 @@
 
 /* Height of the tallest form, sign-up: every account screen keeps the same size and position. */
 .auth-art {
-  position: relative;
   min-height: 680px;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  background: #050505;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
 }
-.auth-art svg {
-  position: absolute;
-  inset: 0;
+/* A 640×480 level capture filling the panel above the tagline, its sides cropped. */
+.auth-art img {
+  flex: 1;
+  min-height: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
 }
 
 .auth-tagline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 32px;
-  background: var(--black);
-  border-top: 10px solid var(--black);
+  background: transparent;
 }
 .auth-tagline-title {
   margin: 0;
@@ -127,4 +127,9 @@
   .auth-art {
     display: none;
   }
+}
+
+/* See-through card: the page background shows through. */
+.card.auth-card {
+  background: transparent;
 }
