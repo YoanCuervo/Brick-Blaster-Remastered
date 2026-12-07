@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { SHOWN_RANKS, type Profile } from "@brick-blaster/contracts";
+import { SHOWN_RANKS, type DifficultyId, type Profile } from "@brick-blaster/contracts";
 import { Link } from "../../router";
 import { ROUTES, playUrl } from "../../routes";
 import { DIFFICULTIES, WORLDS, difficultyName, formatScore, worldName } from "./format";
@@ -22,6 +22,25 @@ function PanelHead({ title, onClose }: { title: string; onClose: () => void }) {
   );
 }
 
+const STAR = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z";
+
+/** Three stars, one more filled per difficulty level; the difficulty name is already written next to it. */
+function DifficultyStars({ difficulty }: { difficulty: DifficultyId }) {
+  return (
+    <span className="play-stars" aria-hidden="true">
+      {DIFFICULTIES.map((level) => (
+        <svg
+          key={level}
+          viewBox="0 0 24 24"
+          className={level <= difficulty ? "is-filled" : undefined}
+        >
+          <path d={STAR} />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 export function SoloPanel({ profile, onClose }: PanelProps) {
   const last = profile.games.find((game) => !game.ranked);
   return (
@@ -38,6 +57,7 @@ export function SoloPanel({ profile, onClose }: PanelProps) {
         {DIFFICULTIES.map((d) => (
           <span key={d} className="play-col">
             {difficultyName(d)}
+            <DifficultyStars difficulty={d} />
           </span>
         ))}
         {WORLDS.map((world) => (
@@ -62,9 +82,6 @@ export function SoloPanel({ profile, onClose }: PanelProps) {
           </Fragment>
         ))}
       </div>
-      <p className="play-note">
-        Chaque case lance la partie directement, sans passer par le menu du jeu.
-      </p>
     </div>
   );
 }
@@ -91,7 +108,10 @@ export function MultiPanel({ profile, onClose }: PanelProps) {
               to={playUrl("limbes", d, true)}
               aria-label={`Jouer Limbes classé, ${name}, ${rank === null ? "pas encore classé" : `rang ${rank} sur ${SHOWN_RANKS}`}`}
             >
-              <span className="play-diff">{name}</span>
+              <span className="play-diff">
+                {name}
+                <DifficultyStars difficulty={d} />
+              </span>
               <span className="play-go play-rank">
                 {rank === null ? "Non classé" : `${rank} / ${SHOWN_RANKS}`}
               </span>
@@ -103,9 +123,6 @@ export function MultiPanel({ profile, onClose }: PanelProps) {
         })}
       </div>
       <div className="play-foot">
-        <p className="play-note">
-          Chaque partie est rejouée par le serveur avant d'entrer au classement.
-        </p>
         <Link className="link play-foot-link" to={ROUTES.leaderboard}>
           Voir les classements
         </Link>
