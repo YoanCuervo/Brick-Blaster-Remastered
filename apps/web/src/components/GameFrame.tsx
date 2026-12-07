@@ -57,6 +57,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sidesRef = useRef<HTMLCanvasElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [scale, setScale] = useState(1);
   const [status, setStatus] = useState<Status>("loading");
@@ -137,6 +138,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
           menu: start === undefined,
           fit: "host",
           fullscreenTarget: screen,
+          sides: sidesRef.current ?? undefined,
           freeArt: true,
           onGameEnd: (report) => onGameEnd.current?.(report),
           onStop: (reason) => {
@@ -200,6 +202,14 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
         >
           {hasGame ? (
             <>
+              {/* Fullscreen only: the world's side decor in place of black bars, at the game's
+                  scale, under the game's own canvas. */}
+              <canvas
+                ref={sidesRef}
+                className="game-frame-sides"
+                style={{ height: size.height }}
+                aria-hidden="true"
+              />
               <canvas
                 ref={canvasRef}
                 className="game-frame-canvas"
