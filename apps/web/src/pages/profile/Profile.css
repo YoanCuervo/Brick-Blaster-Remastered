@@ -104,7 +104,8 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #050505;
+  /* The border of .card, without its background: the page shows beside the demo. */
+  border: 1px solid var(--card-border);
 }
 
 /* Play panels */

@@ -1,4 +1,4 @@
-import { GameAudio } from "./audio/audio";
+import { type AudioOutput, GameAudio, SILENT_AUDIO } from "./audio/audio";
 import {
   CREDITS_MUSIC,
   MENU_MUSIC,
@@ -7,7 +7,7 @@ import {
   musicFadeTicks,
   worldMusic,
 } from "./audio/rules";
-import { TICK_RATE, startLoop } from "./core/loop";
+import { type LoopCallbacks, TICK_RATE, startLoop } from "./core/loop";
 import { Rng } from "./core/rng";
 import { type Assets, loadAssets, loadEndFilm } from "./data/assets";
 import { Difficulty, forDifficulty } from "./data/config";
@@ -64,6 +64,7 @@ import {
   drawSlide,
 } from "./render/screens";
 import { SheetRecolorer } from "./render/recolor";
+import { SIDE_DECOR_W, sidePieces, sideWidth } from "./render/demoSides";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, Screen } from "./render/screen";
 import { ACTIVE_SKIN, type PlayerSkin, skinnedCapsule, skinnedFrame } from "./render/skin";
 import { ENDING_STEPS, Film } from "./ui/film";
@@ -168,6 +169,11 @@ export interface MountOptions {
    * The downloadable game never sets it: it keeps the original art.
    */
   freeArt?: boolean;
+  /**
+   * Only the demo, as a page's illustration: a new demo starts where the original would go back
+   * to the menu, and the game reads no input and plays no sound. Ignores `start`.
+   */
+  demo?: boolean;
 }
 
 /** What the page can do with a mounted game. */
@@ -181,6 +187,8 @@ export interface GameHandle {
   readonly settings: Readonly<Settings>;
   /** Changes settings from outside the game, as the in-game menu does (onSettingsChange too). */
   setSettings(change: Partial<Settings>): void;
+  /** Stops the game where it is, for as long as the page does not show it. */
+  setPaused(paused: boolean): void;
 }
 
 // Loaded once per page, art and menu: mounting the game again does not fetch the pack again.
@@ -192,18 +200,22 @@ export async function mountGame(
   options: MountOptions = {},
 ): Promise<GameHandle | null> {
   const signal = options.signal ?? new AbortController().signal;
-  const start = options.start;
-  const listen = <E extends Event>(target: EventTarget, type: string, handler: (e: E) => void) =>
-    target.addEventListener(type, handler as EventListener, { signal });
+  const demoOnly = options.demo ?? false;
+  const start = demoOnly ? undefined : options.start;
+  // Every listener of the game is an input: the demo alone takes none.
+  const listen = <E extends Event>(target: EventTarget, type: string, handler: (e: E) => void) => {
+    if (!demoOnly) target.addEventListener(type, handler as EventListener, { signal });
+  };
 
   // Fetched along with the assets, not after them.
   const keptSettings = options.loadSettings?.().catch(() => null);
   const freeArt = options.freeArt ?? false;
-  const withMenu = !start || (options.menu ?? true);
-  const loadKey = `${freeArt}/${withMenu}`;
+  const withMenu = !demoOnly && (!start || (options.menu ?? true));
+  const withSounds = !demoOnly;
+  const loadKey = `${freeArt}/${withMenu}/${withSounds}`;
   let assetsLoad = assetsLoads.get(loadKey);
   if (!assetsLoad) {
-    assetsLoad = loadAssets(undefined, freeArt, withMenu).catch((error: unknown) => {
+    assetsLoad = loadAssets(undefined, freeArt, withMenu, withSounds).catch((error: unknown) => {
       assetsLoads.delete(loadKey);
       throw error;
     });
@@ -213,7 +225,8 @@ export async function mountGame(
   const kept = await keptSettings;
   if (signal.aborted) return null;
 
-  const screen = new Screen(canvas, {
+  // The demo draws off screen, then shows its frames widened to the page's frame (present()).
+  const screen = new Screen(demoOnly ? document.createElement("canvas") : canvas, {
     autoFit: options.fit !== "host",
     signal,
     fullscreenTarget: options.fullscreenTarget,
@@ -224,7 +237,7 @@ export async function mountGame(
 
   const storage = browserStorage();
   const settings = keptSettings ? adoptSettings(storage, kept ?? null) : loadSettings(storage);
-  const audio = new GameAudio(assets.sounds, signal);
+  const audio: AudioOutput = demoOnly ? SILENT_AUDIO : new GameAudio(assets.sounds, signal);
   audio.setVolume(settings.musicVolume);
   /** Electron serves dist/ over app://. The desktop version stays with the original on these. */
   const desktop = location.protocol === "app:";
@@ -310,7 +323,11 @@ export async function mountGame(
   frozen.height = SCREEN_HEIGHT;
 
   const mouse = new MouseAccumulator(settings.mouseSensitivity);
-  const unbindPointerLock = bindPointerLock(canvas, mouse, () => scene === "game" && !game.demo);
+  const unbindPointerLock = bindPointerLock(
+    canvas,
+    mouse,
+    () => !demoOnly && scene === "game" && !game.demo,
+  );
   const keys = new KeyState();
   const fire = new FireLatch();
   /** Player 2's fire in coop: Ctrl, as in the original (0x407023). */
@@ -338,12 +355,13 @@ export async function mountGame(
 
   function setScene(next: Scene): void {
     scene = next;
-    canvas.style.cursor = next === "game" || next === "transition" ? "" : "none";
+    const shown = demoOnly || next === "game" || next === "transition";
+    canvas.style.cursor = shown ? "" : "none";
   }
   setScene("slides");
 
   function startTransition(t: Transition, then: () => void, onTick = () => {}): void {
-    frozen.getContext("2d")!.drawImage(canvas, 0, 0);
+    frozen.getContext("2d")!.drawImage(screen.canvas, 0, 0);
     transition = t;
     afterTransition = then;
     onTransitionTick = onTick;
@@ -610,7 +628,8 @@ export async function mountGame(
         loop: true,
         keyExits: true,
         lastOrder: CREDITS_LAST_ORDER,
-        film: () => new Film(assets.intro),
+        // Loaded whenever the menu is, and only the menu leads here.
+        film: () => new Film(assets.intro!),
       });
       showMusic = CREDITS_MUSIC;
       afterShow = () => returnToMenu(false);
@@ -748,6 +767,11 @@ export async function mountGame(
     driver.tick({ paddleDx, fire: fire.take(), paddle2Dx, fire2: fire2.take() });
     audio.playSounds(game.sounds);
     audio.playMusic(gameMusic());
+    // A game over too, where the original would go on with the scores and a real game (0x401FCE).
+    if (demoOnly && (game.demoOver || game.scoresDue)) {
+      startDemo();
+      return;
+    }
     // 0x401F72: the end of the countdown does not wait for anything.
     if (game.demoOver) returnToMenu(false);
     if (game.scoresDue) {
@@ -786,7 +810,7 @@ export async function mountGame(
   /** Farther than this in one tick is a teleport: no interpolation. */
   const MAX_LERP = 32;
 
-  const stopLoop = startLoop({
+  const loop: LoopCallbacks = {
     update() {
       switch (scene) {
         case "menu": {
@@ -895,15 +919,61 @@ export async function mountGame(
           476,
         );
       }
+      if (demoOnly) present();
     },
-  });
+  };
+
+  /** Logical pixels the demo adds on each side of the screen, for the page's frame. */
+  let side = 0;
+  const shown = demoOnly ? canvas.getContext("2d", { alpha: false }) : null;
+  if (demoOnly && !shown) throw new Error("2D context unavailable");
+  function fitShown(): void {
+    side = sideWidth(canvas.clientWidth, canvas.clientHeight);
+    canvas.width = SCREEN_WIDTH + 2 * side;
+    canvas.height = SCREEN_HEIGHT;
+    shown!.imageSmoothingEnabled = false;
+  }
+  if (demoOnly) {
+    fitShown();
+    const resize = new ResizeObserver(fitShown);
+    resize.observe(canvas);
+    signal.addEventListener("abort", () => resize.disconnect());
+  }
+
+  /** The frame just drawn, between copies of its own side decor: it fades with the screen. */
+  function present(): void {
+    const out = shown!;
+    out.drawImage(screen.canvas, side, 0);
+    for (const p of sidePieces(side)) {
+      out.save();
+      out.translate(p.flipped ? p.x + SIDE_DECOR_W : p.x, 0);
+      if (p.flipped) out.scale(-1, 1);
+      out.drawImage(
+        screen.canvas,
+        p.sx,
+        0,
+        SIDE_DECOR_W,
+        SCREEN_HEIGHT,
+        0,
+        0,
+        SIDE_DECOR_W,
+        SCREEN_HEIGHT,
+      );
+      out.restore();
+    }
+  }
+
+  /** Null while paused: a new loop starts from the next frame, without catching up. */
+  let stopLoop: (() => void) | null = startLoop(loop);
 
   signal.addEventListener("abort", () => {
-    stopLoop();
+    stopLoop?.();
+    stopLoop = null;
     unbindPointerLock();
     if (locked()) document.exitPointerLock();
   });
-  if (start && options.waitForBegin) setScene("waiting");
+  if (demoOnly) startDemo();
+  else if (start && options.waitForBegin) setScene("waiting");
   else if (start) startGame({ kind: "play", ...start, partner: null });
 
   const handle: GameHandle = {
@@ -923,6 +993,14 @@ export async function mountGame(
         return;
       Object.assign(settings, next);
       applySettings();
+    },
+    setPaused(paused) {
+      if (paused) {
+        stopLoop?.();
+        stopLoop = null;
+      } else if (!stopLoop && !signal.aborted) {
+        stopLoop = startLoop(loop);
+      }
     },
   };
 
