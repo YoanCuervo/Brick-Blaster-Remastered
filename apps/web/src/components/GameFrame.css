@@ -56,8 +56,21 @@
 }
 
 .game-frame-canvas {
+  grid-area: 1 / 1;
   display: block;
   image-rendering: pixelated;
+}
+
+/* Its buffer is a few pixels wider than the screen: cover keeps the game's integer scale. */
+.game-frame-sides {
+  grid-area: 1 / 1;
+  display: none;
+  width: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.game-frame-live:fullscreen .game-frame-sides {
+  display: block;
 }
 .game-frame-canvas:focus {
   outline: none;

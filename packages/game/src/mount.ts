@@ -64,7 +64,7 @@ import {
   drawSlide,
 } from "./render/screens";
 import { SheetRecolorer } from "./render/recolor";
-import { SIDE_DECOR_W, sidePieces, sideWidth } from "./render/demoSides";
+import { WideView } from "./render/demoSides";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, Screen } from "./render/screen";
 import { ACTIVE_SKIN, type PlayerSkin, skinnedCapsule, skinnedFrame } from "./render/skin";
 import { ENDING_STEPS, Film } from "./ui/film";
@@ -174,6 +174,12 @@ export interface MountOptions {
    * to the menu, and the game reads no input and plays no sound. Ignores `start`.
    */
   demo?: boolean;
+  /**
+   * A canvas the page shows around the game screen, as in fullscreen: the engine draws the
+   * screen widened to its proportions, the sides filled with the current side decor while the
+   * playfield shows, black otherwise. Left alone while the page hides it.
+   */
+  sides?: HTMLCanvasElement;
 }
 
 /** What the page can do with a mounted game. */
@@ -360,8 +366,17 @@ export async function mountGame(
   }
   setScene("slides");
 
+  /** Whether the transition's frozen frame shows the playfield. */
+  let frozenPlayfield = false;
+  /** The screen holds the walls and their side decor; the menu, slides and films do not. */
+  function showsPlayfield(): boolean {
+    if (scene === "transition") return frozenPlayfield;
+    return scene === "game" || scene === "scores";
+  }
+
   function startTransition(t: Transition, then: () => void, onTick = () => {}): void {
     frozen.getContext("2d")!.drawImage(screen.canvas, 0, 0);
+    frozenPlayfield = showsPlayfield();
     transition = t;
     afterTransition = then;
     onTransitionTick = onTick;
@@ -919,48 +934,17 @@ export async function mountGame(
           476,
         );
       }
-      if (demoOnly) present();
+      present();
     },
   };
 
-  /** Logical pixels the demo adds on each side of the screen, for the page's frame. */
-  let side = 0;
-  const shown = demoOnly ? canvas.getContext("2d", { alpha: false }) : null;
-  if (demoOnly && !shown) throw new Error("2D context unavailable");
-  function fitShown(): void {
-    side = sideWidth(canvas.clientWidth, canvas.clientHeight);
-    canvas.width = SCREEN_WIDTH + 2 * side;
-    canvas.height = SCREEN_HEIGHT;
-    shown!.imageSmoothingEnabled = false;
-  }
-  if (demoOnly) {
-    fitShown();
-    const resize = new ResizeObserver(fitShown);
-    resize.observe(canvas);
-    signal.addEventListener("abort", () => resize.disconnect());
-  }
+  const demoView = demoOnly ? new WideView(canvas, signal) : null;
+  const sidesView = options.sides && !demoOnly ? new WideView(options.sides, signal) : null;
 
-  /** The frame just drawn, between copies of its own side decor: it fades with the screen. */
+  /** The frame just drawn, widened to the page's views: their sides fade with the screen. */
   function present(): void {
-    const out = shown!;
-    out.drawImage(screen.canvas, side, 0);
-    for (const p of sidePieces(side)) {
-      out.save();
-      out.translate(p.flipped ? p.x + SIDE_DECOR_W : p.x, 0);
-      if (p.flipped) out.scale(-1, 1);
-      out.drawImage(
-        screen.canvas,
-        p.sx,
-        0,
-        SIDE_DECOR_W,
-        SCREEN_HEIGHT,
-        0,
-        0,
-        SIDE_DECOR_W,
-        SCREEN_HEIGHT,
-      );
-      out.restore();
-    }
+    demoView?.present(screen.canvas);
+    if (sidesView?.shown) sidesView.present(screen.canvas, showsPlayfield());
   }
 
   /** Null while paused: a new loop starts from the next frame, without catching up. */

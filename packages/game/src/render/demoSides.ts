@@ -40,3 +40,66 @@ export function sidePieces(side: number): SidePiece[] {
   }
   return pieces;
 }
+
+/**
+ * A page's canvas showing the game screen widened to its own proportions: the screen in the
+ * middle, copies of its side decor around it, so worlds and fades always match.
+ */
+export class WideView {
+  private side = 0;
+  private readonly out: CanvasRenderingContext2D;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    signal: AbortSignal,
+  ) {
+    const out = canvas.getContext("2d", { alpha: false });
+    if (!out) throw new Error("2D context unavailable");
+    this.out = out;
+    this.fit();
+    const resize = new ResizeObserver(() => this.fit());
+    resize.observe(canvas);
+    signal.addEventListener("abort", () => resize.disconnect());
+  }
+
+  /** False while the page hides it (no layout box): nothing to draw. */
+  get shown(): boolean {
+    return this.canvas.clientHeight > 0;
+  }
+
+  private fit(): void {
+    this.side = sideWidth(this.canvas.clientWidth, this.canvas.clientHeight);
+    this.canvas.width = SCREEN_WIDTH + 2 * this.side;
+    this.canvas.height = SCREEN_HEIGHT;
+    this.out.imageSmoothingEnabled = false;
+  }
+
+  /** Draws `screen` between copies of its side decor, or between black sides without `decor`. */
+  present(screen: CanvasImageSource, decor = true): void {
+    const { out, side } = this;
+    out.drawImage(screen, side, 0);
+    if (!decor) {
+      out.fillStyle = "#000";
+      out.fillRect(0, 0, side, SCREEN_HEIGHT);
+      out.fillRect(side + SCREEN_WIDTH, 0, side, SCREEN_HEIGHT);
+      return;
+    }
+    for (const p of sidePieces(side)) {
+      out.save();
+      out.translate(p.flipped ? p.x + SIDE_DECOR_W : p.x, 0);
+      if (p.flipped) out.scale(-1, 1);
+      out.drawImage(
+        screen,
+        p.sx,
+        0,
+        SIDE_DECOR_W,
+        SCREEN_HEIGHT,
+        0,
+        0,
+        SIDE_DECOR_W,
+        SCREEN_HEIGHT,
+      );
+      out.restore();
+    }
+  }
+}
