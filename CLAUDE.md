@@ -13,43 +13,66 @@ Scope, choices and legal: [`docs/cadrage.md`](docs/cadrage.md). Reverse-engineer
 - Desktop: Electron + electron-builder (Windows 10+ .exe).
 - Tests: Vitest, game logic only. Lint: ESLint (typescript-eslint) + Prettier.
 
-V2 (planned, scope in `docs/cadrage.md`, not started): website hosting the game. npm-workspaces monorepo (`apps/web` React + TS + Vite, `apps/api` Node + TS + Fastify, `apps/desktop` Electron, `packages/game` the current engine, `packages/contracts` web/api schemas, `deploy/` this project's Dockerfiles and Caddy/compose fragments; the shared server config lives in a separate infra repo), MySQL, Brevo emails, OVH VPS behind Cloudflare. The backend decides everything: every score is replayed server-side from its seed and input log, never trusted from the client.
+V2 (scope in `docs/cadrage.md`; done so far: monorepo, replay in `packages/game/src/game/replay.ts`, API skeleton and accounts, games and scores (server replay in worker threads), `packages/contracts`, `apps/web` wired to the API (server seed through `MountOptions.newSeed`), game settings on the account (`MountOptions.loadSettings` / `onSettingsChange`, `/jouer` only), `deploy/` (API image, website export, Caddy block, compose fragment), legal notice and privacy policy in `apps/web/src/pages/legal/` (shared facts in `legalInfo.ts`; the policy must follow any change to what the API stores or how long)): website hosting the game. npm-workspaces monorepo (`apps/web` React + TS + Vite, `apps/api` Node + TS + Fastify, `apps/desktop` Electron, `packages/game` the current engine, `packages/contracts` web/api schemas, `deploy/` this project's Dockerfiles and Caddy/compose fragments; the shared server config lives in a separate infra repo), MySQL, Brevo emails, OVH VPS behind Cloudflare. The backend decides everything: every score is replayed server-side from its seed and input log, never trusted from the client.
 
 ## Commands
 
 ```bash
 npm install
 npm run dev            # browser version on http://localhost:5173 (needs assets/)
-npm run build          # type-check + production build into dist/
-npm test               # vitest (src/**/*.test.ts)
+npm run dev:web        # website on http://localhost:5174, /api proxied to 127.0.0.1:3000; /charte shows the charter (dev only)
+npm run build          # type-check + build of packages/game/dist/, apps/web/dist/ and apps/api/dist/, type-check of apps/desktop
+npm test               # vitest in every workspace (packages/game, apps/api)
+npm run dev:api        # API on http://127.0.0.1:3000, rebuilt and restarted on change (needs apps/api/.env)
+npm run migrate        # apply apps/api/migrations/*.sql to the database of apps/api/.env
 npm run lint
 npm run format         # prettier (docs *.md are excluded on purpose)
 npx vite --config tools/acceptance/vite.acceptance.config.ts   # dev server on port 5188, levels 39-40 reduced to one brick
+npx vite --config tools/level-art/vite.level-art.config.ts     # port 5189: /?world=space&level=1&to=40&then=arcade-40,limbes-50 saves each level start to tools/level-art/out/
 npm run electron:dev   # build, then run it in Electron (no HMR: use npm run dev to iterate)
-npm run electron:build # local Windows installer in release/ (holds Eclipse assets: never publish it)
+npm run electron:build # local Windows installer in release/ (holds Eclipse assets: never publish it); add -- --dir for release/win-unpacked only
 tools/.venv/Scripts/python.exe tools/extract/extract_assets.py   # regenerate assets/ from original/
+docker build -f deploy/api.Dockerfile -t brick-blaster-api .     # VPS only: build, deploy and migrations in deploy/README.md
 ```
 
 The installer build writes an uninstaller from an unknown .exe, which Windows Controlled Folder Access silently blocks under `Documents` (`__uninstaller.exe -> no files found`). Send the output elsewhere: `npm run electron:build -- -c.directories.output=C:/Users/cuerv/BrickBlaster-release`.
 
 ## Layout
 
+npm workspaces: run every command from the root, which delegates to the right workspace.
+
 ```
-src/            game code (core/, game/, input/, render/, audio/, ui/, data/)
-electron/       Electron main process (compiled to dist-electron/), serves dist/ over app://
-assets/         asset pack generated from original/ (NOT versioned, served by Vite)
-src/assets/     free backgrounds and music of the browser version (versioned, credits in CREDITS.md)
+packages/game/  @brick-blaster/game: engine + browser version (index.html, vite.config.ts)
+  src/          game code (core/, game/, input/, render/, audio/, ui/, data/)
+  src/assets/   free backgrounds, walls, font and music of the browser version (versioned, credits in CREDITS.md)
+apps/desktop/   @brick-blaster/desktop: Electron main process (compiled to dist-electron/); copy-game.js
+                copies packages/game/dist into apps/desktop/dist, served over app://
+packages/contracts/ @brick-blaster/contracts: JSON schemas, types and field rules shared by web and api
+apps/web/       @brick-blaster/web: React website (charter E of the claude.ai design canvas)
+  src/styles/   tokens.css (colours by role), base.css (shared classes), fonts.css (self-hosted fonts)
+  src/          routes.ts + router.tsx (in-house History API router), components/, pages/
+apps/api/       @brick-blaster/api: Fastify + MySQL, bundled by Vite into dist/server.js and dist/migrate.js
+                (Node cannot run the game sources as they are); migrations/NNNN_name.sql, applied in order
+deploy/         api.Dockerfile, web.Dockerfile (exports dist/ for Caddy), brick-blaster.caddy, compose.yaml,
+                api.env.example, README.md; the root .dockerignore allow-lists sources: no asset in an image
+assets/         asset pack generated from original/ (NOT versioned, served by Vite as publicDir)
 original/       read-only reference copy of the 1999 game (NOT versioned)
 game/           playable test copy of the original with test cfg/levels (NOT versioned)
 tools/extract/  DIET decompressor + asset extraction (Python)
 tools/re/       disassembly helpers (capstone), output in tools/re/out/
 tools/acceptance/ short-world dev config, never part of the build
-tools/limbes/   generates the Limbes backgrounds in src/assets/backgrounds
+tools/level-art/ dev page capturing level starts (free art) for the website illustrations
+tools/limbes/   generates the Limbes backgrounds in packages/game/src/assets/backgrounds
+tools/backgrounds/ generates the website's own Space/Arcade backgrounds, walls and colors.json
+tools/font/     make_font.py: the website's in-game font, one PNG per world in packages/game/src/assets/fonts
+tools/logo/     make_logo.py: website logos (apps/web/src/assets/logo) from logo-source.png
 tools/          make_test_cfg.py, make_test_levels.py, blaster_cfg_original.txt
 docs/           cadrage.md
 ```
 
 Python tooling runs in `tools/.venv` (capstone, Pillow), never in the system Python.
+
+The API reads its configuration from the environment only (`apps/api/src/config.ts`): `DB_USER`, `DB_PASSWORD`, `DB_NAME` required; `DB_HOST`, `DB_PORT`, `API_HOST`, `API_PORT`, `API_TRUST_PROXY`, `SITE_URL` (default `http://localhost:5174`), `BREVO_API_KEY`, `MAIL_FROM` and `GAME_DATA_DIR` optional. `GAME_DATA_DIR` (default `../../assets`) holds the `config.json` and `levels.json` the server replays games with: the API refuses to start without them. Without `BREVO_API_KEY` the API writes emails, links included, to its log, which it only allows when `SITE_URL` is on localhost. Locally they sit in `apps/api/.env`, written by the user (Claude cannot read or write `.env*`) and loaded by Node's `--env-file-if-exists`. Local MySQL 8.0 runs on this machine; Docker is only for the VPS. The MySQL tests of `apps/api` are skipped, with a warning, when no database is configured.
 
 ## Conventions
 

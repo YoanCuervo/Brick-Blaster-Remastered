@@ -32,7 +32,8 @@ Projet personnel, qui alimentera un portfolio. Pas d'échéance.
 - Fin de partie de la version navigateur, tous mondes : 1000 points par vie restante après le dernier niveau, écart assumé avec l'original. Le .exe ne les compte pas.
 - Vitesses de la version navigateur, tous mondes : départ 3/4/5 au lieu de 2/3/4, paliers 3/3/4 au lieu de 2/3/3, accélération tous les 1000 ticks en difficile au lieu de 1500. Écart assumé avec l'original, le jeu étant trop simple. Le .exe garde `blaster.cfg`.
 - Raquette au clavier, navigateur et .exe : partie de la vitesse d'origine (2 × la vitesse de départ de `blaster.cfg`), elle gagne 1 px par tick tant que la flèche reste appuyée, jusqu'à 16 px par tick. Écart assumé : l'original ne donne le clavier qu'au joueur 2 du duel, à vitesse fixe, trop lente pour suivre la balle.
-- 3e monde « Limbes », version navigateur uniquement : 50 niveaux originaux, versionnés dans `src/data/limbesLevels.ts`. Ses 8 fonds sont des orbitales de l'hydrogène calculées par `tools/limbes/make_backgrounds.py`, 3 musiques MOD qui changent tous les 3 niveaux, ramenées par un gain au niveau de la musique d'espace (fichiers inchangés), écart assumé avec l'original (sources et licences dans `CREDITS.md`), ses sprites et sa palette ceux du monde espace. Aucune brique ne doit y rester hors d'atteinte : au plus 25 passages de raquette pour la dernière brique et moins de 10 000 ticks par niveau pour un joueur simulé (analyse, §4). Le L du bouton rose est dessiné par le code, sans image ajoutée. Le .exe garde le bouton vide.
+- Volume, navigateur et .exe : un seul réglage pour la musique et les effets. Les effets valent 2 × le volume de la musique, plafonnés à 64 : au réglage par défaut, le couple d'origine (32, 64) ; à 0, le silence. Écart assumé : la barre du menu de l'original ne règle que la musique et laisse les effets à 64 (analyse, §4.5).
+- 3e monde « Limbes », version navigateur uniquement : 50 niveaux originaux, versionnés dans `packages/game/src/data/limbesLevels.ts`. Ses 8 fonds sont des orbitales de l'hydrogène calculées par `tools/limbes/make_backgrounds.py`, 3 musiques MOD qui changent tous les 3 niveaux, ramenées par un gain au niveau de la musique d'espace (fichiers inchangés), écart assumé avec l'original (sources et licences dans `CREDITS.md`), ses sprites et sa palette ceux du monde espace. Aucune brique ne doit y rester hors d'atteinte : au plus 25 passages de raquette pour la dernière brique et moins de 10 000 ticks par niveau pour un joueur simulé (analyse, §4). Le L du bouton rose est dessiné par le code, sans image ajoutée. Le .exe garde le bouton vide.
 
 ## Exclusions V1
 
@@ -90,23 +91,24 @@ La V2 est un site web qui accueille le jeu. Simplicité et sécurité priment : 
 
 Chaque partie, quel que soit le monde, est envoyée au serveur et donne une ligne : monde, difficulté, score, niveau atteint, durée, date. Une ligne de compteurs par joueur est mise à jour à chaque partie : parties jouées, temps de jeu total, meilleur score par monde et par difficulté, niveau maximal atteint, briques cassées, vies perdues. La modale affiche ces compteurs et l'historique des dernières parties.
 
-Le journal d'entrées d'une partie pèse de 20 à 100 Ko. Il est supprimé après validation, sauf pour les scores du top 1000 du Limbes, gardés pour pouvoir les revérifier.
+Le journal d'entrées note ce que le moteur reçoit à chaque tick (déplacement de la raquette, tir, pause), les ticks identiques regroupés (`packages/game/src/game/replay.ts`). Mesure sur une partie de test de 24 382 ticks (6 min 46 s) : 65 Ko de JSON, 4,7 Ko une fois compressé. Une souris humaine bouge presque à chaque tick : il faut compter jusqu'à environ 3 octets de JSON par tick avant compression, soit environ 0,6 Mo par heure de jeu. Le serveur refuse tout journal qu'un joueur ne peut pas produire : pause là où le jeu l'interdit, entrée pendant une pause, déplacement non entier ou démesuré, entrée après la fin, plus de 10 heures de jeu. Le journal est supprimé après validation, sauf pour les scores du top 1000 du Limbes, gardés pour pouvoir les revérifier.
 
 ### Comptes
 
-- Inscription par email et mot de passe, réservée aux 15 ans et plus (case déclarative : en dessous, le RGPD demande l'accord des parents).
-- Email vérifié par un lien avant la première connexion. Mot de passe oublié : un lien de réinitialisation envoyé à l'adresse du compte. Pas de double authentification.
-- Pseudo : 15 caractères au plus, la limite de la table des scores du jeu (analyse, Écrans et meilleurs scores), unique sans tenir compte de la casse, filtré contre les insultes, modifiable.
-- Avatar choisi parmi une galerie prédéfinie : aucun envoi d'image, donc aucun contenu à modérer.
-- Réglages (souris, son…) enregistrés sur le compte et recopiés en localStorage.
-- Le joueur peut exporter ses données et supprimer son compte.
+- Inscription par email et mot de passe, sans condition d'âge : le compte repose sur l'exécution du contrat (RGPD, art. 6.1.b), pas sur le consentement, donc la règle des 15 ans (art. 8, loi Informatique et Libertés art. 45) ne s'impose pas. L'audit `/conform-cnil` du 22/11/2026 laisse ce point à faire confirmer par un juriste (capacité des mineurs à contracter, point B3).
+- Email vérifié par un lien avant la première connexion, valable 24 heures. Un compte jamais vérifié est supprimé au bout de 7 jours. Un compte inutilisé pendant 3 ans (1 096 jours) est supprimé, après un email d'avertissement envoyé 30 jours avant ; détail dans [`merise.md`](merise.md) § 9. Mot de passe oublié : un lien de réinitialisation envoyé à l'adresse du compte, valable 1 heure et à usage unique ; il vérifie aussi l'email, et déconnecte tous les appareils. Pas de double authentification.
+- Mot de passe : 12 caractères au moins, avec une minuscule, une majuscule, un chiffre et un caractère spécial (recommandation CNIL, délibération 2022-100). Haché avec scrypt (N = 2¹⁷, r = 8, p = 1, sel aléatoire), fourni par Node : aucune dépendance. Les paramètres sont écrits dans le hash, pour pouvoir les relever plus tard.
+- Pseudo : 15 caractères au plus, la limite de la table des scores du jeu (analyse, Écrans et meilleurs scores), unique sans tenir compte de la casse, filtré contre les insultes, modifiable. Il se choisit dans le profil, pas à l'inscription : à la création du compte, le serveur attribue un pseudo provisoire unique, « Joueur » suivi d'un numéro (par exemple `Joueur48213`), et le profil invite à le changer. Le motif « joueur » suivi de chiffres est réservé à ces pseudos provisoires. Un pseudo fait au moins 3 caractères, lettres sans accent, chiffres, espaces et ponctuation simple : le jeu ne sait écrire que l'ASCII et met les noms en minuscules (0x408D3C).
+- Avatar choisi parmi une galerie prédéfinie de 9 avatars : aucun envoi d'image, donc aucun contenu à modérer.
+- Réglages enregistrés sur le compte et recopiés en localStorage : le volume de la musique et la sensibilité de la souris, les deux seuls du jeu (pas de volume des bruitages). Détail dans [`merise.md`](merise.md) § 7.
+- Le joueur peut supprimer son compte depuis le profil (confirmation en saisissant « SUPPRIMER »). Pas d'export en libre-service : le droit d'accès s'exerce sur demande.
 
 ### Sécurité
 
 | Mesure | Détail |
 |---|---|
-| Mots de passe | Hachés en argon2id, jamais journalisés. |
-| Session | Stockée côté serveur dans MySQL. Le cookie ne porte qu'un identifiant aléatoire : `HttpOnly`, `Secure`, `SameSite=Strict`. Expire après 7 jours d'inactivité, 30 jours au plus. Toutes les sessions sont révoquées au changement de mot de passe. Pas de jeton lisible par le front. |
+| Mots de passe | Hachés avec scrypt (paramètres au § Comptes), jamais journalisés. Passage à argon2id prévu quand `crypto.argon2` sera stable dans Node, re-hachage à la connexion. |
+| Session | Stockée côté serveur dans MySQL. Le cookie ne porte qu'un identifiant aléatoire : `HttpOnly`, `Secure`, `SameSite=Strict`. Expire après 7 jours d'inactivité, 30 jours au plus ; renouvelée quand une partie est lancée dans ses dernières 24 heures, pour qu'aucune partie ne perde sa session. Toutes les sessions sont révoquées au changement de mot de passe. Pas de jeton lisible par le front. |
 | Validation | Chaque route de l'API valide son entrée contre un schéma (types, longueurs, champs en trop rejetés). Toute autorisation se décide côté serveur. |
 | Limitation de débit | Nombre de requêtes par IP et par minute plafonné sur l'inscription, la connexion, le mot de passe oublié et l'envoi de parties. |
 | Verrouillage progressif | Après 5 échecs de connexion sur un compte, délai croissant (1, 5, puis 15 minutes). Jamais de blocage définitif, qui permettrait de bloquer le compte d'un autre. |
@@ -123,7 +125,7 @@ Le journal d'entrées d'une partie pèse de 20 à 100 Ko. Il est supprimé aprè
 | Interface d'administration (bannir, supprimer un score, renommer) | Plus tard |
 | Duel en temps réel en réseau | Exclu : le PvP est un classement |
 | Mode coop sur le site | Exclu : remplacé par le PvP, gardé dans le .exe |
-| Envoi d'images de profil | Exclu : avatars prédéfinis |
+| Envoi d'images de profil | Exclu de la V2 : avatars prédéfinis (piste V2.0, voir Pistes) |
 | Double authentification | Exclue |
 | Version mobile, autres langues | Exclues |
 
@@ -147,42 +149,36 @@ Arborescence cible :
 apps/
   web/        site React : accueil, profil, classement, monte le jeu
   api/        API Fastify : seule à détenir les secrets et à parler à MySQL
-  desktop/    Electron (l'actuel electron/)
+  desktop/    Electron : emballe le build de packages/game dans le .exe
 packages/
-  game/       le moteur actuel (src/ : core, game, input, render, audio, ui, data)
+  game/       le moteur et la version navigateur (src/ : core, game, input, render, audio, ui, data)
   contracts/  types et schémas des échanges entre web et api
-deploy/       Dockerfiles de web et api, bloc Caddy du site, fragment docker-compose
+deploy/       Dockerfiles de web et api, bloc Caddy du site, fragment docker-compose (fait)
 ```
 
 Les migrations SQL vivent dans `apps/api`, avec le code qui les utilise.
 
-Le code de `apps/api` n'entre jamais dans le bundle du navigateur. Le déplacement de `src/` vers `packages/game` est la première tâche de la V2 : le .exe et la version navigateur actuelle doivent rester buildables après.
+Le code de `apps/api` n'entre jamais dans le bundle du navigateur. Première tâche de la V2, faite : le jeu est dans `packages/game`, qui garde pour l'instant la coquille navigateur (`main.ts`), et Electron dans `apps/desktop`. Les fondations de `apps/web` sont posées : charte E en variables CSS, polices Quantico et Poppins servies par le site lui-même (aucun appel à Google Fonts), routeur maison, pages provisoires. `packages/contracts` porte les schémas JSON des requêtes et les règles des champs (mot de passe, pseudo, avatar), lus par l'API pour valider et, plus tard, par le site pour ses messages. Le squelette de `apps/api` est en place : Fastify et MySQL (`mysql2`), une route de santé, un outil de migration maison et le socle de sécurité (taille des requêtes bornée, champ inconnu refusé, erreurs sans détail). Node ne sait pas exécuter le code du jeu tel quel : Vite construit l'API en un fichier pour Node, moteur compris. En local, l'API se branche sur le MySQL 8.0 de la machine ; Docker ne sert que sur le VPS. Le rejeu sans affichage est fait (`packages/game/src/game/replay.ts`) : `main.ts` passe chaque partie solo par un enregistreur, et le serveur de développement rejoue chaque fin de partie pour vérifier qu'il retrouve le même score. Décision du 21/11/2026 : après un game over, l'original enchaîne une nouvelle partie dans le même moteur, le hasard et le tirage des bonus continuant là où ils s'étaient arrêtés. Sur le site, un journal est une seule partie : le serveur refuse toute entrée après la première fin, et la partie suivante est un nouveau moteur avec une nouvelle graine du serveur. Écart assumé : rien ne passe plus d'une partie à l'autre. Le moteur ne change pas ; c'est au branchement du jeu sur le site de le faire.
 
-## Hébergement et budget V2
+L'authentification de l'API est faite (`apps/api/src/routes/auth.ts` et `me.ts`) : inscription, vérification de l'email, connexion et déconnexion, mot de passe oublié, changement de pseudo, d'avatar et de mot de passe, suppression du compte. Le verrouillage progressif est indexé sur l'empreinte de l'email saisi, inscrit ou non : un verrou n'apprend donc rien sur les comptes. La limite par IP vit en mémoire : aucune adresse IP n'est écrite, ni en base ni dans les journaux de l'API. Une écriture dont l'en-tête `Origin` n'est pas celui du site est refusée, en plus de `SameSite=Strict`. Sans clé Brevo, l'API écrit les emails dans son journal au lieu de les envoyer, ce qu'elle n'accepte que pour un site en `localhost`.
 
-Un seul serveur pour ce site, le portfolio et les autres projets à venir. Tout est servi sous un même domaine (`/` pour le site, `/api` pour l'API), ce qui permet le cookie `SameSite=Strict` sans CORS.
+Les parties sont faites (`apps/api/src/routes/games.ts` et `scores.ts`, modèle dans [`merise.md`](merise.md), § 6). `POST /api/games` et `POST /api/trial` donnent la graine ; `POST /api/games/:id/log` rejoue le journal dans un worker thread, deux à la fois et vingt en attente au plus, et refuse un journal de plus de ticks que le temps écoulé depuis le lancement. Le rejeu compte aussi les briques cassées et les vies perdues. Une partie quittée par Échap compte dans les stats, pas dans les tables de scores, comme dans l'original. Le serveur lit les règles et les niveaux dans `config.json` et `levels.json` du pack d'assets (`GAME_DATA_DIR`) : le conteneur de l'API devra les porter.
 
-- **VPS OVHcloud VPS-1** (2 vCores, 4 Go de RAM, 40 Go NVMe, trafic illimité, France) avec Docker Compose. Estimation de mémoire avec le portfolio et 2 à 3 autres petites API : environ 1,5 Go sur 4. On montera en VPS-2 seulement si le besoin apparaît.
+Le site est branché sur ces routes, sans plus aucune donnée factice. `mountGame` reçoit de la page une option `newSeed` : chaque partie solo demande sa graine au serveur pendant le fondu de lancement, et après un game over la partie suivante repart sur un nouveau moteur avec une nouvelle graine. Sans cette option, la version navigateur et le .exe gardent leur propre graine et l'enchaînement de l'original. Chaque fin de partie, Échap compris, envoie le journal ; `/jouer` affiche sous le jeu le résultat du serveur. L'écran des scores du jeu y montre ensuite la table du serveur (option `loadScoreTables`, route `GET /api/me/score-tables`), lue une fois la partie rejouée : la table privée du monde et de la difficulté, 15 parties non classées allées jusqu'à leur fin, au nom du pseudo, sans saisie du nom ni rien en localStorage ; après une partie classée du Limbes, le top 15 en ligne de la difficulté. Une table illisible laisse celle de l'exe. La version navigateur seule et le .exe gardent leurs tables locales. La partie d'essai s'arrête à sa première fin et montre le score du serveur. La coop du site reste locale et n'envoie rien. Un journal envoyé pendant un rejeu saturé ou au-delà de la limite de débit est renvoyé, trois fois au plus. Limite connue : une page quittée en pleine partie perd son journal.
+
+## Hébergement V2
+
+Un seul serveur pour ce site, le portfolio et les autres projets à venir. Tout est servi sous un même domaine, **`brickblaster.fr`** (`/` pour le site, `/api` pour l'API), ce qui permet le cookie `SameSite=Strict` sans CORS.
+
+- **VPS** avec Docker Compose.
 - **Caddy** en reverse proxy : HTTPS automatique, et il sert lui-même les fronts statiques. Aucun Node ne tourne pour un front.
-- **Un seul MySQL** pour tous les projets, une base par projet, réglé pour une petite machine.
-- **Cloudflare** (offre gratuite) devant le serveur : DNS, anti-DDoS, cache des assets du jeu, IP du serveur masquée.
-- **Domaine .fr chez OVH** : Cloudflare ne vend pas le .fr, et c'est l'extension la moins chère des deux.
-- **Sauvegardes** : celle d'OVH ne garde que 24 heures. Un dump MySQL chaque nuit est copié dans OVH Object Storage.
-- Le serveur se maintient à la main : mises à jour, pare-feu, SSH par clé uniquement. Une procédure écrite accompagnera la mise en place.
+- **Un seul MySQL** pour tous les projets, une base par projet.
+- **Cloudflare** devant le serveur : DNS, anti-DDoS, cache des assets du jeu, IP du serveur masquée.
+- **Sauvegardes** : un dump MySQL chaque nuit, copié hors du serveur (OVH Object Storage, dans l'UE) et gardé 30 jours.
 
-Le serveur est commun à plusieurs projets : sa configuration (Caddy global, MySQL partagé, sauvegardes, durcissement, procédure) vit dans un **dépôt d'infrastructure séparé**. Ce dépôt-ci ne fournit que ce qui est propre à Brick Blaster, dans `deploy/` : les images de `apps/web` et `apps/api`, le bloc Caddy du site et le fragment docker-compose que l'infra inclut.
+Le serveur est commun à plusieurs projets : son choix, son coût et sa configuration (Caddy global, MySQL partagé, sauvegardes, durcissement, procédure) vivent dans un **dépôt d'infrastructure séparé**. Ce dépôt-ci ne fournit que ce qui est propre à Brick Blaster, dans `deploy/` : les images de `apps/web` et `apps/api`, le bloc Caddy du site et le fragment docker-compose que l'infra inclut.
 
-Coûts relevés le 11/11/2026 sur les sites des fournisseurs, à revérifier à la commande (OVH annonce des hausses en 2026) :
-
-| Poste | Prix | Par an |
-|---|---|---|
-| VPS-1 OVHcloud | 3,81 € HT, soit 4,57 € TTC par mois | 54,84 € |
-| Domaine .fr OVH | 4,99 € HT la 1re année, puis 7,79 € HT | ≈ 6 € puis ≈ 9,35 € TTC |
-| OVH Object Storage | ≈ 0,014 € HT par Go et par mois, sortie gratuite | < 1 € |
-| Cloudflare, Brevo | offres gratuites | 0 € |
-| **Total** | | **≈ 61 € la 1re année, ≈ 64 € ensuite** |
-
-Non confirmé au moment du relevé : frais d'installation et remise d'engagement du VPS, à contrôler au panier.
+`deploy/` est fait, mode d'emploi dans [`deploy/README.md`](../deploy/README.md). L'image de l'API (Node LTS slim, utilisateur non root) ne porte que `dist/`, les migrations et les dépendances de production. Le site n'a pas d'image qui tourne : son build exporte `dist/` dans un dossier du serveur, que Caddy sert lui-même. Un volume aurait demandé de lancer un conteneur à chaque déploiement, rien que pour copier des fichiers. Aucune image ne contient le pack d'Eclipse ni aucun secret : `.dockerignore` n'admet que les sources ; le pack est copié à la main sur le serveur, servi par Caddy et monté en lecture seule dans l'API (`GAME_DATA_DIR`) ; les images sont construites sur le serveur et jamais publiées. Derrière Cloudflare, Caddy retrouve l'adresse du visiteur (`CF-Connecting-IP`, cru seulement depuis les plages de Cloudflare) et la passe seule dans `X-Forwarded-For` : un en-tête forgé ne trompe pas la limite par IP de l'API. En production, les emails partent d'une adresse no-reply du domaine du site, authentifié dans Brevo (SPF et DKIM), jamais d'une adresse personnelle.
 
 ## Assets et droits
 
@@ -205,15 +201,20 @@ Graphismes, sons, musiques et niveaux appartiennent à Eclipse et à leurs auteu
 |---|---|---|
 | Accessibilité | **Aucune obligation**, bonne pratique | Particulier, ni secteur public, ni grande entreprise (RGAA), ni service aux consommateurs (European Accessibility Act). On visera tout de même des menus utilisables au clavier et des contrastes lisibles. |
 | RGPD | **Ne s'applique pas en V1** | Aucune donnée personnelle ne quitte la machine. Le nom des meilleurs scores reste dans le navigateur. |
-| RGPD en V2 | **S'applique** | Comptes (email, pseudo, mot de passe haché), parties et stats, adresses IP dans les journaux. Inscription à partir de 15 ans. Export et suppression du compte par le joueur. Sous-traitants : OVHcloud (France), Brevo (France, UE), Cloudflare (États-Unis, transfert hors UE à mentionner). Le seul cookie est celui de session, strictement nécessaire : pas de bandeau tant qu'aucun traceur non exempté n'est ajouté. `/conform-cnil` avant la mise en ligne. |
+| RGPD en V2 | **S'applique** | Comptes (email, pseudo, mot de passe haché), parties et stats, journaux techniques de l'API (sans adresse IP) gardés 30 jours au plus. Pas de condition d'âge à l'inscription (base légale : le contrat, posé par les conditions d'utilisation). Compte supprimé par le joueur, ou d'office après 3 ans sans activité ; sauvegardes gardées 30 jours. Droit d'accès et de portabilité sur demande. Sous-traitants : OVHcloud (France), Brevo (France, UE), Cloudflare (États-Unis, transfert hors UE encadré par le Data Privacy Framework). Les deux cookies, celui de session et celui de la partie d'essai, sont strictement nécessaires : pas de bandeau tant qu'aucun traceur non exempté n'est ajouté. Audit `/conform-cnil` passé le 22/11/2026, voir ci-dessous. |
+
+Pages légales faites (`apps/web/src/pages/legal/`) : mentions légales et politique de confidentialité, écrites d'après ce que fait le code. Éditeur particulier non professionnel, anonyme (LCEN, art. 6, III, 2) : seul l'hébergeur, OVH SAS, est nommé. Deux cookies strictement nécessaires (`__Host-sid`, `__Host-trial`), pas de bandeau. L'adresse de contact (`contact@brickblaster.fr`) et la durée des sauvegardes (30 jours, à régler dans le dépôt d'infra) sont dans `legalInfo.ts`. Conditions d'utilisation faites aussi (`Terms.tsx`) : elles fondent la base légale « contrat », fixent les règles de conduite (pseudo, triche) et les sanctions possibles (pseudo remplacé, score retiré, compte supprimé), appliquées à la main tant que l'interface d'administration n'existe pas.
+
+Audit `/conform-cnil` du 22/11/2026 : [`audits/audit-cnil.md`](audits/audit-cnil.md). Ses deux points bloquants dans le code sont corrigés : les conditions d'utilisation (ci-dessus) et la suppression des comptes inactifs depuis 3 ans (`apps/api/src/cleanup.ts`). La rotation des journaux de l'API (`deploy/compose.yaml`) borne leur durée à 30 jours. Aucun message d'erreur MySQL, qui peut recopier un email ou un pseudo, n'atteint plus les journaux (F14, `apps/api/src/logRedaction.ts`). Restent avant l'ouverture six points hors du code : Brevo sans suivi des ouvertures ni des clics, Cloudflare (mode SSL et ajouts au site), sauvegardes réellement purgées à 30 jours dans l'UE, boîte de contact en service, DPA des trois sous-traitants ; liste dans [`deploy/README.md`](../deploy/README.md), § Before opening. Restent aussi, non bloquants : les compléments de la politique de confidentialité, la procédure d'accès et de portabilité, et la mention sous « mot de passe oublié ».
 
 Ces conclusions aident au cadrage. Elles ne remplacent pas l'avis d'un juriste.
 
 ## Pistes V2 et au-delà
 
-- Mode duel, avec les couleurs du joueur 2 de l'original pour ses balles, capsules et vies (`src/render/skin.ts`).
-- Choix du skin par le joueur, intégré au site web (dette de la V2) : couleurs du joueur 1 ou du joueur 2 de l'original, affichage seul. La table existe (`src/render/skin.ts`, analyse §3.5), aucun réglage ni menu ne la propose encore.
+- Mode duel, avec les couleurs du joueur 2 de l'original pour ses balles, capsules et vies (`packages/game/src/render/skin.ts`).
+- Choix du skin par le joueur, intégré au site web (dette de la V2) : couleurs du joueur 1 ou du joueur 2 de l'original, affichage seul. La table existe (`packages/game/src/render/skin.ts`, analyse §3.5), aucun réglage ni menu ne la propose encore.
 - Éditeur de niveaux.
 - Interface d'administration du site.
+- Avatars personnels (V2.0, avec la messagerie et l'administration) : le joueur envoie sa propre image, modérée par l'administration. Donnée personnelle (RGPD) et fichiers à stocker sur le serveur ; modèle esquissé dans [`merise.md`](merise.md), § 8.
 - Pack d'assets refait, pour publier le site et le .exe.
 - Passage éventuel du .exe à Tauri, si un livrable léger devient utile.

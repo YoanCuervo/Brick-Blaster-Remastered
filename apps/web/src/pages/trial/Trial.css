@@ -1,0 +1,88 @@
+.trial {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.trial-mode {
+  font-size: 13.2px;
+}
+
+.trial-end {
+  width: min(640px, 100%);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.trial-end-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The Limbes leaderboard's table (.lb), bled to the card's edges as on its page. */
+.trial-end-table {
+  width: calc(100% + 64px);
+  margin: 0 -32px;
+}
+
+/* A gold band over the player's row, so their place reads at a glance. */
+.lb.trial-end-table tr.trial-end-me > *,
+.lb.trial-end-table tr.trial-end-me > :first-child,
+.lb.trial-end-table tr.trial-end-me > :last-child {
+  height: 72px;
+  border-top: none;
+  background: var(--orange);
+  color: #000000;
+}
+.lb.trial-end-table tr.trial-end-me th {
+  font-size: 18.2px;
+  font-weight: 700;
+}
+.lb.trial-end-table tr.trial-end-me + tr > * {
+  border-top: none;
+}
+
+.trial-end-tag {
+  margin-left: 12px;
+  padding: 2px 8px;
+  border: 1px solid #000000;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.trial-end-submit {
+  align-self: stretch;
+}
+
+.trial-modal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trial-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.trial-note {
+  width: min(560px, 100%);
+  margin: 0;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trial-note p {
+  margin: 0;
+}

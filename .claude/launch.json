@@ -8,10 +8,28 @@
       "port": 5173
     },
     {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:web"],
+      "port": 5174
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:api"],
+      "port": 3000
+    },
+    {
       "name": "acceptance",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--config", "tools/acceptance/vite.acceptance.config.ts"],
       "port": 5188
+    },
+    {
+      "name": "level-art",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "tools/level-art/vite.level-art.config.ts"],
+      "port": 5189
     },
     {
       "name": "preview",
