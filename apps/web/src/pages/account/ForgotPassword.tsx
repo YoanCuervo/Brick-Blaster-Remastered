@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { requestPasswordReset } from "../../api/account";
 import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
+import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
@@ -35,6 +36,7 @@ export function ForgotPassword() {
 
   return (
     <AuthLayout
+      art={ACCOUNT_ART.forgotPassword}
       title="Mot de passe oublié"
       lead="Indique l'email de ton compte : tu recevras un lien pour choisir un nouveau mot de passe."
     >

@@ -6,7 +6,8 @@ import { getProfile } from "../../api/scores";
 import logoFull from "../../assets/logo/logo-full.png";
 import { Avatar } from "../../components/Avatar";
 import { Backdrop } from "../../components/Backdrop";
-import { BrickArt } from "../../components/BrickArt";
+import { ArtSlideshow } from "../../components/ArtSlideshow";
+import { PROFILE_ART } from "../../components/levelArt";
 import { GameDigits } from "../../components/GameDigits";
 import { Link, navigate } from "../../router";
 import { DOWNLOAD_URL, ROUTES } from "../../routes";
@@ -204,7 +205,7 @@ export function ProfilePage() {
             {mode === "multi" && <MultiPanel profile={profile} onClose={closePanel} />}
             {mode === null && (
               <figure className="profile-art">
-                <BrickArt />
+                <ArtSlideshow images={PROFILE_ART} />
               </figure>
             )}
           </section>

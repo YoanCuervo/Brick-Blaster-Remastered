@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { resetPassword } from "../../api/account";
 import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
+import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
 import { Link, navigate } from "../../router";
 import { ROUTES } from "../../routes";
@@ -45,6 +46,7 @@ export function ResetPassword() {
 
   return (
     <AuthLayout
+      art={ACCOUNT_ART.resetPassword}
       title="Nouveau mot de passe"
       lead="Toutes tes sessions ouvertes seront déconnectées."
     >

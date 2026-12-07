@@ -71,6 +71,8 @@
   place-items: center;
   overflow: hidden;
   background: #050505;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
 @media (max-width: 900px) {
@@ -89,4 +91,9 @@
   .home-art {
     aspect-ratio: 4 / 3;
   }
+}
+
+/* See-through card: the page background shows through. */
+.card.home-hero {
+  background: transparent;
 }

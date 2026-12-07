@@ -28,6 +28,7 @@ npm run migrate        # apply apps/api/migrations/*.sql to the database of apps
 npm run lint
 npm run format         # prettier (docs *.md are excluded on purpose)
 npx vite --config tools/acceptance/vite.acceptance.config.ts   # dev server on port 5188, levels 39-40 reduced to one brick
+npx vite --config tools/level-art/vite.level-art.config.ts     # port 5189: /?world=space&level=1&to=40&then=arcade-40,limbes-50 saves each level start to tools/level-art/out/
 npm run electron:dev   # build, then run it in Electron (no HMR: use npm run dev to iterate)
 npm run electron:build # local Windows installer in release/ (holds Eclipse assets: never publish it); add -- --dir for release/win-unpacked only
 tools/.venv/Scripts/python.exe tools/extract/extract_assets.py   # regenerate assets/ from original/
@@ -60,6 +61,7 @@ game/           playable test copy of the original with test cfg/levels (NOT ver
 tools/extract/  DIET decompressor + asset extraction (Python)
 tools/re/       disassembly helpers (capstone), output in tools/re/out/
 tools/acceptance/ short-world dev config, never part of the build
+tools/level-art/ dev page capturing level starts (free art) for the website illustrations
 tools/limbes/   generates the Limbes backgrounds in packages/game/src/assets/backgrounds
 tools/backgrounds/ generates the website's own Space/Arcade backgrounds, walls and colors.json
 tools/font/     make_font.py: the website's in-game font, one PNG per world in packages/game/src/assets/fonts

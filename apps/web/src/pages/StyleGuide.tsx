@@ -219,7 +219,7 @@ export function StyleGuide() {
 
         <div className="card" style={{ padding: 10, maxWidth: 660 }}>
           <div style={{ aspectRatio: "4 / 3" }}>
-            <BrickArt caption="Illustration de remplacement, 640 × 480" />
+            <BrickArt />
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { verifyEmail } from "../../api/account";
 import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
+import { ACCOUNT_ART } from "../../components/levelArt";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
 
@@ -29,7 +30,11 @@ export function VerifyEmail() {
   }, [token]);
 
   return (
-    <AuthLayout title="Confirmation de l'email" lead="Dernière étape avant ta première partie.">
+    <AuthLayout
+      art={ACCOUNT_ART.verifyEmail}
+      title="Confirmation de l'email"
+      lead="Dernière étape avant ta première partie."
+    >
       {state === "pending" && (
         <p className="muted" role="status" aria-busy="true">
           Vérification en cours…

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { resendVerification, signIn } from "../../api/account";
 import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
+import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
 import { Link, navigate } from "../../router";
 import { ROUTES, afterSignIn } from "../../routes";
@@ -72,7 +73,7 @@ export function SignIn() {
   const minutes = Math.ceil(lockSeconds / 60);
 
   return (
-    <AuthLayout title="Connexion" lead="Content de te revoir.">
+    <AuthLayout art={ACCOUNT_ART.signIn} title="Connexion" lead="Content de te revoir.">
       {resetDone && !submitted && (
         <p className="alert alert-success" role="status">
           Mot de passe modifié. Connecte-toi.

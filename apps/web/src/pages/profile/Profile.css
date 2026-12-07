@@ -657,3 +657,8 @@ a.profile-tile[href]:hover {
     font-size: 22px;
   }
 }
+
+/* See-through card: the page background shows through. */
+.card.profile-hero-text {
+  background: transparent;
+}
