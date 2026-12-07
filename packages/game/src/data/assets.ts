@@ -30,8 +30,8 @@ export interface Assets {
   /** Keyed by background image name, as given by backgroundImage(). */
   backgroundColors: Record<string, BackgroundColors>;
   sounds: Record<SoundName, Uint8Array>;
-  /** Played by the credits. blaster.flc, 29 MB, waits for loadEndFilm(). */
-  intro: FlcFile;
+  /** Played by the credits, so null without the menu. blaster.flc, 29 MB, waits for loadEndFilm(). */
+  intro: FlcFile | null;
 }
 
 /** Unlike the pack, these are versioned: Vite bundles them, and their URLs are not derived. */
@@ -104,15 +104,17 @@ export const loadEndFilm = (base = import.meta.env.BASE_URL): Promise<FlcFile> =
 
 /**
  * `freeArt`: the website's own world backgrounds, walls and font instead of the pack's (images.ts).
- * `menu`: false skips the images only the menu leads to (MENU_IMAGES).
+ * `menu`: false skips the images only the menu leads to (MENU_IMAGES), and the intro film.
+ * `sounds`: false skips the sounds, for a game that never plays them.
  * BASE_URL is "/": Electron serves this same build from the root of its app:// origin.
  */
 export async function loadAssets(
   base = import.meta.env.BASE_URL,
   freeArt = false,
   menu = true,
+  sounds = true,
 ): Promise<Assets> {
-  const [config, levels, packImages, freeImages, palettes, backgroundColors, sounds, intro] =
+  const [config, levels, packImages, freeImages, palettes, backgroundColors, soundData, intro] =
     await Promise.all([
       fetchJson(`${base}config.json`).then(parseConfig),
       fetchJson(`${base}levels.json`).then(parseLevels),
@@ -124,8 +126,8 @@ export async function loadAssets(
         : fetchJson(`${base}backgrounds/palettes.json`).then((json) =>
             prefixed(parseBackgroundPalettes(json)),
           ),
-      loadSounds(base),
-      loadFlc(`${base}video/intro.flc`),
+      sounds ? loadSounds(base) : ({} as Record<SoundName, Uint8Array>),
+      menu ? loadFlc(`${base}video/intro.flc`) : null,
     ]);
   for (const [name] of freeImages) {
     backgroundColors[name] ??= backgroundColors[FREE_BACKGROUND_COLORS]!;
@@ -136,7 +138,7 @@ export async function loadAssets(
     images: new Map([...packImages, ...freeImages]),
     palettes,
     backgroundColors,
-    sounds,
+    sounds: soundData,
     intro,
   };
 }

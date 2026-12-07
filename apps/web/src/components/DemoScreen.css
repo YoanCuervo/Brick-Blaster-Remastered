@@ -1,0 +1,21 @@
+.demo-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* The whole screen, never cropped: beside it the page's own background shows. */
+.demo-screen-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  visibility: hidden;
+}
+
+.demo-screen-on {
+  visibility: visible;
+}
