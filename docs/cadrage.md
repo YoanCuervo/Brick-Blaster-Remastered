@@ -188,8 +188,8 @@ Le serveur est commun à plusieurs projets : son choix, son coût et sa configur
 2. Version `develop` → `main`, tag `v2.0.0` : faite.
 3. Domaine et DNS : fait. `brickblaster.fr` servi par Cloudflare (enregistrements en nuage gris jusqu'au déploiement), DNSSEC réactivé via Cloudflare, `contact@brickblaster.fr` (Zimbra d'OVH) en service.
 4. VPS : fait. VPS OVH durci ; Docker, Caddy et MySQL partagé ; sauvegardes. Tout cela vit dans le dépôt d'infrastructure séparé.
-5. Premier déploiement de Brick Blaster sur le VPS : prochaine étape.
-6. Brevo : domaine authentifié (code, DKIM, DMARC `p=none`). Reste : suivi des liens désactivé, clé d'API et `MAIL_FROM` no-reply sur le serveur.
+5. Premier déploiement de Brick Blaster sur le VPS : fait le 10/12/2026. Site et API servis en HTTPS sur `brickblaster.fr` (certificat Let's Encrypt), depuis `develop` ; API branchée sur les réseaux `web` et `db` de l'infra ; `docker-buildx` installé pour les builds. Reste : contrôle de la taille des journaux le 11/12 ([`deploy/README.md`](../deploy/README.md) § Logs).
+6. Brevo : domaine authentifié (code, DKIM, DMARC `p=none`), clé d'API restreinte aux e-mails transactionnels et `MAIL_FROM` no-reply sur le serveur. Reste : suivi des liens désactivé et contrôle d'un vrai e-mail.
 7. Réglages Cloudflare : nuage orange, SSL Full (strict), TLS 1.2 minimum, Analytics, Zaraz et Rocket Loader désactivés. À faire après l'étape 5.
 8. Liste « Before opening » de [`deploy/README.md`](../deploy/README.md) : à faire. Backblaze y est, et dans la politique de confidentialité.
 9. Hébergement du .exe et `DOWNLOAD_URL` : à faire.
