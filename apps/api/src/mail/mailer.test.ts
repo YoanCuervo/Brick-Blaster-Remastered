@@ -6,7 +6,7 @@ const SITE = "http://localhost:5174";
 const MAIL = verifyEmailMail("nova@exemple.fr", `${SITE}/verification-email?token=t`, SITE);
 
 describe("the Brevo mailer", () => {
-  it("posts one transactional email with the key in a header", async () => {
+  it("posts one transactional email with the key in a header, recipient untracked", async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fetcher = (async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -20,7 +20,7 @@ describe("the Brevo mailer", () => {
     expect(calls[0]!.init.headers).toMatchObject({ "api-key": "xkeysib-test" });
     expect(JSON.parse(String(calls[0]!.init.body))).toEqual({
       sender: { name: "Brick Blaster", email: "noreply@brickblaster.fr" },
-      to: [{ email: "nova@exemple.fr" }],
+      to: [{ email: "nova@exemple.fr", contactPixelTrackingConsent: false }],
       subject: MAIL.subject,
       textContent: MAIL.text,
       htmlContent: MAIL.html,
