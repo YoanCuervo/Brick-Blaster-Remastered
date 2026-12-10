@@ -27,7 +27,7 @@ The website export overwrites `index.html` and adds the new fingerprinted files;
 
 ## What the infra repository provides
 
-- A shared Docker network holding Caddy and MySQL; its name goes in `INFRA_NETWORK` (default `infra`).
+- Two Docker networks, both joined by the API: Caddy's, named in `INFRA_WEB_NETWORK` (default `web`), and MySQL's, named in `INFRA_DB_NETWORK` (default `db`).
 - `include` of `deploy/compose.yaml`, and `import` of `deploy/brick-blaster.caddy` with `BRICK_BLASTER_DOMAIN` set in Caddy's environment.
 - Caddy mounts, read-only, `/srv/brick-blaster/web` and `/srv/brick-blaster/pack` at the same paths.
 - Caddy's global options take the real visitor address from Cloudflare:

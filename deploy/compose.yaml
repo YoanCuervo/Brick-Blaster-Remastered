@@ -1,5 +1,6 @@
-# Fragment included by the infra repository's compose file. Its shared network must hold the
-# Caddy and MySQL containers; Caddy reaches this service as brick-blaster-api:3000.
+# Fragment included by the infra repository's compose file. The service joins two infra networks:
+# Caddy's, where Caddy reaches it as brick-blaster-api:3000, and MySQL's, where it reaches the
+# database by its service name (DB_HOST).
 services:
   brick-blaster-api:
     # Built on the server, never pushed to a public registry (deploy/README.md).
@@ -20,7 +21,8 @@ services:
       # config.json and levels.json, which the server replays games with.
       - ${BRICK_BLASTER_HOME:-/srv/brick-blaster}/pack:/data/game:ro
     networks:
-      - shared
+      - infra_web
+      - infra_db
     read_only: true
     tmpfs:
       - /tmp
@@ -50,7 +52,11 @@ services:
       start_period: 10s
       retries: 3
 
+# Keys of their own: an include fails when it redefines a network of the infra compose file.
 networks:
-  shared:
+  infra_web:
     external: true
-    name: ${INFRA_NETWORK:-infra}
+    name: ${INFRA_WEB_NETWORK:-web}
+  infra_db:
+    external: true
+    name: ${INFRA_DB_NETWORK:-db}
