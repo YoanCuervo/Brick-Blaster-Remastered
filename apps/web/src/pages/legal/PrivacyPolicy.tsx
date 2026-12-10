@@ -195,6 +195,11 @@ export function PrivacyPolicy() {
           Les polices et toutes les ressources du site sont servies par le site lui-même : aucune
           n'est chargée depuis un service tiers.
         </p>
+        <p>
+          Le bouton Télécharger pour Windows est un simple lien vers GitHub, qui héberge
+          l'installeur : en le suivant, tu quittes le site, et GitHub reçoit ton adresse IP comme
+          tout site que tu visites. Le site ne lui transmet rien.
+        </p>
       </LegalSection>
 
       <LegalSection title="Prestataires">
