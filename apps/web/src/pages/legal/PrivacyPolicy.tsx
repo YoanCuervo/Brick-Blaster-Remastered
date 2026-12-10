@@ -227,7 +227,10 @@ export function PrivacyPolicy() {
             et le contenu des requêtes, y compris l'email et le mot de passe saisis à l'inscription
             ou à la connexion. Ce transfert hors de l'Union européenne est encadré par la
             certification de Cloudflare au Data Privacy Framework UE–États-Unis et, à défaut, par
-            les clauses contractuelles types de la Commission européenne.
+            les clauses contractuelles types de la Commission européenne. Cloudflare demande aussi à
+            ton navigateur de lui signaler les erreurs de connexion au site (Network Error Logging)
+            : ces rapports techniques contiennent l'adresse de la page, le type d'erreur et ton
+            adresse IP, et servent seulement à Cloudflare pour surveiller son réseau.
           </li>
         </ul>
       </LegalSection>
