@@ -192,7 +192,7 @@ Le serveur est commun à plusieurs projets : son choix, son coût et sa configur
 6. Brevo : domaine authentifié (code, DKIM, DMARC `p=none`), clé d'API restreinte aux e-mails transactionnels et `MAIL_FROM` no-reply sur le serveur. Reste : suivi des liens désactivé et contrôle d'un vrai e-mail.
 7. Réglages Cloudflare : faits le 10/12/2026. SSL Full (strict), Always Use HTTPS, TLS 1.2 minimum ; Web Analytics, Zaraz, Rocket Loader et Email Address Obfuscation désactivés ; enregistrements A, AAAA et `www` en nuage orange (`www` redirigé vers `brickblaster.fr`), ceux du mail en nuage gris. Cloudflare ne pose aucun cookie. Le certificat se renouvelle par HTTP-01 à travers Cloudflare (le chemin `/.well-known/acme-challenge/` atteint Caddy) : à confirmer au premier renouvellement, vers le 08/02/2027 (expiration le 10/03/2027).
 8. Liste « Before opening » de [`deploy/README.md`](../deploy/README.md) : à faire. Backblaze y est, et dans la politique de confidentialité.
-9. Hébergement du .exe et `DOWNLOAD_URL` : à faire.
+9. Hébergement du .exe et `DOWNLOAD_URL` : fait le 10/12/2026. L'installeur Windows (assets d'origine, non signé) est publié dans la release GitHub `v2.0.0` sous le nom `BrickBlasterRemastered-Setup.exe` ; `DOWNLOAD_URL` pointe sur `releases/latest/download/BrickBlasterRemastered-Setup.exe`, qui suit les prochaines releases si le fichier garde ce nom. La politique de confidentialité dit que ce lien mène à GitHub. Le bouton du profil s'active au prochain déploiement de `develop`.
 10. Recette en production : à faire.
 11. Ouverture : à faire.
 
