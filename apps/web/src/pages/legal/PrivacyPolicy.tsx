@@ -195,6 +195,11 @@ export function PrivacyPolicy() {
           Les polices et toutes les ressources du site sont servies par le site lui-même : aucune
           n'est chargée depuis un service tiers.
         </p>
+        <p>
+          Le bouton Télécharger pour Windows est un simple lien vers GitHub, qui héberge
+          l'installeur : en le suivant, tu quittes le site, et GitHub reçoit ton adresse IP comme
+          tout site que tu visites. Le site ne lui transmet rien.
+        </p>
       </LegalSection>
 
       <LegalSection title="Prestataires">
@@ -222,7 +227,10 @@ export function PrivacyPolicy() {
             et le contenu des requêtes, y compris l'email et le mot de passe saisis à l'inscription
             ou à la connexion. Ce transfert hors de l'Union européenne est encadré par la
             certification de Cloudflare au Data Privacy Framework UE–États-Unis et, à défaut, par
-            les clauses contractuelles types de la Commission européenne.
+            les clauses contractuelles types de la Commission européenne. Cloudflare demande aussi à
+            ton navigateur de lui signaler les erreurs de connexion au site (Network Error Logging)
+            : ces rapports techniques contiennent l'adresse de la page, le type d'erreur et ton
+            adresse IP, et servent seulement à Cloudflare pour surveiller son réseau.
           </li>
         </ul>
       </LegalSection>

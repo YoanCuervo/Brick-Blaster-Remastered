@@ -17,8 +17,12 @@ export const ROUTES = {
   styleGuide: "/charte",
 } as const;
 
-/** The V1 Windows installer. Null until it is hosted: the profile's download button stays disabled. */
-export const DOWNLOAD_URL: string | null = null;
+/**
+ * Windows installer, an asset of the latest GitHub release: the URL stays the same across
+ * releases. Null disables the profile's download button.
+ */
+export const DOWNLOAD_URL: string | null =
+  "https://github.com/YoanCuervo/Brick-Blaster-Remastered/releases/latest/download/BrickBlasterRemastered-Setup.exe";
 
 /** Query values of the play and leaderboard pages, readable in the address bar. */
 export const WORLD_PARAMS = ["espace", "arcade", "limbes"] as const;

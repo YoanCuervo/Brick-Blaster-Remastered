@@ -46,6 +46,8 @@ export function LeaderboardPage() {
   const [failed, setFailed] = useState(false);
   /** The signed-in player, for the « Pas encore classé » row. */
   const [player, setPlayer] = useState<Me | null>(null);
+  /** Whether getMe answered: the header waits for it rather than flip from one link to the other. */
+  const [playerKnown, setPlayerKnown] = useState(false);
   /** Hover cards already fetched, by difficulty and pseudo; null when the API had none. */
   const cards = useRef(new Map<string, PlayerCard | null>());
   const [, setCardsLoaded] = useState(0);
@@ -69,7 +71,10 @@ export function LeaderboardPage() {
   }, [difficulty]);
 
   useEffect(() => {
-    void getMe().then(setPlayer);
+    void getMe().then((me) => {
+      setPlayer(me);
+      setPlayerKnown(true);
+    });
   }, []);
 
   const cardKey = (pseudo: string) => `${difficulty}:${pseudo}`;
@@ -143,9 +148,15 @@ export function LeaderboardPage() {
     <PageLayout
       title="Classement des Limbes"
       actions={
-        <Link className="btn btn-secondary" to={ROUTES.profile}>
-          <span aria-hidden="true">←</span> Retour au profil
-        </Link>
+        !playerKnown ? null : player ? (
+          <Link className="btn btn-secondary" to={ROUTES.profile}>
+            <span aria-hidden="true">←</span> Retour au profil
+          </Link>
+        ) : (
+          <Link className="btn btn-secondary" to={ROUTES.signIn}>
+            Se connecter
+          </Link>
+        )
       }
     >
       <div ref={wrapRef} className="lb-page">
