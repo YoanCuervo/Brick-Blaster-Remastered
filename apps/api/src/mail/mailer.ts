@@ -22,8 +22,9 @@ const TIMEOUT_MS = 10_000;
 export class MailError extends Error {}
 
 /**
- * Brevo's transactional email API (docs/cadrage.md, Stack V2). Open and click tracking are
- * account settings of Brevo, to be turned off there: nothing here can do it.
+ * Brevo's transactional email API (docs/cadrage.md, Stack V2). Brevo cannot turn its tracking
+ * off on this plan; a recipient sent with `contactPixelTrackingConsent: false` is neither
+ * tracked on opens nor on clicks, once per-contact consent is on in the account (audit D4).
  */
 export function brevoMailer(apiKey: string, from: string, fetcher: typeof fetch = fetch): Mailer {
   return {
@@ -37,7 +38,7 @@ export function brevoMailer(apiKey: string, from: string, fetcher: typeof fetch 
         },
         body: JSON.stringify({
           sender: { name: SENDER_NAME, email: from },
-          to: [{ email: mail.to }],
+          to: [{ email: mail.to, contactPixelTrackingConsent: false }],
           subject: mail.subject,
           textContent: mail.text,
           htmlContent: mail.html,
