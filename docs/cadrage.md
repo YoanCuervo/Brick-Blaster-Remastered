@@ -1,10 +1,10 @@
 # Cadrage — Brick Blaster Remastered
 
-> V1 validée le 30/10/2026, V2 cadrée le 11/11/2026. Référence technique du jeu d'origine : [`BRICK_BLASTER_ANALYSE.md`](../BRICK_BLASTER_ANALYSE.md).
+> V1 validée le 30/10/2026, V2 cadrée le 11/11/2026, mis à jour le 10/12/2026. Référence technique du jeu d'origine : [`BRICK_BLASTER_ANALYSE.md`](../BRICK_BLASTER_ANALYSE.md).
 
 ## Objectif
 
-Remake **fidèle** de Brick Blaster (Eclipse, 1999) : mêmes règles, mêmes assets, plus le confort moderne. Le remake corrige ce qui rend l'original injouable aujourd'hui sous Windows : la souris saccadée ou trop lente (réglage limité aux entiers de −5 à +5) et le plantage dès que le jeu perd le plein écran (Alt+Tab, capture d'écran).
+Remake **fidèle** de Brick Blaster (Eclipse, 1999) : mêmes règles, plus le confort moderne. Le .exe garde les assets d'origine, le site a ses propres assets libres (voir § Assets). Le remake corrige ce qui rend l'original injouable aujourd'hui sous Windows : la souris saccadée ou trop lente (réglage limité aux entiers de −5 à +5) et le plantage dès que le jeu perd le plein écran (Alt+Tab, capture d'écran).
 
 ## Utilisateurs
 
@@ -174,20 +174,34 @@ Un seul serveur pour ce site, le portfolio et les autres projets à venir. Tout 
 - **Caddy** en reverse proxy : HTTPS automatique, et il sert lui-même les fronts statiques. Aucun Node ne tourne pour un front.
 - **Un seul MySQL** pour tous les projets, une base par projet.
 - **Cloudflare** devant le serveur : DNS, anti-DDoS, cache des assets du jeu, IP du serveur masquée.
-- **Sauvegardes** : un dump MySQL chaque nuit, copié hors du serveur (OVH Object Storage, dans l'UE) et gardé 30 jours.
+- **Sauvegardes** : un dump MySQL chaque nuit sur le VPS, avec rotation, chiffré avec `age` et copié hors du serveur chez Backblaze B2 (région UE), gardé 30 jours. Un échec déclenche une alerte par healthchecks.io.
 
 Le serveur est commun à plusieurs projets : son choix, son coût et sa configuration (Caddy global, MySQL partagé, sauvegardes, durcissement, procédure) vivent dans un **dépôt d'infrastructure séparé**. Ce dépôt-ci ne fournit que ce qui est propre à Brick Blaster, dans `deploy/` : les images de `apps/web` et `apps/api`, le bloc Caddy du site et le fragment docker-compose que l'infra inclut.
 
 `deploy/` est fait, mode d'emploi dans [`deploy/README.md`](../deploy/README.md). L'image de l'API (Node LTS slim, utilisateur non root) ne porte que `dist/`, les migrations et les dépendances de production. Le site n'a pas d'image qui tourne : son build exporte `dist/` dans un dossier du serveur, que Caddy sert lui-même. Un volume aurait demandé de lancer un conteneur à chaque déploiement, rien que pour copier des fichiers. Aucune image ne contient le pack d'Eclipse ni aucun secret : `.dockerignore` n'admet que les sources ; le pack est copié à la main sur le serveur, servi par Caddy et monté en lecture seule dans l'API (`GAME_DATA_DIR`) ; les images sont construites sur le serveur et jamais publiées. Derrière Cloudflare, Caddy retrouve l'adresse du visiteur (`CF-Connecting-IP`, cru seulement depuis les plages de Cloudflare) et la passe seule dans `X-Forwarded-For` : un en-tête forgé ne trompe pas la limite par IP de l'API. En production, les emails partent d'une adresse no-reply du domaine du site, authentifié dans Brevo (SPF et DKIM), jamais d'une adresse personnelle.
 
-## Assets et droits
+## Lancement
 
-Graphismes, sons, musiques et niveaux appartiennent à Eclipse et à leurs auteurs.
+État des étapes avant l'ouverture, au 10/12/2026. Mis à jour à chaque étape close.
 
-- **Le dépôt ne contient aucun asset.** Le jeu charge le pack `assets/`, généré par `tools/extract/` à partir de `original/`. Ni l'un ni l'autre n'est versionné. Le code peut donc être publié sans risque.
-- **Usage local** : assets d'origine.
-- **Version publique** : assets autorisés par Eclipse, ou pack d'assets refait, sans toucher au code.
-- **V2** : décision du 11/11/2026, on développe le site comme si les droits étaient acquis. Un pack d'assets refait remplacera celui d'Eclipse plus tard. Tant que ce n'est pas fait, ni le site ni le .exe ne sont mis en ligne publiquement.
+1. Recette locale de bout en bout : faite.
+2. Version `develop` → `main`, tag `v2.0.0` : faite.
+3. Domaine et DNS : fait. `brickblaster.fr` servi par Cloudflare (enregistrements en nuage gris jusqu'au déploiement), DNSSEC réactivé via Cloudflare, `contact@brickblaster.fr` (Zimbra d'OVH) en service.
+4. VPS : fait. VPS OVH durci ; Docker, Caddy et MySQL partagé ; sauvegardes. Tout cela vit dans le dépôt d'infrastructure séparé.
+5. Premier déploiement de Brick Blaster sur le VPS : fait le 10/12/2026. Site et API servis en HTTPS sur `brickblaster.fr` (certificat Let's Encrypt), depuis `develop` ; API branchée sur les réseaux `web` et `db` de l'infra ; `docker-buildx` installé pour les builds. Reste : contrôle de la taille des journaux le 11/12 ([`deploy/README.md`](../deploy/README.md) § Logs).
+6. Brevo : domaine authentifié (code, DKIM, DMARC `p=none`), clé d'API restreinte aux e-mails transactionnels et `MAIL_FROM` no-reply sur le serveur. Reste : suivi des liens désactivé et contrôle d'un vrai e-mail.
+7. Réglages Cloudflare : nuage orange, SSL Full (strict), TLS 1.2 minimum, Analytics, Zaraz et Rocket Loader désactivés. À faire après l'étape 5.
+8. Liste « Before opening » de [`deploy/README.md`](../deploy/README.md) : à faire. Backblaze y est, et dans la politique de confidentialité.
+9. Hébergement du .exe et `DOWNLOAD_URL` : à faire.
+10. Recette en production : à faire.
+11. Ouverture : à faire.
+
+## Assets
+
+- **Pack d'origine** : graphismes, sons, musiques, règles et niveaux du jeu de 1999, dans `assets/`, généré par `tools/extract/` à partir de `original/`. Aujourd'hui, ni `assets/`, ni `original/`, ni `game/` ne sont versionnés (`.gitignore`). Décision du 02/12/2026 : les assets d'Eclipse et le .exe peuvent être versionnés et publiés.
+- **.exe** : toujours les assets d'origine, intacts.
+- **Site** : ses propres assets libres, versionnés : fonds et murs (`tools/backgrounds/`), police en jeu (`tools/font/`), illustrations des niveaux (`apps/web/src/assets/art`), musiques listées dans `CREDITS.md`. Il ne charge pas les images du menu d'origine, qu'il n'affiche jamais.
+- **Dette de fin de projet**, encore d'origine sur le site : les bruitages (17 sons libres prêts sur la branche `feat/free-sounds`, poussée, sans PR, non branchée) ; les sprites de la raquette et des monstres (essai procédural rejeté le 05/12/2026, assets sur mesure plus tard, sur une branche isolée). Aucune autre recréation d'asset avant la fin du projet.
 
 ## Variables d'environnement et secrets
 
@@ -201,11 +215,11 @@ Graphismes, sons, musiques et niveaux appartiennent à Eclipse et à leurs auteu
 |---|---|---|
 | Accessibilité | **Aucune obligation**, bonne pratique | Particulier, ni secteur public, ni grande entreprise (RGAA), ni service aux consommateurs (European Accessibility Act). On visera tout de même des menus utilisables au clavier et des contrastes lisibles. |
 | RGPD | **Ne s'applique pas en V1** | Aucune donnée personnelle ne quitte la machine. Le nom des meilleurs scores reste dans le navigateur. |
-| RGPD en V2 | **S'applique** | Comptes (email, pseudo, mot de passe haché), parties et stats, journaux techniques de l'API (sans adresse IP) gardés 30 jours au plus. Pas de condition d'âge à l'inscription (base légale : le contrat, posé par les conditions d'utilisation). Compte supprimé par le joueur, ou d'office après 3 ans sans activité ; sauvegardes gardées 30 jours. Droit d'accès et de portabilité sur demande. Sous-traitants : OVHcloud (France), Brevo (France, UE), Cloudflare (États-Unis, transfert hors UE encadré par le Data Privacy Framework). Les deux cookies, celui de session et celui de la partie d'essai, sont strictement nécessaires : pas de bandeau tant qu'aucun traceur non exempté n'est ajouté. Audit `/conform-cnil` passé le 22/11/2026, voir ci-dessous. |
+| RGPD en V2 | **S'applique** | Comptes (email, pseudo, mot de passe haché), parties et stats, journaux techniques de l'API (sans adresse IP) gardés 30 jours au plus. Pas de condition d'âge à l'inscription (base légale : le contrat, posé par les conditions d'utilisation). Compte supprimé par le joueur, ou d'office après 3 ans sans activité ; sauvegardes gardées 30 jours. Droit d'accès et de portabilité sur demande. Sous-traitants : OVHcloud (France), Brevo (France, UE), Cloudflare (États-Unis, transfert hors UE encadré par le Data Privacy Framework), Backblaze (sauvegardes chiffrées, région UE). healthchecks.io ne reçoit aucune donnée personnelle. La politique de confidentialité cite Backblaze. Les deux cookies, celui de session et celui de la partie d'essai, sont strictement nécessaires : pas de bandeau tant qu'aucun traceur non exempté n'est ajouté. Audit `/conform-cnil` passé le 22/11/2026, voir ci-dessous. |
 
 Pages légales faites (`apps/web/src/pages/legal/`) : mentions légales et politique de confidentialité, écrites d'après ce que fait le code. Éditeur particulier non professionnel, anonyme (LCEN, art. 6, III, 2) : seul l'hébergeur, OVH SAS, est nommé. Deux cookies strictement nécessaires (`__Host-sid`, `__Host-trial`), pas de bandeau. L'adresse de contact (`contact@brickblaster.fr`) et la durée des sauvegardes (30 jours, à régler dans le dépôt d'infra) sont dans `legalInfo.ts`. Conditions d'utilisation faites aussi (`Terms.tsx`) : elles fondent la base légale « contrat », fixent les règles de conduite (pseudo, triche) et les sanctions possibles (pseudo remplacé, score retiré, compte supprimé), appliquées à la main tant que l'interface d'administration n'existe pas.
 
-Audit `/conform-cnil` du 22/11/2026 : [`audits/audit-cnil.md`](audits/audit-cnil.md). Ses deux points bloquants dans le code sont corrigés : les conditions d'utilisation (ci-dessus) et la suppression des comptes inactifs depuis 3 ans (`apps/api/src/cleanup.ts`). La rotation des journaux de l'API (`deploy/compose.yaml`) borne leur durée à 30 jours. Aucun message d'erreur MySQL, qui peut recopier un email ou un pseudo, n'atteint plus les journaux (F14, `apps/api/src/logRedaction.ts`). Restent avant l'ouverture six points hors du code : Brevo sans suivi des ouvertures ni des clics, Cloudflare (mode SSL et ajouts au site), sauvegardes réellement purgées à 30 jours dans l'UE, boîte de contact en service, DPA des trois sous-traitants ; liste dans [`deploy/README.md`](../deploy/README.md), § Before opening. Restent aussi, non bloquants : les compléments de la politique de confidentialité, la procédure d'accès et de portabilité, et la mention sous « mot de passe oublié ».
+Audit `/conform-cnil` du 22/11/2026 : [`audits/audit-cnil.md`](audits/audit-cnil.md). Ses deux points bloquants dans le code sont corrigés : les conditions d'utilisation (ci-dessus) et la suppression des comptes inactifs depuis 3 ans (`apps/api/src/cleanup.ts`). La rotation des journaux de l'API (`deploy/compose.yaml`) borne leur durée à 30 jours. Aucun message d'erreur MySQL, qui peut recopier un email ou un pseudo, n'atteint plus les journaux (F14, `apps/api/src/logRedaction.ts`). Restent avant l'ouverture six points hors du code : Brevo sans suivi des ouvertures ni des clics, Cloudflare (mode SSL et ajouts au site), sauvegardes réellement purgées à 30 jours dans l'UE, boîte de contact en service, DPA des sous-traitants, Backblaze compris ; liste dans [`deploy/README.md`](../deploy/README.md), § Before opening. Restent aussi, non bloquants : les compléments de la politique de confidentialité, la procédure d'accès et de portabilité, et la mention sous « mot de passe oublié ».
 
 Ces conclusions aident au cadrage. Elles ne remplacent pas l'avis d'un juriste.
 
@@ -216,5 +230,5 @@ Ces conclusions aident au cadrage. Elles ne remplacent pas l'avis d'un juriste.
 - Éditeur de niveaux.
 - Interface d'administration du site.
 - Avatars personnels (V2.0, avec la messagerie et l'administration) : le joueur envoie sa propre image, modérée par l'administration. Donnée personnelle (RGPD) et fichiers à stocker sur le serveur ; modèle esquissé dans [`merise.md`](merise.md), § 8.
-- Pack d'assets refait, pour publier le site et le .exe.
+- Bruitages, raquette et monstres libres pour le site : dette de fin de projet (voir § Assets).
 - Passage éventuel du .exe à Tauri, si un livrable léger devient utile.

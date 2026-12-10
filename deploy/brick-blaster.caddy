@@ -58,3 +58,9 @@
 		}
 	}
 }
+
+# www only redirects to the apex. Caddy still gets it its own certificate: Cloudflare's Full (strict)
+# requires one once the www record is proxied.
+www.{$BRICK_BLASTER_DOMAIN} {
+	redir https://{$BRICK_BLASTER_DOMAIN}{uri} permanent
+}

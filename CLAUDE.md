@@ -1,6 +1,6 @@
 # Brick Blaster Remastered
 
-Faithful web + Windows remake of Brick Blaster (Eclipse, 1999): original rules and assets, modern comfort.
+Faithful web + Windows remake of Brick Blaster (Eclipse, 1999): original rules, modern comfort; original assets in the .exe, free ones on the website.
 Scope, choices and legal: [`docs/cadrage.md`](docs/cadrage.md). Reverse-engineered rules of the original (source of truth for gameplay): [`BRICK_BLASTER_ANALYSE.md`](BRICK_BLASTER_ANALYSE.md).
 
 ## Stack
@@ -15,6 +15,8 @@ Scope, choices and legal: [`docs/cadrage.md`](docs/cadrage.md). Reverse-engineer
 
 V2 (scope in `docs/cadrage.md`; done so far: monorepo, replay in `packages/game/src/game/replay.ts`, API skeleton and accounts, games and scores (server replay in worker threads), `packages/contracts`, `apps/web` wired to the API (server seed through `MountOptions.newSeed`), game settings on the account (`MountOptions.loadSettings` / `onSettingsChange`, `/jouer` only), `deploy/` (API image, website export, Caddy block, compose fragment), legal notice and privacy policy in `apps/web/src/pages/legal/` (shared facts in `legalInfo.ts`; the policy must follow any change to what the API stores or how long)): website hosting the game. npm-workspaces monorepo (`apps/web` React + TS + Vite, `apps/api` Node + TS + Fastify, `apps/desktop` Electron, `packages/game` the current engine, `packages/contracts` web/api schemas, `deploy/` this project's Dockerfiles and Caddy/compose fragments; the shared server config lives in a separate infra repo), MySQL, Brevo emails, OVH VPS behind Cloudflare. The backend decides everything: every score is replayed server-side from its seed and input log, never trusted from the client.
 
+Launch state on 2026-12-10: local acceptance, release `v2.0.0` on `main`, domain/DNS, VPS and the first deployment (site and API live on `brickblaster.fr`, from `develop`) are done; Cloudflare settings are next (11 steps and their state in `docs/cadrage.md` § Lancement).
+
 ## Commands
 
 ```bash
@@ -22,7 +24,7 @@ npm install
 npm run dev            # browser version on http://localhost:5173 (needs assets/)
 npm run dev:web        # website on http://localhost:5174, /api proxied to 127.0.0.1:3000; /charte shows the charter (dev only)
 npm run build          # type-check + build of packages/game/dist/, apps/web/dist/ and apps/api/dist/, type-check of apps/desktop
-npm test               # vitest in every workspace (packages/game, apps/api)
+npm test               # vitest in every workspace (packages/game, packages/contracts, apps/web, apps/api)
 npm run dev:api        # API on http://127.0.0.1:3000, rebuilt and restarted on change (needs apps/api/.env)
 npm run migrate        # apply apps/api/migrations/*.sql to the database of apps/api/.env
 npm run lint
@@ -30,7 +32,7 @@ npm run format         # prettier (docs *.md are excluded on purpose)
 npx vite --config tools/acceptance/vite.acceptance.config.ts   # dev server on port 5188, levels 39-40 reduced to one brick
 npx vite --config tools/level-art/vite.level-art.config.ts     # port 5189: /?world=space&level=1&to=40&then=arcade-40,limbes-50 saves each level start to tools/level-art/out/
 npm run electron:dev   # build, then run it in Electron (no HMR: use npm run dev to iterate)
-npm run electron:build # local Windows installer in release/ (holds Eclipse assets: never publish it); add -- --dir for release/win-unpacked only
+npm run electron:build # local Windows installer in release/; add -- --dir for release/win-unpacked only
 tools/.venv/Scripts/python.exe tools/extract/extract_assets.py   # regenerate assets/ from original/
 docker build -f deploy/api.Dockerfile -t brick-blaster-api .     # VPS only: build, deploy and migrations in deploy/README.md
 ```
@@ -51,6 +53,7 @@ packages/contracts/ @brick-blaster/contracts: JSON schemas, types and field rule
 apps/web/       @brick-blaster/web: React website (charter E of the claude.ai design canvas)
   src/styles/   tokens.css (colours by role), base.css (shared classes), fonts.css (self-hosted fonts)
   src/          routes.ts + router.tsx (in-house History API router), components/, pages/
+  src/assets/   art/ (level illustrations), email/, logo/
 apps/api/       @brick-blaster/api: Fastify + MySQL, bundled by Vite into dist/server.js and dist/migrate.js
                 (Node cannot run the game sources as they are); migrations/NNNN_name.sql, applied in order
 deploy/         api.Dockerfile, web.Dockerfile (exports dist/ for Caddy), brick-blaster.caddy, compose.yaml,
@@ -67,7 +70,7 @@ tools/backgrounds/ generates the website's own Space/Arcade backgrounds, walls a
 tools/font/     make_font.py: the website's in-game font, one PNG per world in packages/game/src/assets/fonts
 tools/logo/     make_logo.py: website logos (apps/web/src/assets/logo) from logo-source.png
 tools/          make_test_cfg.py, make_test_levels.py, blaster_cfg_original.txt
-docs/           cadrage.md
+docs/           cadrage.md, merise.md (data model), audits/ (GDPR audit)
 ```
 
 Python tooling runs in `tools/.venv` (capstone, Pillow), never in the system Python.
@@ -83,6 +86,7 @@ The API reads its configuration from the environment only (`apps/api/src/config.
 - GitHub: no Claude attribution anywhere (no `Co-Authored-By` trailer, no "Generated with Claude Code" line). Claude may commit, push branches and open PRs; only the user merges PRs.
 - Before coding: announce the files created or modified and the approach, then wait for approval.
 - No new dependency (npm or pip) without explicit approval.
+- Website entrance animations: slow ease-out, 500 ms, 24 px offset, 75 ms stagger.
 
 ## Fidelity rules
 
@@ -90,17 +94,23 @@ The API reads its configuration from the environment only (`apps/api/src/config.
 - Units are the original ones: pixels per tick at 60 Hz, ticks for durations.
 - Cover each decoded rule with a Vitest test.
 
+## Assets
+
+- The website (`freeArt: true`) uses its own free assets: backgrounds and walls (`tools/backgrounds/`), in-game font (`tools/font/`), level illustrations (`apps/web/src/assets/art`), music listed in `CREDITS.md`. It never loads the original menu images.
+- The desktop .exe always keeps the original Eclipse assets, untouched.
+- Eclipse assets and the .exe may be committed and published.
+- End-of-project debt, still original on the website: sound effects (17 free sounds ready on `refs/heads/feat/free-sounds`, pushed, no PR, not wired); paddle and monster sprites (procedural attempt rejected on 2026-12-05; custom assets later, on an isolated branch). No other asset recreation before the end of the project.
+
 ## Legal
 
-- No personal data, cookies or third-party services in V1: GDPR does not apply. V2 online leaderboard will: run `/conform-cnil` before going live.
+- V1 handles no personal data. V2 does: `/conform-cnil` audit passed on 2026-11-22 (`docs/audits/audit-cnil.md`); what is left before opening is in `deploy/README.md` § Before opening.
 - No accessibility obligation; keep menus keyboard-usable and readable.
-- Eclipse assets must never be committed: the repo ships code only.
 
 ## Forbidden
 
 - Reading or writing anything outside `C:\Users\cuerv\Documents\Dev\Brick_Blaster2k26`.
 - Modifying `original/` or `tools/blaster_cfg_original.txt`.
-- Publishing the .exe (GitHub release, CI upload): it contains the Eclipse assets.
-- Committing `assets/`, `original/`, `game/`, `tools/blaster_cfg_original.txt`, `tools/.venv/`, `tools/deark/`, `tools/re/out/`, `.env*`.
+- Modifying Limbes level 50 (`packages/game/src/data/limbesLevels.ts`).
+- Committing `original/`, `game/`, `tools/blaster_cfg_original.txt`, `tools/.venv/`, `tools/deark/`, `tools/re/out/`, `.env*`.
 - Reading or writing `.env*` files (blocked by permissions).
 - Rebuilding `blaster.cfg` from scratch: it is read positionally and holds every game text (§5.1). Patch `blaster_cfg_original.txt` with `tools/make_test_cfg.py`.

@@ -6,13 +6,13 @@ What this repository provides to host Brick Blaster on the shared VPS. The serve
 |---|---|
 | `api.Dockerfile` | API image: Node LTS slim, non-root, `dist/` and production dependencies only |
 | `web.Dockerfile` | Builds the website and exports `dist/` to a folder: no container runs for it |
-| `brick-blaster.caddy` | Site block: `/` static site with SPA fallback, `/api/*` to the API, headers, cache, compression |
+| `brick-blaster.caddy` | Site block: `/` static site with SPA fallback, `/api/*` to the API, headers, cache, compression; `www.` redirects permanently to the apex |
 | `compose.yaml` | Fragment for the infra compose file: the `brick-blaster-api` service |
 | `api.env.example` | Variables of the API's env file |
 
 ## Eclipse assets
 
-`config.json`, `levels.json` and the whole `assets/` pack hold Eclipse data. They never enter the repository nor an image: `.dockerignore` only lets `apps/`, `packages/` and the npm manifests in, so the website build has no pack. Copy the pack to the server by hand (`scp -r assets/ vps:/srv/brick-blaster/pack`). Caddy serves it to browsers, and the API reads its `config.json` and `levels.json` to replay games. The images are built on the server and never pushed to a public registry. The site is not opened to the public until the pack is redone (`docs/cadrage.md`, § Assets et droits).
+`config.json`, `levels.json` and the whole `assets/` pack are generated from `original/` and not versioned. They never enter an image: `.dockerignore` only lets `apps/`, `packages/` and the npm manifests in, so the website build has no pack. Copy the pack to the server by hand (`scp -r assets/ vps:/srv/brick-blaster/pack`). Caddy serves it to browsers, and the API reads its `config.json` and `levels.json` to replay games. The images are built on the server and never pushed to a public registry.
 
 ## Build
 
@@ -27,7 +27,7 @@ The website export overwrites `index.html` and adds the new fingerprinted files;
 
 ## What the infra repository provides
 
-- A shared Docker network holding Caddy and MySQL; its name goes in `INFRA_NETWORK` (default `infra`).
+- Two Docker networks, both joined by the API: Caddy's, named in `INFRA_WEB_NETWORK` (default `web`), and MySQL's, named in `INFRA_DB_NETWORK` (default `db`).
 - `include` of `deploy/compose.yaml`, and `import` of `deploy/brick-blaster.caddy` with `BRICK_BLASTER_DOMAIN` set in Caddy's environment.
 - Caddy mounts, read-only, `/srv/brick-blaster/web` and `/srv/brick-blaster/pack` at the same paths.
 - Caddy's global options take the real visitor address from Cloudflare:
@@ -61,11 +61,11 @@ Disabling the request logs of `/api/health`, lengthening the healthcheck interva
 What the GDPR audit (`docs/audits/audit-cnil.md`) could not check from this repository. Tick each one on the live services before the site opens to the public.
 
 - [ ] Brevo: open and click tracking off (D4). On a real email, links go straight to the site and there is no tracking pixel.
-- [ ] Cloudflare: SSL/TLS mode Full (strict), Always Use HTTPS, minimum TLS 1.2 (F5).
+- [ ] Cloudflare: SSL/TLS mode Full (strict), Always Use HTTPS, minimum TLS 1.2 (F5). The apex and `www` records are proxied; `www` only once Caddy holds its certificate (`curl -sI https://www.<domain>/` answers a 301 from the origin).
 - [ ] Cloudflare: Web Analytics, Zaraz, Rocket Loader and Email Address Obfuscation off. Any cookie Cloudflare still sets (`__cf_bm`, `cf_clearance`) is added to the privacy policy (D3).
-- [ ] Backups: the infra repository's lifecycle rule deletes the dumps after `BACKUP_RETENTION_DAYS` (30 days), in an EU region (C5, G2).
+- [ ] Backups: the server's rotation and the Backblaze B2 lifecycle rule of the infra repository delete the dumps after `BACKUP_RETENTION_DAYS` (30 days); the B2 bucket is in an EU region (C5, G2).
 - [ ] `contact@brickblaster.fr` exists and is read: it is the only channel for data protection requests (`CONTACT_EMAIL`).
-- [ ] DPAs of OVH, Brevo and Cloudflare accepted and archived (G5).
+- [ ] DPAs of OVH, Brevo, Cloudflare and Backblaze accepted and archived (G5).
 - [ ] `docker compose config`, from the infra repository, shows the `logging` options of `brick-blaster-api`. A day after the first deployment, the log size matches § Logs.
 
 ## Variables
