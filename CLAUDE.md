@@ -15,7 +15,7 @@ Scope, choices and legal: [`docs/cadrage.md`](docs/cadrage.md). Reverse-engineer
 
 V2 (scope in `docs/cadrage.md`; done so far: monorepo, replay in `packages/game/src/game/replay.ts`, API skeleton and accounts, games and scores (server replay in worker threads), `packages/contracts`, `apps/web` wired to the API (server seed through `MountOptions.newSeed`), game settings on the account (`MountOptions.loadSettings` / `onSettingsChange`, `/jouer` only), `deploy/` (API image, website export, Caddy block, compose fragment), legal notice and privacy policy in `apps/web/src/pages/legal/` (shared facts in `legalInfo.ts`; the policy must follow any change to what the API stores or how long)): website hosting the game. npm-workspaces monorepo (`apps/web` React + TS + Vite, `apps/api` Node + TS + Fastify, `apps/desktop` Electron, `packages/game` the current engine, `packages/contracts` web/api schemas, `deploy/` this project's Dockerfiles and Caddy/compose fragments; the shared server config lives in a separate infra repo), MySQL, Brevo emails, OVH VPS behind Cloudflare. The backend decides everything: every score is replayed server-side from its seed and input log, never trusted from the client.
 
-Launch state on 2026-12-10: local acceptance, release `v2.0.0` on `main`, domain/DNS and VPS are done; the first deployment on the VPS is next (11 steps and their state in `docs/cadrage.md` § Lancement).
+Launch state on 2026-12-10: local acceptance, release `v2.0.0` on `main`, domain/DNS, VPS and the first deployment (site and API live on `brickblaster.fr`, from `develop`) are done; Cloudflare settings are next (11 steps and their state in `docs/cadrage.md` § Lancement).
 
 ## Commands
 
