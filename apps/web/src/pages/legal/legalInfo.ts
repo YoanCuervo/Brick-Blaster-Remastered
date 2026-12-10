@@ -4,11 +4,11 @@
 export const CONTACT_EMAIL: string | null = "contact@brickblaster.fr";
 
 /** Date of the last change to any legal page. */
-export const LEGAL_UPDATED = "22 novembre 2026";
+export const LEGAL_UPDATED = "10 décembre 2026";
 
 /**
- * Days the nightly MySQL dumps stay in OVH Object Storage. Set by the infra repository's
- * lifecycle rule, which must match this value.
+ * Days the nightly MySQL dumps are kept, on the server and in their Backblaze B2 copy. Set by
+ * the infra repository's rotation and lifecycle rule, which must match this value.
  */
 export const BACKUP_RETENTION_DAYS = 30;
 
