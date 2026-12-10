@@ -61,8 +61,8 @@ Disabling the request logs of `/api/health`, lengthening the healthcheck interva
 What the GDPR audit (`docs/audits/audit-cnil.md`) could not check from this repository. Tick each one on the live services before the site opens to the public.
 
 - [ ] Brevo: open and click tracking off (D4). On a real email, links go straight to the site and there is no tracking pixel.
-- [ ] Cloudflare: SSL/TLS mode Full (strict), Always Use HTTPS, minimum TLS 1.2 (F5). The apex and `www` records are proxied; `www` only once Caddy holds its certificate (`curl -sI https://www.<domain>/` answers a 301 from the origin).
-- [ ] Cloudflare: Web Analytics, Zaraz, Rocket Loader and Email Address Obfuscation off. Any cookie Cloudflare still sets (`__cf_bm`, `cf_clearance`) is added to the privacy policy (D3).
+- [x] Cloudflare: SSL/TLS mode Full (strict), Always Use HTTPS, minimum TLS 1.2 (F5). The apex and `www` records are proxied; `www` only once Caddy holds its certificate (`curl -sI https://www.<domain>/` answers a 301 from the origin).
+- [x] Cloudflare: Web Analytics, Zaraz, Rocket Loader and Email Address Obfuscation off. Any cookie Cloudflare still sets (`__cf_bm`, `cf_clearance`) is added to the privacy policy (D3). Checked on 2026-12-10: Cloudflare sets no cookie and injects no script.
 - [ ] Backups: the server's rotation and the Backblaze B2 lifecycle rule of the infra repository delete the dumps after `BACKUP_RETENTION_DAYS` (30 days); the B2 bucket is in an EU region (C5, G2).
 - [ ] `contact@brickblaster.fr` exists and is read: it is the only channel for data protection requests (`CONTACT_EMAIL`).
 - [ ] DPAs of OVH, Brevo, Cloudflare and Backblaze accepted and archived (G5).
