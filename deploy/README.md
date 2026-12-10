@@ -12,7 +12,7 @@ What this repository provides to host Brick Blaster on the shared VPS. The serve
 
 ## Eclipse assets
 
-`config.json`, `levels.json` and the whole `assets/` pack hold Eclipse data. They never enter the repository nor an image: `.dockerignore` only lets `apps/`, `packages/` and the npm manifests in, so the website build has no pack. Copy the pack to the server by hand (`scp -r assets/ vps:/srv/brick-blaster/pack`). Caddy serves it to browsers, and the API reads its `config.json` and `levels.json` to replay games. The images are built on the server and never pushed to a public registry. The site is not opened to the public until the pack is redone (`docs/cadrage.md`, § Assets et droits).
+`config.json`, `levels.json` and the whole `assets/` pack are generated from `original/` and not versioned. They never enter an image: `.dockerignore` only lets `apps/`, `packages/` and the npm manifests in, so the website build has no pack. Copy the pack to the server by hand (`scp -r assets/ vps:/srv/brick-blaster/pack`). Caddy serves it to browsers, and the API reads its `config.json` and `levels.json` to replay games. The images are built on the server and never pushed to a public registry.
 
 ## Build
 
@@ -63,9 +63,9 @@ What the GDPR audit (`docs/audits/audit-cnil.md`) could not check from this repo
 - [ ] Brevo: open and click tracking off (D4). On a real email, links go straight to the site and there is no tracking pixel.
 - [ ] Cloudflare: SSL/TLS mode Full (strict), Always Use HTTPS, minimum TLS 1.2 (F5).
 - [ ] Cloudflare: Web Analytics, Zaraz, Rocket Loader and Email Address Obfuscation off. Any cookie Cloudflare still sets (`__cf_bm`, `cf_clearance`) is added to the privacy policy (D3).
-- [ ] Backups: the infra repository's lifecycle rule deletes the dumps after `BACKUP_RETENTION_DAYS` (30 days), in an EU region (C5, G2).
+- [ ] Backups: the server's rotation and the Backblaze B2 lifecycle rule of the infra repository delete the dumps after `BACKUP_RETENTION_DAYS` (30 days); the B2 bucket is in an EU region (C5, G2).
 - [ ] `contact@brickblaster.fr` exists and is read: it is the only channel for data protection requests (`CONTACT_EMAIL`).
-- [ ] DPAs of OVH, Brevo and Cloudflare accepted and archived (G5).
+- [ ] DPAs of OVH, Brevo, Cloudflare and Backblaze accepted and archived (G5).
 - [ ] `docker compose config`, from the infra repository, shows the `logging` options of `brick-blaster-api`. A day after the first deployment, the log size matches § Logs.
 
 ## Variables

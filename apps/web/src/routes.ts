@@ -17,10 +17,7 @@ export const ROUTES = {
   styleGuide: "/charte",
 } as const;
 
-/**
- * The V1 Windows installer. Null until its hosting is settled: it holds the Eclipse assets,
- * which the repository and its CI must never publish.
- */
+/** The V1 Windows installer. Null until it is hosted: the profile's download button stays disabled. */
 export const DOWNLOAD_URL: string | null = null;
 
 /** Query values of the play and leaderboard pages, readable in the address bar. */

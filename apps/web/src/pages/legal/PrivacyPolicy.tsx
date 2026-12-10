@@ -201,8 +201,14 @@ export function PrivacyPolicy() {
         <p>Seuls ces prestataires traitent des données pour le compte du site :</p>
         <ul>
           <li>
-            <strong>OVH SAS</strong> (France) : hébergement du serveur et de la base de données en
-            France, et stockage des sauvegardes de chaque nuit (OVH Object Storage).
+            <strong>OVH SAS</strong> (France) : hébergement du serveur, de la base de données et de
+            ses sauvegardes de chaque nuit, en France.
+          </li>
+          <li>
+            <strong>Backblaze, Inc.</strong> (États-Unis) : copie des sauvegardes de chaque nuit
+            hors du serveur, stockée dans un centre de données de l'Union européenne. Chaque
+            sauvegarde est chiffrée avant d'être envoyée : Backblaze n'en détient pas la clé et ne
+            peut pas lire son contenu.
           </li>
           <li>
             <strong>Brevo</strong> (France) : envoi des emails de vérification et de
