@@ -182,7 +182,7 @@ Le serveur est commun à plusieurs projets : son choix, son coût et sa configur
 
 ## Lancement
 
-État des étapes avant l'ouverture, au 10/12/2026. Mis à jour à chaque étape close.
+État des étapes du lancement, au 11/12/2026 : toutes faites, le site est ouvert.
 
 1. Recette locale de bout en bout : faite.
 2. Version `develop` → `main`, tag `v2.0.0` : faite.
@@ -194,7 +194,7 @@ Le serveur est commun à plusieurs projets : son choix, son coût et sa configur
 8. Liste « Before opening » de [`deploy/README.md`](../deploy/README.md) : faite le 11/12/2026. Backblaze y est, et dans la politique de confidentialité ; les DPA des quatre sous-traitants sont archivés hors du dépôt.
 9. Hébergement du .exe et `DOWNLOAD_URL` : fait le 10/12/2026. L'installeur Windows (assets d'origine, non signé) est publié dans la release GitHub `v2.0.0` sous le nom `BrickBlasterRemastered-Setup.exe` ; `DOWNLOAD_URL` pointe sur `releases/latest/download/BrickBlasterRemastered-Setup.exe`, qui suit les prochaines releases si le fichier garde ce nom. La politique de confidentialité dit que ce lien mène à GitHub. Le bouton du profil s'active au prochain déploiement de `develop`.
 10. Recette en production : faite le 11/12/2026 sur `brickblaster.fr`. HTTPS, redirection de `www`, en-têtes de sécurité, aucune requête tierce et seul le cookie `__Host-sid` ; partie d'essai, inscription avec un vrai e-mail, compte, parties solo et classée rejouées par le serveur, réglages, installeur Windows, suppression du compte, pages légales, affichage mobile. Trois corrections déployées : rapports d'erreur réseau de Cloudflare dans la politique de confidentialité (#111), lien « Se connecter » du classement pour les visiteurs (#112), étoiles de la fenêtre « Limbes classé » (#113).
-11. Ouverture : à faire.
+11. Ouverture : faite le 11/12/2026. `develop` versé dans `main` (#120), tag `v2.0.1` sur `main` sans release GitHub (la release `v2.0.0` reste la dernière, avec l'installeur : le jeu n'a pas changé depuis), clone du VPS passé sur `main` puis redéployé : la production suit désormais `main`. Contrôle final sur `brickblaster.fr` : HTTPS, en-têtes de sécurité, redirections de `www` et de HTTP, API, pages légales, lien de l'installeur et une partie jouée.
 
 ## Assets
 
