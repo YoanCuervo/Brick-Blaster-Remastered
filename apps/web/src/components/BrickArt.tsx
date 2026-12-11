@@ -1,17 +1,19 @@
 import type { CSSProperties } from "react";
-import { HOME_ART } from "./levelArt";
+import { useLanguage } from "../i18n/language";
+import { HOME_ART, type LevelArt } from "./levelArt";
 
 interface BrickArtProps {
-  /** A 640×480 level capture; the home page's by default. */
-  src?: string;
+  /** A 640×480 level capture, in the site's language; the home page's by default. */
+  art?: LevelArt;
   style?: CSSProperties;
 }
 
 /** A game level at the start of a round, cropped to fill its frame; decorative. */
-export function BrickArt({ src = HOME_ART, style }: BrickArtProps) {
+export function BrickArt({ art = HOME_ART, style }: BrickArtProps) {
+  const language = useLanguage();
   return (
     <img
-      src={src}
+      src={art[language]}
       alt=""
       aria-hidden="true"
       width={640}
