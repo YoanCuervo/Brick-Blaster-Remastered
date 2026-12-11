@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { GameEndReport, GameHandle, MountOptions, Settings } from "@brick-blaster/game/mount";
-import { useT } from "../i18n/language";
+import { useLanguage, useT } from "../i18n/language";
 import { BrickArt } from "./BrickArt";
 import { GameSettings } from "./GameSettings";
 import "./GameFrame.css";
@@ -67,6 +67,12 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const [settings, setSettings] = useState<Settings | null>(null);
   /** With `start`, the game waits for a click on the screen, so the settings come first. */
   const [begun, setBegun] = useState(false);
+  const language = useLanguage();
+  // A game in play keeps its language: a change waits until none is, then mounts the game again.
+  const [gameLanguage, setGameLanguage] = useState(language);
+  useEffect(() => {
+    if (!begun) setGameLanguage(language);
+  }, [begun, language]);
   const hasGame = game !== undefined;
   const world = game?.start?.world;
   const difficulty = game?.start?.difficulty;
@@ -142,6 +148,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
           fullscreenTarget: screen,
           sides: sidesRef.current ?? undefined,
           freeArt: true,
+          language: gameLanguage,
           onGameEnd: (report) => onGameEnd.current?.(report),
           onStop: (reason) => {
             // The same game is offered again, a click away.
@@ -170,7 +177,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
         },
       );
     return () => controller.abort();
-  }, [hasGame, world, difficulty, serverSeeds, serverTables, accountSettings]);
+  }, [hasGame, world, difficulty, serverSeeds, serverTables, accountSettings, gameLanguage]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();

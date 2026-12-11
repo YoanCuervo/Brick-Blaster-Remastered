@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArtSlideshow } from "./ArtSlideshow";
+import { useLanguage } from "../i18n/language";
 import "./DemoScreen.css";
 
 interface DemoScreenProps {
@@ -11,6 +12,7 @@ interface DemoScreenProps {
 export function DemoScreen({ fallback }: DemoScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [running, setRunning] = useState(false);
+  const language = useLanguage();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -20,7 +22,13 @@ export function DemoScreen({ fallback }: DemoScreenProps) {
     // Loaded on demand, as by GameFrame: the engine stays out of the page's own bundle.
     import("@brick-blaster/game/mount")
       .then(({ mountGame }) =>
-        mountGame(canvas, { signal: controller.signal, demo: true, fit: "host", freeArt: true }),
+        mountGame(canvas, {
+          signal: controller.signal,
+          demo: true,
+          fit: "host",
+          freeArt: true,
+          language,
+        }),
       )
       .then(
         (handle) => {
@@ -38,7 +46,7 @@ export function DemoScreen({ fallback }: DemoScreenProps) {
       controller.abort();
       observer?.disconnect();
     };
-  }, []);
+  }, [language]);
 
   return (
     <div className="demo-screen">

@@ -6,7 +6,7 @@ import { GLYPH_H, GLYPH_W } from "./font";
 import { PADDLE_X_MIN, PLAY_RIGHT } from "../game/paddle";
 import { type Walls, drawPlayfield } from "./playfield";
 import { FINAL_POS, type FinalScreen } from "../ui/final";
-import { NOTICE_BLOCKS } from "../ui/notice";
+import type { NoticeBlock } from "../ui/notice";
 import { SCORES_POS, TABLE_TITLE_Y, type ScoresScreen } from "../ui/scores";
 import type { Slideshow } from "../ui/slideshow";
 import type { Images } from "../data/images";
@@ -23,7 +23,7 @@ const NOTICE_MARGIN = 24;
 const NOTICE_LINE = 14;
 
 /** The bitmap font has no accents. */
-export function drawNotice(ctx: CanvasRenderingContext2D): void {
+export function drawNotice(ctx: CanvasRenderingContext2D, blocks: readonly NoticeBlock[]): void {
   black(ctx);
   ctx.font = "12px monospace";
   ctx.textBaseline = "top";
@@ -45,7 +45,7 @@ export function drawNotice(ctx: CanvasRenderingContext2D): void {
     ctx.fillText(line, NOTICE_MARGIN, y);
     y += NOTICE_LINE;
   };
-  for (const block of NOTICE_BLOCKS) {
+  for (const block of blocks) {
     write(block.title, "#c8a0e0");
     for (const text of block.lines) write(text, "#e0e0e0");
     y += NOTICE_LINE / 2;
