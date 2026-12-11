@@ -10,7 +10,8 @@ import {
 import { type LoopCallbacks, TICK_RATE, startLoop } from "./core/loop";
 import { Rng } from "./core/rng";
 import { type Assets, loadAssets, loadEndFilm } from "./data/assets";
-import { Difficulty, forDifficulty } from "./data/config";
+import { Difficulty, type GameConfig, forDifficulty } from "./data/config";
+import { englishTexts } from "./data/englishTexts";
 import type { FlcFile } from "./data/flc";
 import {
   MENU_FONT,
@@ -49,7 +50,7 @@ import { FireLatch } from "./input/fire";
 import { KeyState, KeyboardPaddle, fireOwner, keyboardSpeed } from "./input/keyboard";
 import { MouseAccumulator, bindPointerLock, lockPointer } from "./input/mouse";
 import { BRICK_H, BRICK_W, capsuleSprite, drawSprite, spriteAt } from "./render/atlas";
-import { BitmapFont } from "./render/font";
+import { BitmapFont, GLYPH_W } from "./render/font";
 import { applyFade } from "./render/fade";
 import { IconFlasher } from "./render/flash";
 import { BONUS_ICON_POS, drawHud } from "./render/hud";
@@ -89,7 +90,7 @@ import {
   loadSettings,
   saveSettings,
 } from "./ui/settings";
-import { Notice } from "./ui/notice";
+import { NOTICE_BLOCKS, NOTICE_BLOCKS_EN, Notice } from "./ui/notice";
 import { BOOT_SLIDES, CREDITS_LAST_ORDER, CREDITS_SLIDES, Slideshow } from "./ui/slideshow";
 import { Transition, quitVolume } from "./ui/transition";
 
@@ -170,6 +171,12 @@ export interface MountOptions {
    */
   freeArt?: boolean;
   /**
+   * "en": the messages, the names of the worlds and difficulties, the end text and the notice in
+   * English (data/englishTexts.ts). French, as in blaster.cfg, by default: the downloadable game
+   * never sets it.
+   */
+  language?: "fr" | "en";
+  /**
    * Only the demo, as a page's illustration: a new demo starts where the original would go back
    * to the menu, and the game reads no input and plays no sound. Ignores `start`.
    */
@@ -216,6 +223,10 @@ export async function mountGame(
   // Fetched along with the assets, not after them.
   const keptSettings = options.loadSettings?.().catch(() => null);
   const freeArt = options.freeArt ?? false;
+  const english = options.language === "en";
+  /** Asks for the click that locks the mouse, centred on the screen. */
+  const clickPrompt = english ? "click" : "clic";
+  const clickPromptX = (SCREEN_WIDTH - clickPrompt.length * GLYPH_W) >> 1;
   const withMenu = !demoOnly && (!start || (options.menu ?? true));
   const withSounds = !demoOnly;
   const loadKey = `${freeArt}/${withMenu}/${withSounds}`;
@@ -258,9 +269,14 @@ export async function mountGame(
       !desktop,
     ));
 
-  const menuTexts = desktop
-    ? assets.config.texts.menus
-    : withLimbesLabel(assets.config.texts.menus);
+  const cfgTexts = assets.config.texts;
+  const cfgMenus = desktop ? cfgTexts.menus : withLimbesLabel(cfgTexts.menus);
+  const texts = english
+    ? englishTexts({ ...cfgTexts, menus: cfgMenus })
+    : { ...cfgTexts, menus: cfgMenus };
+  // Per mount: the assets, shared by every mount of the page, keep the texts of the cfg.
+  const config: GameConfig = { ...assets.config, texts };
+  const menuTexts = texts.menus;
   const newMenu = () => new Menu(menuTexts, settings, desktop ? ORIGINAL_WORLDS : WORLDS);
   const backgroundOf = (name: string): CanvasImageSource => assets.images.get(name)!;
   const wallsOf = (w: World): Walls | undefined => {
@@ -413,7 +429,7 @@ export async function mountGame(
   function newGame(seed: number): void {
     const levels = assets.levels[WORLD_LEVELS[world]];
     const lifePoints = desktop ? 0 : SPARE_LIFE_POINTS;
-    const rules = desktop ? assets.config : webConfig(assets.config, difficulty);
+    const rules = desktop ? config : webConfig(config, difficulty);
     game = new Game(rules, levels, difficulty, new Rng(seed), lifePoints, false, partner);
     // Only a solo game can be replayed: the coop of the website is not online.
     recorder = partner === null ? new GameRecorder(game, seed) : null;
@@ -493,7 +509,7 @@ export async function mountGame(
     startTransition(new Transition(), () => {
       const levels = assets.levels[WORLD_LEVELS[world]];
       const lifePoints = desktop ? 0 : SPARE_LIFE_POINTS;
-      const rules = desktop ? assets.config : webConfig(assets.config, difficulty);
+      const rules = desktop ? config : webConfig(config, difficulty);
       game = new Game(rules, levels, difficulty, rng, lifePoints, true);
       driver = game;
       recorder = null;
@@ -616,7 +632,7 @@ export async function mountGame(
   function showFinal(): void {
     endFile = undefined;
     endFilm = null;
-    final = new FinalScreen(assets.config.texts.final);
+    final = new FinalScreen(config.texts.final);
     setScene("final");
   }
 
@@ -913,7 +929,7 @@ export async function mountGame(
           wallsOf(world),
         );
       } else if (scene === "notice") {
-        drawNotice(ctx);
+        drawNotice(ctx, english ? NOTICE_BLOCKS_EN : NOTICE_BLOCKS);
       } else if (scene === "final") {
         drawFinal(ctx, final, font());
       } else {
@@ -1019,7 +1035,7 @@ export async function mountGame(
     drawPlayfield(ctx, backgroundOf(background), sheet, wallsOf(world));
     if (!game.bare) drawGame(alpha, sheet, background);
     applyFade(ctx, game.screenFade);
-    if (!locked() && !game.demo) font().draw(ctx, "clic", 290, 220, false);
+    if (!locked() && !game.demo) font().draw(ctx, clickPrompt, clickPromptX, 220, false);
   }
 
   function font(): BitmapFont {
