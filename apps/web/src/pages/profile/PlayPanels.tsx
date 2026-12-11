@@ -62,7 +62,7 @@ export function SoloPanel({ profile, onClose }: PanelProps) {
         ))}
         {WORLDS.map((world) => (
           <Fragment key={world.id}>
-            <span className="play-row">{world.name}</span>
+            <span className="play-row">{worldName(world.id)}</span>
             {DIFFICULTIES.map((d) => {
               const record = profile.best[world.id][d];
               return (
@@ -70,7 +70,7 @@ export function SoloPanel({ profile, onClose }: PanelProps) {
                   key={d}
                   className="play-cell"
                   to={playUrl(world.id, d)}
-                  aria-label={`Jouer ${world.name}, ${difficultyName(d)}, record ${record === null ? "aucun" : formatScore(record)}`}
+                  aria-label={`Jouer ${worldName(world.id)},${difficultyName(d)}, record ${record === null ? "aucun" : formatScore(record)}`}
                 >
                   <span className="play-go">Jouer</span>
                   <span className="play-rec">

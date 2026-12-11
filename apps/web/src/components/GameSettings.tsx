@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties } from "react";
 import type { Settings } from "@brick-blaster/game/mount";
+import { locale, useT } from "../i18n/language";
 
 // The engine's ranges (packages/game: audio/rules.ts MAX_VOLUME, input/mouse.ts, ui/settings.ts
 // and ui/menu.ts), kept here so the page does not load the engine to draw its controls.
@@ -22,7 +23,7 @@ const positionOf = (sensitivity: number) =>
   Math.round(((sensitivity - MIN_SENSITIVITY) / (MAX_SENSITIVITY - MIN_SENSITIVITY)) * BAR_SPAN);
 const DEFAULT_POSITION = positionOf(DEFAULT_SENSITIVITY);
 const sensitivityText = (position: number) =>
-  sensitivityAt(position).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  sensitivityAt(position).toLocaleString(locale(), { maximumFractionDigits: 2 });
 
 interface GameSettingsProps {
   /** Null while the game loads: the controls wait for it. */
@@ -32,6 +33,7 @@ interface GameSettingsProps {
 
 /** Mouse sensitivity then volume (music and sounds) of the running game, as two cells of its bar. */
 export function GameSettings({ settings, onChange }: GameSettingsProps) {
+  const t = useT();
   // The volume to bring back after a mute; the default if the game started muted.
   const beforeMute = useRef(MAX_VOLUME / 2);
   const disabled = settings === null;
@@ -52,12 +54,12 @@ export function GameSettings({ settings, onChange }: GameSettingsProps) {
     <>
       <span className="game-setting game-setting-sensitivity">
         <span className="game-setting-end" aria-hidden="true">
-          Lent
+          {t.game.slow}
         </span>
         <button
           type="button"
           className="game-setting-step"
-          aria-label="Moins rapide"
+          aria-label={t.game.slower}
           disabled={disabled || step <= 0}
           onClick={() => onChange({ mouseSensitivity: sensitivityAt(step - 1) })}
         >
@@ -70,9 +72,9 @@ export function GameSettings({ settings, onChange }: GameSettingsProps) {
           max={BAR_SPAN}
           value={step}
           disabled={disabled}
-          aria-label="Sensibilité de la souris"
+          aria-label={t.game.sensitivity}
           aria-valuetext={sensitivityText(step)}
-          title={`Sensibilité : ${sensitivityText(step)}`}
+          title={t.game.sensitivityValue(sensitivityText(step))}
           // The taller tick marks the default sensitivity.
           style={{ "--mark": DEFAULT_POSITION / BAR_SPAN } as CSSProperties}
           onChange={(event) =>
@@ -82,21 +84,21 @@ export function GameSettings({ settings, onChange }: GameSettingsProps) {
         <button
           type="button"
           className="game-setting-step"
-          aria-label="Plus rapide"
+          aria-label={t.game.faster}
           disabled={disabled || step >= BAR_SPAN}
           onClick={() => onChange({ mouseSensitivity: sensitivityAt(step + 1) })}
         >
           <StepIcon plus />
         </button>
         <span className="game-setting-end" aria-hidden="true">
-          Rapide
+          {t.game.fast}
         </span>
       </span>
       <span className="game-setting game-setting-volume">
         <button
           type="button"
           className="game-setting-icon"
-          aria-label={volume > 0 ? "Couper le son" : "Remettre le son"}
+          aria-label={volume > 0 ? t.game.mute : t.game.unmute}
           disabled={disabled}
           onClick={toggleMute}
         >
@@ -109,8 +111,8 @@ export function GameSettings({ settings, onChange }: GameSettingsProps) {
           max={100}
           value={percent}
           disabled={disabled}
-          aria-label="Volume"
-          aria-valuetext={`${percent} %`}
+          aria-label={t.game.volume}
+          aria-valuetext={t.game.percent(percent)}
           style={{ "--fill": `${percent}%` } as CSSProperties}
           onChange={(event) => onChange({ musicVolume: fromPercent(Number(event.target.value)) })}
         />

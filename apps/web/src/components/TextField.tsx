@@ -1,4 +1,5 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useT } from "../i18n/language";
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   id: string;
@@ -11,6 +12,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
 }
 
 export function TextField({ id, label, aside, hint, error, type, ...input }: TextFieldProps) {
+  const t = useT();
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === "password";
   const noteId = `${id}-note`;
@@ -41,7 +43,7 @@ export function TextField({ id, label, aside, hint, error, type, ...input }: Tex
           <button
             type="button"
             className="field-reveal-btn"
-            aria-label={revealed ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            aria-label={revealed ? t.fields.hidePassword : t.fields.showPassword}
             aria-pressed={revealed}
             aria-controls={id}
             onClick={() => setRevealed((value) => !value)}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { GameEndReport, GameHandle, MountOptions, Settings } from "@brick-blaster/game/mount";
+import { useT } from "../i18n/language";
 import { BrickArt } from "./BrickArt";
 import { GameSettings } from "./GameSettings";
 import "./GameFrame.css";
@@ -54,6 +55,7 @@ type Status = "loading" | "running" | "failed";
 
 /** The game screen in its card, scaled by a whole factor, with the fullscreen control below. */
 export function GameFrame({ info, actions, game, children }: GameFrameProps) {
+  const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -219,15 +221,13 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
               />
               {waiting && (
                 <button type="button" className="game-frame-begin" onClick={begin}>
-                  <span className="game-frame-begin-title">Clique pour commencer</span>
-                  <span className="game-frame-begin-hint">
-                    Appuie sur P pour mettre le jeu en pause
-                  </span>
+                  <span className="game-frame-begin-title">{t.game.begin}</span>
+                  <span className="game-frame-begin-hint">{t.game.pauseHint}</span>
                 </button>
               )}
               {status !== "running" && (
                 <p className="game-frame-status" role={status === "failed" ? "alert" : "status"}>
-                  {status === "failed" ? "Le jeu n'a pas pu se charger." : "Chargement du jeu…"}
+                  {status === "failed" ? t.game.loadFailed : t.game.loading}
                 </p>
               )}
             </>
@@ -258,7 +258,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
               aria-pressed={fullscreen}
               onClick={toggleFullscreen}
             >
-              Plein écran
+              {t.game.fullscreen}
             </button>
           )}
         </span>

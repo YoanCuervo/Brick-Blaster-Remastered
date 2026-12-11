@@ -1,9 +1,11 @@
 import { PageLayout } from "../components/PageLayout";
+import { useT } from "../i18n/language";
 
 /** Shown instead of the site on devices without a mouse or trackpad. */
 export function MobileNotice() {
+  const t = useT();
   return (
-    <PageLayout title="Ce jeu se joue sur ordinateur">
+    <PageLayout title={t.mobile.title}>
       <section
         className="card"
         style={{
@@ -42,10 +44,9 @@ export function MobileNotice() {
             <path d="M8 20h8M12 16v4" />
           </svg>
         </div>
-        <h1 className="h2">Ce jeu se joue sur ordinateur</h1>
+        <h1 className="h2">{t.mobile.title}</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Brick Blaster Remastered demande une souris et un clavier. Reviens sur ordinateur pour
-          jouer.
+          {t.mobile.text}
         </p>
       </section>
     </PageLayout>

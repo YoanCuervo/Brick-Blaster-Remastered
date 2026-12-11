@@ -1,16 +1,18 @@
 import { gameErrorMessage, isSessionLost } from "../api/games";
 import type { GameOutcome } from "../hooks/useServerGames";
+import { useT } from "../i18n/language";
 import { formatScore } from "../pages/profile/format";
 import { Link } from "../router";
 import { signInUrl } from "../routes";
 
 /** The server's verdict on the last game, in the bar under the frame. */
 export function GameOutcomeLine({ outcome }: { outcome: GameOutcome | null }) {
+  const t = useT();
   if (outcome === null) return null;
   if (outcome.state === "checking") {
     return (
       <span className="muted game-outcome" role="status">
-        Vérification de la partie…
+        {t.game.checking}
       </span>
     );
   }
@@ -25,7 +27,7 @@ export function GameOutcomeLine({ outcome }: { outcome: GameOutcome | null }) {
               className="link"
               to={signInUrl(window.location.pathname + window.location.search)}
             >
-              Se connecter
+              {t.nav.signIn}
             </Link>
           </>
         )}
@@ -36,11 +38,13 @@ export function GameOutcomeLine({ outcome }: { outcome: GameOutcome | null }) {
   return (
     <span className="game-outcome" role="status">
       {kind === "left" ? (
-        "Partie quittée : comptée dans tes stats, sans score."
+        t.game.left
       ) : (
         <>
-          Score validé : <strong className="gold">{formatScore(score)}</strong> · niveau {level}
-          {rank !== null && ` · ${rank === 1 ? "1er" : `${rank}e`} du classement`}
+          {t.game.validated}
+          <strong className="gold">{formatScore(score)}</strong>
+          {t.game.level(level)}
+          {rank !== null && t.game.rank(t.format.rank(rank))}
         </>
       )}
     </span>

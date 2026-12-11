@@ -1,6 +1,6 @@
 import type { Profile } from "@brick-blaster/contracts";
 import { DIFFICULTIES, WORLDS } from "./format";
-import { difficultyName, formatScore } from "./format";
+import { difficultyName, formatScore, worldName } from "./format";
 
 interface BestScoresTableProps {
   best: Profile["best"];
@@ -26,7 +26,7 @@ export function BestScoresTable({ best, labelledBy, className = "tbl" }: BestSco
       <tbody>
         {WORLDS.map((world) => (
           <tr key={world.id}>
-            <th scope="row">{world.name}</th>
+            <th scope="row">{worldName(world.id)}</th>
             {DIFFICULTIES.map((d) => {
               const score = best[world.id][d];
               return (
