@@ -220,6 +220,9 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
               {waiting && (
                 <button type="button" className="game-frame-begin" onClick={begin}>
                   <span className="game-frame-begin-title">Clique pour commencer</span>
+                  <span className="game-frame-begin-hint">
+                    Appuie sur P pour mettre le jeu en pause
+                  </span>
                 </button>
               )}
               {status !== "running" && (
