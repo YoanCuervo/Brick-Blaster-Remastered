@@ -14,6 +14,7 @@ export const ROUTES = {
   legal: "/mentions-legales",
   terms: "/conditions",
   privacy: "/confidentialite",
+  changelog: "/nouveautes",
   styleGuide: "/charte",
 } as const;
 

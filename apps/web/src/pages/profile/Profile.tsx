@@ -165,6 +165,14 @@ export function ProfilePage() {
         <main className="profile-main">
           <section className="profile-hero" aria-labelledby="profile-title">
             <div className="card profile-hero-text">
+              <Link
+                className="profile-version"
+                to={ROUTES.changelog}
+                title="Nouveautés"
+                aria-label={`Version ${__APP_VERSION__} : nouveautés`}
+              >
+                v{__APP_VERSION__}
+              </Link>
               <h1 id="profile-title" className="profile-logo">
                 <img src={logoFull} alt="Brick Blaster Remastered" width={1600} height={517} />
               </h1>
