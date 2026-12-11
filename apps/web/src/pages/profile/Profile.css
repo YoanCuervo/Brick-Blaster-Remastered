@@ -99,6 +99,7 @@
 }
 
 .profile-hero-text {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -746,4 +747,21 @@ a.profile-tile[href]:hover {
 .card.profile-hero-text,
 .card.profile-ident {
   background: transparent;
+}
+
+/* Version in the title card's top-left corner, link to /nouveautes. */
+.profile-version {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-subtle);
+  text-decoration: none;
+}
+.profile-version:hover,
+.profile-version:focus-visible {
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

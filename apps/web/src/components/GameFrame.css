@@ -107,6 +107,13 @@
   background: var(--blue);
   font: 700 25.8px/34px var(--font-display);
 }
+.game-frame-begin-hint {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  color: var(--text);
+  font: 400 14px/20px var(--font-display);
+}
 .game-frame-begin:hover .game-frame-begin-title {
   background: var(--green);
   color: #000000;

@@ -40,7 +40,7 @@ Projet personnel, qui alimentera un portfolio. Pas d'échéance.
 | Élément | Statut |
 |---|---|
 | Mode duel | Plus tard : toutes ses règles sont maintenant décodées, `collision` compris (analyse §4.6). |
-| Joystick du joueur 2 (menus 3 et 7) | Plus tard : décodé (analyse §4.6), non porté. |
+| Joystick du joueur 2 (menus 3 et 7) | Abandonné le 11/12/2026 : décodé (analyse §4.6), sans place sur le site. |
 | Éditeur de niveaux | Plus tard, éventuellement |
 | Choix du skin par le joueur (version navigateur) | V2, avec le site web |
 | Classement en ligne, backend, authentification | V2 |
@@ -224,6 +224,8 @@ Audit `/conform-cnil` du 22/11/2026 : [`audits/audit-cnil.md`](audits/audit-cnil
 Ces conclusions aident au cadrage. Elles ne remplacent pas l'avis d'un juriste.
 
 ## Pistes V2 et au-delà
+
+La dette technique et le contenu de la prochaine version du site sont suivis dans [`backlog.md`](backlog.md).
 
 - Mode duel, avec les couleurs du joueur 2 de l'original pour ses balles, capsules et vies (`packages/game/src/render/skin.ts`).
 - Choix du skin par le joueur, intégré au site web (dette de la V2) : couleurs du joueur 1 ou du joueur 2 de l'original, affichage seul. La table existe (`packages/game/src/render/skin.ts`, analyse §3.5), aucun réglage ni menu ne la propose encore.
