@@ -3,8 +3,10 @@ import { gameErrorMessage, startTrial } from "../../api/games";
 import { GameFrame, type GameStart } from "../../components/GameFrame";
 import { PageLayout } from "../../components/PageLayout";
 import { useServerGames, type GameOutcome } from "../../hooks/useServerGames";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { ROUTES } from "../../routes";
+import { difficultyName, worldName } from "../profile/format";
 import { TrialEnd } from "./TrialEnd";
 import { TrialSignUpModal } from "./TrialSignUpModal";
 import "./Trial.css";
@@ -21,6 +23,7 @@ export function Trial() {
 }
 
 function TrialAttempt({ onRetry }: { onRetry: () => void }) {
+  const t = useT();
   const [playing, setPlaying] = useState(true);
   const [askSignUp, setAskSignUp] = useState(false);
   const games = useServerGames(() => startTrial());
@@ -31,11 +34,11 @@ function TrialAttempt({ onRetry }: { onRetry: () => void }) {
 
   return (
     <PageLayout
-      title="Partie d'essai"
+      title={t.trial.title}
       footer={false}
       actions={
         <Link className="btn btn-secondary" to={ROUTES.signIn}>
-          Se connecter
+          {t.nav.signIn}
         </Link>
       }
     >
@@ -52,8 +55,10 @@ function TrialAttempt({ onRetry }: { onRetry: () => void }) {
             }}
             info={
               <>
-                <span>Partie d'essai</span>
-                <span className="muted trial-mode">Espace · Moyen</span>
+                <span>{t.trial.title}</span>
+                <span className="muted trial-mode">
+                  {worldName("espace")} · {difficultyName(1)}
+                </span>
               </>
             }
           />
@@ -77,20 +82,18 @@ interface TrialOutcomeProps {
 }
 
 function TrialOutcome({ outcome, onSubmit, onRetry }: TrialOutcomeProps) {
+  const t = useT();
   if (outcome?.state === "done" && outcome.result.kind !== "left") {
     return <TrialEnd score={outcome.result.score} onSubmit={onSubmit} />;
   }
   if (outcome === null || outcome.state === "checking") {
     return (
       <p className="card trial-note muted" role="status">
-        Vérification de ta partie…
+        {t.trial.checking}
       </p>
     );
   }
-  const message =
-    outcome.state === "failed"
-      ? gameErrorMessage(outcome.error)
-      : "Partie quittée : aucun score n'est retenu.";
+  const message = outcome.state === "failed" ? gameErrorMessage(outcome.error) : t.trial.left;
   return (
     <div className="card trial-note">
       <p className={outcome.state === "failed" ? "error" : "muted"} role="alert">
@@ -98,10 +101,10 @@ function TrialOutcome({ outcome, onSubmit, onRetry }: TrialOutcomeProps) {
       </p>
       <div className="trial-modal-actions">
         <button className="btn btn-secondary" type="button" onClick={() => navigate(ROUTES.home)}>
-          Accueil
+          {t.nav.home}
         </button>
         <button className="btn btn-primary" type="button" onClick={onRetry}>
-          Rejouer
+          {t.trial.retry}
         </button>
       </div>
     </div>

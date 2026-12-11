@@ -7,13 +7,16 @@ export const FILM_STEP_TICKS = 5;
 /** 0x4071FD: blaster.flc ends here, 385 pictures in, on frame 403 of the file. */
 export const ENDING_STEPS = 0x180;
 
+/**
+ * Only the .exe, which keeps the Eclipse assets, plays blaster.flc. A browser goes on to the
+ * final text as the original does without the file (0x40715E), and never downloads it.
+ */
+export const playsEndFilm = (desktop: boolean): boolean => desktop;
+
 const Phase = { Release: 0, FadeIn: 1, Play: 2 } as const;
 type Phase = (typeof Phase)[keyof typeof Phase];
 
-/**
- * No input ends it: neither these loops nor 0x40959F test any, and [0x41C877] is never set.
- * Only a `skippable` film, a web addition, ends on one.
- */
+/** No input ends it: neither these loops nor 0x40959F test any, and [0x41C877] is never set. */
 export class Film {
   readonly decoder: FlcDecoder;
   /** False for the black of 0x4070CA, before the first picture. */
@@ -23,27 +26,19 @@ export class Film {
   private phase: Phase = Phase.Release;
   private step = 0;
 
-  /**
-   * @param steps calls of 0x40959F before the caller stops by itself (0x407217)
-   * @param skippable not in the original: once shown, fire or a key ends the film. The web
-   *   versions let a player who saw the ending many times go past it.
-   */
+  /** @param steps calls of 0x40959F before the caller stops by itself (0x407217) */
   constructor(
     file: FlcFile,
     private steps = Infinity,
-    private readonly skippable = false,
   ) {
     this.decoder = new FlcDecoder(file);
   }
 
   /**
    * @param fire held
-   * @param key a key pressed since the last tick
    * @returns true once the film is over, on the tick of its last picture if it has one
    */
-  tick(fire: boolean, key = false): boolean {
-    // Fire still held from the last level only ends the wait for its release.
-    if (this.skippable && this.phase !== Phase.Release && (fire || key)) return true;
+  tick(fire: boolean): boolean {
     switch (this.phase) {
       case Phase.Release:
         // 0x4070E9: then the first picture, under the black palette.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { GameEndReport, GameHandle, MountOptions, Settings } from "@brick-blaster/game/mount";
+import { useLanguage, useT } from "../i18n/language";
 import { BrickArt } from "./BrickArt";
 import { GameSettings } from "./GameSettings";
 import "./GameFrame.css";
@@ -54,6 +55,7 @@ type Status = "loading" | "running" | "failed";
 
 /** The game screen in its card, scaled by a whole factor, with the fullscreen control below. */
 export function GameFrame({ info, actions, game, children }: GameFrameProps) {
+  const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -65,6 +67,12 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const [settings, setSettings] = useState<Settings | null>(null);
   /** With `start`, the game waits for a click on the screen, so the settings come first. */
   const [begun, setBegun] = useState(false);
+  const language = useLanguage();
+  // A game in play keeps its language: a change waits until none is, then mounts the game again.
+  const [gameLanguage, setGameLanguage] = useState(language);
+  useEffect(() => {
+    if (!begun) setGameLanguage(language);
+  }, [begun, language]);
   const hasGame = game !== undefined;
   const world = game?.start?.world;
   const difficulty = game?.start?.difficulty;
@@ -140,6 +148,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
           fullscreenTarget: screen,
           sides: sidesRef.current ?? undefined,
           freeArt: true,
+          language: gameLanguage,
           onGameEnd: (report) => onGameEnd.current?.(report),
           onStop: (reason) => {
             // The same game is offered again, a click away.
@@ -168,7 +177,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
         },
       );
     return () => controller.abort();
-  }, [hasGame, world, difficulty, serverSeeds, serverTables, accountSettings]);
+  }, [hasGame, world, difficulty, serverSeeds, serverTables, accountSettings, gameLanguage]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -219,15 +228,13 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
               />
               {waiting && (
                 <button type="button" className="game-frame-begin" onClick={begin}>
-                  <span className="game-frame-begin-title">Clique pour commencer</span>
-                  <span className="game-frame-begin-hint">
-                    Appuie sur P pour mettre le jeu en pause
-                  </span>
+                  <span className="game-frame-begin-title">{t.game.begin}</span>
+                  <span className="game-frame-begin-hint">{t.game.pauseHint}</span>
                 </button>
               )}
               {status !== "running" && (
                 <p className="game-frame-status" role={status === "failed" ? "alert" : "status"}>
-                  {status === "failed" ? "Le jeu n'a pas pu se charger." : "Chargement du jeu…"}
+                  {status === "failed" ? t.game.loadFailed : t.game.loading}
                 </p>
               )}
             </>
@@ -258,7 +265,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
               aria-pressed={fullscreen}
               onClick={toggleFullscreen}
             >
-              Plein écran
+              {t.game.fullscreen}
             </button>
           )}
         </span>

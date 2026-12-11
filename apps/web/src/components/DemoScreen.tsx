@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { ArtSlideshow } from "./ArtSlideshow";
+import type { LevelArt } from "./levelArt";
+import { useLanguage } from "../i18n/language";
 import "./DemoScreen.css";
 
 interface DemoScreenProps {
   /** Shown while the game loads, and instead of it if it cannot run or motion is reduced. */
-  fallback: readonly string[];
+  fallback: readonly LevelArt[];
 }
 
 /** The game's own demo, playing on its own, muted, cropped to fill its frame; decorative. */
 export function DemoScreen({ fallback }: DemoScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [running, setRunning] = useState(false);
+  const language = useLanguage();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -20,7 +23,13 @@ export function DemoScreen({ fallback }: DemoScreenProps) {
     // Loaded on demand, as by GameFrame: the engine stays out of the page's own bundle.
     import("@brick-blaster/game/mount")
       .then(({ mountGame }) =>
-        mountGame(canvas, { signal: controller.signal, demo: true, fit: "host", freeArt: true }),
+        mountGame(canvas, {
+          signal: controller.signal,
+          demo: true,
+          fit: "host",
+          freeArt: true,
+          language,
+        }),
       )
       .then(
         (handle) => {
@@ -38,7 +47,7 @@ export function DemoScreen({ fallback }: DemoScreenProps) {
       controller.abort();
       observer?.disconnect();
     };
-  }, []);
+  }, [language]);
 
   return (
     <div className="demo-screen">

@@ -394,6 +394,20 @@ Ce sont les deux seuls réglages du jeu. Le jeu n'a pas de volume des bruitages 
 - **Arrondi** : un pas de la barre du menu vaut environ 0,047 ; le centième garde la barre à la même position.
 - **Copie en localStorage** : sur `/jouer`, le site passe au moteur `MountOptions.loadSettings`. Le moteur recopie les réglages du compte en localStorage avant de les lire ; un réglage `NULL` (ou une API injoignable) garde la valeur locale. Chaque changement dans le menu passe par `MountOptions.onSettingsChange` et part au serveur 500 ms après le dernier pas de la barre. L'essai sans compte, la version navigateur seule et le .exe n'ont que le localStorage.
 
+### Langue
+
+La migration `apps/api/migrations/0006_add_user_language.sql` ajoute à `users` :
+
+| Colonne | Type | Règle |
+|---|---|---|
+| users.language | `ENUM('fr','en') NOT NULL DEFAULT 'fr'` | langue du site une fois connecté et des emails du compte (`LANGUAGES`, `packages/contracts/src/rules.ts`) |
+
+Comme les réglages, un attribut de UTILISATEUR. Un `ENUM` plutôt qu'un `NULL` « défaut » : la langue n'a pas de défaut qui puisse changer plus tard, et les comptes créés avant la colonne étaient tous français.
+
+- **Inscription** : le compte prend la langue du site au moment de l'inscription (`POST /api/auth/sign-up`, champ `language` facultatif, `fr` sans lui).
+- **Connexion** : `GET /api/me` et la connexion la donnent ; le site passe dans cette langue. Changer de langue connecté l'enregistre (`PUT /api/me/language`), depuis le profil ou le sélecteur des autres pages.
+- **Emails** : chaque email part dans la langue du compte visé, celui d'un visiteur qui tape l'adresse d'un compte existant compris. Avant l'inscription et hors connexion, le site garde la langue en localStorage seulement.
+
 ## 8. Piste : avatars personnels (V2.0, hors V2)
 
 > **Piste, non cadrée.** Le cadrage exclut l'envoi d'images de la V2 et le range dans ses pistes, avec la messagerie et l'administration.

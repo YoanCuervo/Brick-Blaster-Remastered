@@ -1,3 +1,5 @@
+import { useT } from "../../i18n/language";
+
 // Leaf positions of the mockup's laurel, on a 48×48 grid: [x, y, angle].
 const LEAVES: readonly [number, number, number][] = [
   [17.8, 40.9, 110],
@@ -18,14 +20,9 @@ const LEAVES: readonly [number, number, number][] = [
 
 /** The podium rank in its laurel wreath; the colour comes from the row (currentColor). */
 export function Laurel({ rank }: { rank: number }) {
+  const t = useT();
   return (
-    <svg
-      width="56"
-      height="56"
-      viewBox="0 0 48 48"
-      role="img"
-      aria-label={rank === 1 ? "1er" : `${rank}e`}
-    >
+    <svg width="56" height="56" viewBox="0 0 48 48" role="img" aria-label={t.format.rank(rank)}>
       <g fill="currentColor">
         {LEAVES.map(([x, y, angle]) => (
           <ellipse

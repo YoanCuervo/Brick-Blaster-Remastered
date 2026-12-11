@@ -3,8 +3,8 @@
 /** Address published for the legal notice and for data protection requests. */
 export const CONTACT_EMAIL: string | null = "contact@brickblaster.fr";
 
-/** Date of the last change to any legal page. */
-export const LEGAL_UPDATED = "10 décembre 2026";
+/** Date of the last change to any legal page, in either language (ISO, shown in the site's language). */
+export const LEGAL_UPDATED = "2026-12-11";
 
 /**
  * Days the nightly MySQL dumps are kept, on the server and in their Backblaze B2 copy. Set by

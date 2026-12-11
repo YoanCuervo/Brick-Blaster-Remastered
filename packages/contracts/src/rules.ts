@@ -8,8 +8,6 @@ export const PASSWORD_MIN = 12;
 /** Bounds the work of one hash; far beyond any password manager's output. */
 export const PASSWORD_MAX = 128;
 export const PASSWORD_PATTERN = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).*$";
-export const PASSWORD_RULE =
-  "12 caractères minimum, avec une minuscule, une majuscule, un chiffre et un caractère spécial.";
 
 /** RFC 5321 limit of a forward path. */
 export const EMAIL_MAX = 254;
@@ -36,6 +34,15 @@ export const MAX_VOLUME = 64;
 /** Mouse sensitivity bounds of the game (packages/game/src/ui/settings.ts). */
 export const MIN_SENSITIVITY = 0.1;
 export const MAX_SENSITIVITY = 3;
+
+/** Languages of the website and of the emails (users.language). */
+export const LANGUAGES = ["fr", "en"] as const;
+export type Language = (typeof LANGUAGES)[number];
+/** French until the player picks another language, and for every account made before. */
+export const DEFAULT_LANGUAGE: Language = "fr";
+
+export const isLanguage = (value: unknown): value is Language =>
+  LANGUAGES.includes(value as Language);
 
 /** Typed by the player to confirm the deletion of their account. */
 export const DELETE_CONFIRMATION = "SUPPRIMER";

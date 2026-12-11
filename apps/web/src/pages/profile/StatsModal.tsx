@@ -1,5 +1,6 @@
 import { Modal } from "../../components/Modal";
 import type { Profile } from "@brick-blaster/contracts";
+import { t as texts, useT } from "../../i18n/language";
 import { BestScoresTable } from "./BestScoresTable";
 import { difficultyName, formatDate, formatDuration, formatScore, worldName } from "./format";
 
@@ -11,23 +12,25 @@ interface StatsModalProps {
 
 /** The five counters, in the order of the stats modal. */
 export function counterList(counters: Profile["counters"]) {
+  const labels = texts().profile;
   return [
-    { key: "games", label: "Parties jouées", value: formatScore(counters.gamesPlayed) },
-    { key: "time", label: "Temps de jeu total", value: formatDuration(counters.playSeconds) },
-    { key: "level", label: "Niveau max atteint", value: formatScore(counters.maxLevel) },
-    { key: "bricks", label: "Briques cassées", value: formatScore(counters.bricksBroken) },
-    { key: "lives", label: "Vies perdues", value: formatScore(counters.livesLost) },
+    { key: "games", label: labels.games, value: formatScore(counters.gamesPlayed) },
+    { key: "time", label: labels.time, value: formatDuration(counters.playSeconds) },
+    { key: "level", label: labels.maxLevel, value: formatScore(counters.maxLevel) },
+    { key: "bricks", label: labels.bricks, value: formatScore(counters.bricksBroken) },
+    { key: "lives", label: labels.lives, value: formatScore(counters.livesLost) },
   ];
 }
 
 export function StatsModal({ open, profile, onClose }: StatsModalProps) {
+  const t = useT();
   return (
     <Modal open={open} onClose={onClose} labelledBy="stats-title" width={960}>
       <div className="modal-head">
         <h2 id="stats-title" className="h2">
-          Mes stats
+          {t.profile.statsTitle}
         </h2>
-        <button className="close" type="button" aria-label="Fermer" onClick={onClose}>
+        <button className="close" type="button" aria-label={t.common.close} onClick={onClose}>
           ×
         </button>
       </div>
@@ -41,33 +44,33 @@ export function StatsModal({ open, profile, onClose }: StatsModalProps) {
       </dl>
       <div className="stats-block">
         <p id="stats-best" className="label">
-          Meilleur score par monde et difficulté
+          {t.profile.bestByWorld}
         </p>
         <BestScoresTable best={profile.best} labelledBy="stats-best" />
       </div>
       <div className="stats-block">
         <p id="stats-games" className="label">
-          Dernières parties
+          {t.profile.recent}
         </p>
         {profile.games.length === 0 ? (
           <p className="muted" style={{ margin: 0 }}>
-            Aucune partie pour l'instant.
+            {t.profile.noGames}
           </p>
         ) : (
           <table className="tbl" aria-labelledby="stats-games">
             <thead>
               <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Monde</th>
-                <th scope="col">Difficulté</th>
+                <th scope="col">{t.profile.date}</th>
+                <th scope="col">{t.profile.world}</th>
+                <th scope="col">{t.profile.difficulty}</th>
                 <th scope="col" className="num">
-                  Score
+                  {t.profile.score}
                 </th>
                 <th scope="col" className="num">
-                  Niveau atteint
+                  {t.profile.levelReached}
                 </th>
                 <th scope="col" className="num">
-                  Durée
+                  {t.profile.duration}
                 </th>
               </tr>
             </thead>

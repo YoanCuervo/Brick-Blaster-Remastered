@@ -36,6 +36,3 @@ export async function request<T = void>(
     retryAfterSeconds: reply.retryAfterSeconds ?? (header > 0 ? header : undefined),
   };
 }
-
-/** Shown for every failure a form has no specific message for. */
-export const GENERIC_ERROR = "Une erreur est survenue, réessaie plus tard.";

@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { resendVerification, signIn } from "../../api/account";
-import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
 import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { ROUTES, afterSignIn } from "../../routes";
+import { PrivacyNote } from "./PrivacyNote";
 import { checkEmail } from "./validation";
 
 /** Query flag set by the reset-password screen after a successful change. */
@@ -18,6 +19,7 @@ type Failure =
   | { kind: "error" };
 
 export function SignIn() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -70,19 +72,17 @@ export function SignIn() {
     setFailure({ kind: "unverified", email: target, resend: reply.ok ? "sent" : "failed" });
   }
 
-  const minutes = Math.ceil(lockSeconds / 60);
-
   return (
-    <AuthLayout art={ACCOUNT_ART.signIn} title="Connexion" lead="Content de te revoir.">
+    <AuthLayout art={ACCOUNT_ART.signIn} title={t.account.signInTitle} lead={t.account.signInLead}>
       {resetDone && !submitted && (
         <p className="alert alert-success" role="status">
-          Mot de passe modifié. Connecte-toi.
+          {t.account.resetDone}
         </p>
       )}
       <form noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           id="signin-email"
-          label="Email"
+          label={t.account.email}
           type="email"
           autoComplete="email"
           value={email}
@@ -91,10 +91,10 @@ export function SignIn() {
         />
         <TextField
           id="signin-password"
-          label="Mot de passe"
+          label={t.account.password}
           aside={
             <Link className="link" to={ROUTES.forgotPassword}>
-              Mot de passe oublié ?
+              {t.account.forgotLink}
             </Link>
           }
           type="password"
@@ -108,33 +108,33 @@ export function SignIn() {
           disabled={lockSeconds > 0}
           aria-busy={pending}
         >
-          Se connecter
+          {t.nav.signIn}
         </button>
         {failure?.kind === "invalid" && (
           <p className="error auth-center" role="alert" style={{ margin: 0 }}>
-            Identifiants invalides.
+            {t.account.invalidCredentials}
           </p>
         )}
         {failure?.kind === "locked" && (
           <p className="alert alert-danger" role="alert">
-            Trop de tentatives. Réessaie dans {minutes} minute{minutes > 1 ? "s" : ""}.
+            {t.account.locked(Math.ceil(lockSeconds / 60))}
           </p>
         )}
         {failure?.kind === "error" && (
           <p className="alert alert-danger" role="alert">
-            {GENERIC_ERROR}
+            {t.errors.generic}
           </p>
         )}
         {failure?.kind === "unverified" &&
           (failure.resend === "sent" ? (
             <p className="alert alert-success" role="status">
-              Lien renvoyé. Vérifie ta boîte mail.
+              {t.account.resent}
             </p>
           ) : (
             <div className="alert alert-danger" role="alert">
               <p style={{ margin: 0 }}>
-                Ton email n'est pas encore confirmé. Clique sur le lien reçu à l'inscription.
-                {failure.resend === "failed" && ` ${GENERIC_ERROR}`}
+                {t.account.unverified}
+                {failure.resend === "failed" && ` ${t.errors.generic}`}
               </p>
               <button
                 className="link"
@@ -142,24 +142,18 @@ export function SignIn() {
                 aria-busy={failure.resend === "pending"}
                 onClick={() => void resend(failure.email)}
               >
-                Renvoyer le lien
+                {t.account.resend}
               </button>
             </div>
           ))}
       </form>
       <p className="muted auth-small auth-center">
-        Pas encore de compte ?{" "}
+        {t.account.noAccount}{" "}
         <Link className="link" to={ROUTES.signUp}>
-          S'inscrire
+          {t.nav.signUp}
         </Link>
       </p>
-      <p className="hint auth-center" style={{ margin: 0 }}>
-        Tes données sont traitées comme l'explique notre{" "}
-        <Link className="link" to={ROUTES.privacy}>
-          politique de confidentialité
-        </Link>
-        .
-      </p>
+      <PrivacyNote />
     </AuthLayout>
   );
 }

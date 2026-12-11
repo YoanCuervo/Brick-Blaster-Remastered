@@ -23,7 +23,13 @@ export function inactivityWarner(
     for (const account of accounts) {
       try {
         await mailer.send(
-          inactiveAccountMail(account.email, deleteOn, `${siteUrl}${SITE_PATHS.signIn}`, siteUrl),
+          inactiveAccountMail(
+            account.language,
+            account.email,
+            deleteOn,
+            `${siteUrl}${SITE_PATHS.signIn}`,
+            siteUrl,
+          ),
         );
       } catch (error: unknown) {
         failures.push(error instanceof Error ? error.message : "unknown");

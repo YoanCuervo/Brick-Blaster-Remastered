@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { useMediaQuery } from "./hooks/useMediaQuery";
+import { useLanguage } from "./i18n/language";
 import { ForgotPassword } from "./pages/account/ForgotPassword";
 import { ResetPassword } from "./pages/account/ResetPassword";
 import { SignIn } from "./pages/account/SignIn";
@@ -45,6 +46,8 @@ const ALWAYS_AVAILABLE: readonly string[] = [ROUTES.legal, ROUTES.terms, ROUTES.
 
 export function App() {
   const path = usePath();
+  // Subscribed here so that every page, and the helpers it calls, render again in a new language.
+  useLanguage();
   // The game needs a mouse or trackpad: a width check would let tablets through.
   const hasFinePointer = useMediaQuery("(any-pointer: fine)");
   // Tolerate a trailing slash: /profil/ shows the profile.

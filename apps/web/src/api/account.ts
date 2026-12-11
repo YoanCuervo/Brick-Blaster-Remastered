@@ -6,15 +6,21 @@ import type {
   SignUpBody,
   TokenBody,
 } from "@brick-blaster/contracts";
+import { getLanguage } from "../i18n/language";
 import { request, type Reply } from "./http";
+import { adoptAccount } from "./profile";
 
 /** /api/auth routes. Sign-up and both email requests always answer 202: nothing leaks. */
 
-export const signUp = (body: SignUpBody): Promise<Reply<void>> =>
-  request("POST", "/auth/sign-up", body);
+/** The new account keeps the language the site is shown in. */
+export const signUp = (body: Omit<SignUpBody, "language">): Promise<Reply<void>> =>
+  request("POST", "/auth/sign-up", { ...body, language: getLanguage() } satisfies SignUpBody);
 
-export const signIn = (body: SignInBody): Promise<Reply<Me>> =>
-  request("POST", "/auth/sign-in", body);
+export async function signIn(body: SignInBody): Promise<Reply<Me>> {
+  const reply = await request<Me>("POST", "/auth/sign-in", body);
+  if (reply.ok) adoptAccount(reply.data);
+  return reply;
+}
 
 export const resendVerification = (email: string): Promise<Reply<void>> =>
   request("POST", "/auth/resend-verification", { email } satisfies EmailBody);

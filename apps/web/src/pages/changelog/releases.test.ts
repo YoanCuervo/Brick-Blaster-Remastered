@@ -27,10 +27,26 @@ describe("releases", () => {
       expect(release.added.length + release.fixed.length).toBeGreaterThan(0);
     }
   });
+
+  it("dates each release and writes every item in French and English", () => {
+    for (const release of RELEASES) {
+      expect(release.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isNaN(Date.parse(release.date))).toBe(false);
+      for (const item of [...release.added, ...release.fixed]) {
+        expect(item.fr.trim()).not.toBe("");
+        expect(item.en.trim()).not.toBe("");
+      }
+    }
+  });
 });
 
 describe("splitReleases", () => {
-  const release = (version: string): Release => ({ version, date: "", added: ["x"], fixed: [] });
+  const release = (version: string): Release => ({
+    version,
+    date: "",
+    added: [{ fr: "x", en: "x" }],
+    fixed: [],
+  });
 
   it("shows the two latest releases and hides nothing below three", () => {
     expect(SHOWN_RELEASES).toBe(2);

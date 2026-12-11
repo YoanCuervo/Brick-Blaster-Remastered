@@ -1,10 +1,9 @@
+import { useT } from "../../i18n/language";
 import { Laurel } from "../leaderboard/Laurel";
 import "../leaderboard/Leaderboard.css";
-import { formatScore } from "../profile/format";
+import { difficultyName, formatScore, worldName } from "../profile/format";
 import { trialRivals, type ScoreRow } from "./trialRivals";
 
-/** A table names the account's pseudo, which the trial player does not have yet. */
-const PLAYER_NAME = "TOI";
 const PODIUM = ["lb-gold", "lb-silver", "lb-bronze"] as const;
 
 function RankCell({ rank }: { rank: number }) {
@@ -20,6 +19,7 @@ interface TrialEndProps {
 
 /** The trial's table, in the look of the Limbes leaderboard. */
 export function TrialEnd({ score, onSubmit }: TrialEndProps) {
+  const t = useT();
   const { above, below } = trialRivals(score);
 
   const rivalRow = (row: ScoreRow, rank: number) => (
@@ -33,30 +33,34 @@ export function TrialEnd({ score, onSubmit }: TrialEndProps) {
   return (
     <section className="card trial-end" aria-labelledby="trial-end-title">
       <div className="trial-end-head">
-        <p className="label label-gold">Espace · Moyen</p>
+        <p className="label label-gold">
+          {worldName("espace")} · {difficultyName(1)}
+        </p>
         <h1 id="trial-end-title" className="h2">
-          Partie terminée
+          {t.trial.endTitle}
         </h1>
         <p className="muted" style={{ margin: 0 }}>
-          Ton score entre à la <strong className="gold">2e place</strong>. Inscris-toi pour
-          enregistrer ton score.
+          {t.trial.endBefore}
+          <strong className="gold">{t.trial.endRank}</strong>
+          {t.trial.endAfter}
         </p>
       </div>
       <table className="lb trial-end-table">
         <thead>
           <tr>
-            <th scope="col">Rang</th>
-            <th scope="col">Joueur</th>
-            <th scope="col">Score</th>
+            <th scope="col">{t.trial.rankColumn}</th>
+            <th scope="col">{t.trial.playerColumn}</th>
+            <th scope="col">{t.trial.scoreColumn}</th>
           </tr>
         </thead>
         <tbody>
           {rivalRow(above, 1)}
           <tr className="trial-end-me">
             <RankCell rank={2} />
+            {/* A table names the account's pseudo, which the trial player does not have yet. */}
             <th scope="row">
-              {PLAYER_NAME}
-              <span className="trial-end-tag">non enregistré</span>
+              {t.trial.you}
+              <span className="trial-end-tag">{t.trial.unsaved}</span>
             </th>
             <td>{formatScore(score)}</td>
           </tr>
@@ -64,7 +68,7 @@ export function TrialEnd({ score, onSubmit }: TrialEndProps) {
         </tbody>
       </table>
       <button className="btn btn-primary btn-lg trial-end-submit" type="button" onClick={onSubmit}>
-        Enregistrer mon score
+        {t.trial.submit}
       </button>
     </section>
   );
