@@ -1,4 +1,5 @@
 import { Modal } from "../../components/Modal";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { ROUTES } from "../../routes";
 
@@ -8,26 +9,27 @@ interface TrialSignUpModalProps {
 }
 
 export function TrialSignUpModal({ open, onClose }: TrialSignUpModalProps) {
+  const t = useT();
   return (
     <Modal open={open} onClose={onClose} labelledBy="trial-modal-title">
       <div className="trial-modal-head">
         <h2 id="trial-modal-title" className="h2">
-          Garder ton score ?
+          {t.trial.modalTitle}
         </h2>
         <p className="muted" style={{ margin: 0 }}>
-          Inscris-toi pour sauvegarder ton score et grimper au classement.
+          {t.trial.modalText}
         </p>
       </div>
       <div className="trial-modal-actions">
         <button className="btn btn-secondary" type="button" onClick={() => navigate(ROUTES.home)}>
-          Non merci
+          {t.trial.noThanks}
         </button>
         <Link className="btn btn-primary" to={ROUTES.signUp}>
-          S'inscrire
+          {t.nav.signUp}
         </Link>
       </div>
       <p className="subtle" style={{ margin: 0, fontSize: 11.3 }}>
-        « Non merci » ramène à l'accueil ; le score est perdu.
+        {t.trial.modalNote}
       </p>
     </Modal>
   );

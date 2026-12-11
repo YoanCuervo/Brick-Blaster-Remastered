@@ -125,6 +125,80 @@ button {
   padding: 16px 40px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* FR [flag] EN: a square slider, its knob next to the current language; green on hover. */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 16.7px/24px var(--font-display);
+  cursor: pointer;
+}
+.lang-switch-label {
+  color: var(--text-subtle);
+  transition: color 150ms ease-out;
+}
+.lang-switch[data-lang="en"] .lang-switch-label[lang="en"],
+.lang-switch[data-lang="fr"] .lang-switch-label[lang="fr"] {
+  color: var(--text);
+}
+.lang-switch-rail {
+  position: relative;
+  width: 76px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid #ffffff;
+  background: var(--black);
+}
+/* The flag fills the side the knob leaves free, so none of its colours hides under the knob. */
+.lang-switch-flag {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  width: 40px;
+  height: 100%;
+}
+.lang-switch[data-lang="en"] .lang-switch-flag {
+  left: 0;
+}
+.lang-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  background: var(--black);
+  box-shadow: inset 0 0 0 1px #ffffff;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.lang-switch[data-lang="en"] .lang-switch-knob {
+  transform: translateX(40px);
+}
+.lang-switch:hover .lang-switch-rail {
+  border-color: var(--green);
+}
+.lang-switch:hover .lang-switch-knob {
+  background: var(--green);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-switch-label,
+  .lang-switch-knob {
+    transition: none;
+  }
+}
+
 .wordmark {
   display: inline-flex;
   align-items: center;

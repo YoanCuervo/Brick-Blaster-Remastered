@@ -4,7 +4,8 @@ import type {
   StartGameBody,
   StartGameReply,
 } from "@brick-blaster/contracts";
-import { GENERIC_ERROR, request, type Reply, type RequestError } from "./http";
+import { t } from "../i18n/language";
+import { request, type Reply, type RequestError } from "./http";
 
 /**
  * Games played on the site: the server gives the seed, then replays the log and answers with
@@ -39,16 +40,17 @@ export const isSessionLost = (error: RequestError) => error === "unauthorized";
 
 /** A neutral message for a game that could not start or be checked. */
 export function gameErrorMessage(error: RequestError): string {
+  const errors = t().errors;
   switch (error) {
     case "unauthorized":
-      return "Ta session a expiré : reconnecte-toi pour enregistrer tes parties.";
+      return errors.sessionExpired;
     case "replay_refused":
-      return "Cette partie n'a pas pu être validée : son score n'est pas retenu.";
+      return errors.replayRefused;
     case "too_many_requests":
-      return "Trop de parties en peu de temps. Réessaie dans un instant.";
+      return errors.tooManyGames;
     case "busy":
-      return "Le serveur est très occupé. Réessaie dans un instant.";
+      return errors.busy;
     default:
-      return GENERIC_ERROR;
+      return errors.generic;
   }
 }

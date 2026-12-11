@@ -1,10 +1,12 @@
 import { PageLayout } from "../components/PageLayout";
+import { useT } from "../i18n/language";
 import { Link } from "../router";
 import { ROUTES } from "../routes";
 
 export function NotFound() {
+  const t = useT();
   return (
-    <PageLayout title="Page introuvable">
+    <PageLayout title={t.notFound.title}>
       <section
         className="card"
         aria-labelledby="not-found-title"
@@ -18,15 +20,15 @@ export function NotFound() {
           gap: 16,
         }}
       >
-        <p className="label label-gold">Erreur 404</p>
+        <p className="label label-gold">{t.notFound.label}</p>
         <h1 id="not-found-title" className="h2">
-          Page introuvable
+          {t.notFound.title}
         </h1>
         <p className="muted" style={{ margin: 0 }}>
-          Cette adresse ne mène nulle part.
+          {t.notFound.text}
         </p>
         <Link className="btn btn-primary" to={ROUTES.home}>
-          Retour à l'accueil
+          {t.nav.backHome}
         </Link>
       </section>
     </PageLayout>

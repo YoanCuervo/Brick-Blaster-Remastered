@@ -1,0 +1,117 @@
+/**
+ * The site's French texts, the reference: en.ts is typed on this object, so a key missing or
+ * added on either side breaks the build. Texts with a value inside are functions.
+ */
+export const fr = {
+  language: {
+    switchTo: "Passer le site en anglais",
+  },
+  nav: {
+    signIn: "Se connecter",
+    signUp: "S'inscrire",
+    home: "Accueil",
+    back: "Retour",
+    backHome: "Retour à l'accueil",
+    profile: "Profil",
+  },
+  footer: {
+    legal: "Mentions légales",
+    terms: "Conditions d'utilisation",
+    privacy: "Politique de confidentialité",
+  },
+  errors: {
+    generic: "Une erreur est survenue, réessaie plus tard.",
+    sessionExpired: "Ta session a expiré : reconnecte-toi pour enregistrer tes parties.",
+    replayRefused: "Cette partie n'a pas pu être validée : son score n'est pas retenu.",
+    tooManyGames: "Trop de parties en peu de temps. Réessaie dans un instant.",
+    busy: "Le serveur est très occupé. Réessaie dans un instant.",
+  },
+  worlds: { espace: "Espace", arcade: "Arcade", limbes: "Limbes" },
+  difficulties: ["Facile", "Moyen", "Difficile"],
+  format: {
+    today: "Aujourd'hui",
+    yesterday: "Hier",
+    minutes: (minutes: number) => `${minutes} min`,
+    hours: (hours: number, minutes: string) => `${hours} h ${minutes}`,
+    rank: (rank: number) => (rank === 1 ? "1er" : `${rank}e`),
+  },
+  fields: {
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+  },
+  home: {
+    title: "Accueil",
+    pitch:
+      "Le casse-briques de 1999, restauré. Trois mondes, Espace, Arcade et Limbes, des dizaines de niveaux et des bonus en pagaille. Joue dans ton navigateur et grimpe au classement en ligne des Limbes.",
+    play: "Jouer",
+    note: "« Jouer » lance une partie d'essai sans compte : monde Espace, difficulté moyenne.",
+  },
+  auth: {
+    tagline: "Trois mondes, ",
+    taglineGold: "un classement",
+    taglineEnd: ".",
+    pitch: "Ton compte garde tes scores, tes stats et ta place dans les Limbes.",
+  },
+  notFound: {
+    title: "Page introuvable",
+    label: "Erreur 404",
+    text: "Cette adresse ne mène nulle part.",
+  },
+  mobile: {
+    title: "Ce jeu se joue sur ordinateur",
+    text: "Brick Blaster Remastered demande une souris et un clavier. Reviens sur ordinateur pour jouer.",
+  },
+  game: {
+    begin: "Clique pour commencer",
+    pauseHint: "Appuie sur P pour mettre le jeu en pause",
+    loading: "Chargement du jeu…",
+    loadFailed: "Le jeu n'a pas pu se charger.",
+    fullscreen: "Plein écran",
+    checking: "Vérification de la partie…",
+    left: "Partie quittée : comptée dans tes stats, sans score.",
+    validated: "Score validé : ",
+    level: (level: number) => ` · niveau ${level}`,
+    rank: (rank: string) => ` · ${rank} du classement`,
+    slow: "Lent",
+    fast: "Rapide",
+    slower: "Moins rapide",
+    faster: "Plus rapide",
+    sensitivity: "Sensibilité de la souris",
+    sensitivityValue: (value: string) => `Sensibilité : ${value}`,
+    volume: "Volume",
+    percent: (percent: number) => `${percent} %`,
+    mute: "Couper le son",
+    unmute: "Remettre le son",
+  },
+  trial: {
+    title: "Partie d'essai",
+    checking: "Vérification de ta partie…",
+    left: "Partie quittée : aucun score n'est retenu.",
+    retry: "Rejouer",
+    endTitle: "Partie terminée",
+    endBefore: "Ton score entre à la ",
+    endRank: "2e place",
+    endAfter: ". Inscris-toi pour enregistrer ton score.",
+    rankColumn: "Rang",
+    playerColumn: "Joueur",
+    scoreColumn: "Score",
+    you: "TOI",
+    unsaved: "non enregistré",
+    submit: "Enregistrer mon score",
+    modalTitle: "Garder ton score ?",
+    modalText: "Inscris-toi pour sauvegarder ton score et grimper au classement.",
+    noThanks: "Non merci",
+    modalNote: "« Non merci » ramène à l'accueil ; le score est perdu.",
+  },
+  changelog: {
+    title: "Nouveautés",
+    current: (version: string) => `Version actuelle : ${version}`,
+    version: (version: string) => `Version ${version}`,
+    added: "Nouveautés",
+    fixed: "Corrections",
+    history: "Historique",
+    hideHistory: "Masquer l'historique",
+  },
+};
+
+export type Dictionary = typeof fr;

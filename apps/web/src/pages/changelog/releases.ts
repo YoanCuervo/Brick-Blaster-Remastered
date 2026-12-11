@@ -1,10 +1,15 @@
+import type { Language } from "../../i18n/language";
+
+/** One text in every language of the site. */
+export type Localized = Readonly<Record<Language, string>>;
+
 export interface Release {
   /** Same as the root package.json and the git tag, without the « v ». */
   version: string;
-  /** Release day, as shown: « 11 décembre 2026 ». */
+  /** Release day, « 2026-12-11 »: the page writes it in the reader's language. */
   date: string;
-  added: readonly string[];
-  fixed: readonly string[];
+  added: readonly Localized[];
+  fixed: readonly Localized[];
 }
 
 /**
@@ -14,21 +19,39 @@ export interface Release {
 export const RELEASES: readonly Release[] = [
   {
     version: "2.0.1",
-    date: "11 décembre 2026",
+    date: "2026-12-11",
     added: [
-      "Le jeu se télécharge pour Windows depuis le profil, avec le mode coop.",
-      "Possibilité désormais de mettre le jeu en pause en appuyant sur la touche P.",
+      {
+        fr: "Le jeu se télécharge pour Windows depuis le profil, avec le mode coop.",
+        en: "The game can be downloaded for Windows from the profile, with the co-op mode.",
+      },
+      {
+        fr: "Possibilité désormais de mettre le jeu en pause en appuyant sur la touche P.",
+        en: "The game can now be paused by pressing the P key.",
+      },
     ],
     fixed: [],
   },
   {
     version: "2.0.0",
-    date: "7 décembre 2026",
+    date: "2026-12-07",
     added: [
-      "Le site ouvre : Brick Blaster Remastered se joue dans le navigateur, dans les mondes Espace, Arcade et Limbes.",
-      "Comptes joueurs : pseudo, avatar, stats, meilleurs scores et dernières parties sur le profil.",
-      "Partie classée dans les Limbes, avec un classement par difficulté.",
-      "Volume, sensibilité et autres réglages suivent ton compte.",
+      {
+        fr: "Le site ouvre : Brick Blaster Remastered se joue dans le navigateur, dans les mondes Espace, Arcade et Limbes.",
+        en: "The site opens: Brick Blaster Remastered is played in the browser, in the Space, Arcade and Limbo worlds.",
+      },
+      {
+        fr: "Comptes joueurs : pseudo, avatar, stats, meilleurs scores et dernières parties sur le profil.",
+        en: "Player accounts: username, avatar, stats, best scores and latest games on the profile.",
+      },
+      {
+        fr: "Partie classée dans les Limbes, avec un classement par difficulté.",
+        en: "Ranked games in Limbo, with a leaderboard for each difficulty.",
+      },
+      {
+        fr: "Volume, sensibilité et autres réglages suivent ton compte.",
+        en: "Volume, sensitivity and other settings follow your account.",
+      },
     ],
     fixed: [],
   },
