@@ -2,15 +2,21 @@ import { PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN } from "@brick-blaster/contracts";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
 import { BACKUP_RETENTION_DAYS } from "./legalInfo";
+import { useLanguage } from "../../i18n/language";
 import { ContactEmail, LegalPage, LegalSection } from "./LegalPage";
+import { TermsEn } from "./Terms.en";
+
+export function Terms() {
+  return useLanguage() === "en" ? <TermsEn /> : <TermsFr />;
+}
 
 /**
  * Written from what the code does: packages/contracts/src/rules.ts (pseudo, password),
  * apps/api/src/account/pseudo.ts (insult filter), the server replay of every game. There is no
  * moderation tool yet (docs/cadrage.md, Exclusions V2): sanctions say what the publisher may do,
- * not a procedure.
+ * not a procedure. Terms.en.tsx is its translation: change both together.
  */
-export function Terms() {
+function TermsFr() {
   return (
     <LegalPage title="Conditions d'utilisation">
       <LegalSection title="Objet et accès">

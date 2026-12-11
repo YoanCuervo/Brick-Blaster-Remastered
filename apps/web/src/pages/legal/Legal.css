@@ -18,6 +18,14 @@
   font-size: 12.2px;
 }
 
+.legal-notice {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--orange);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 .legal-section {
   display: flex;
   flex-direction: column;
@@ -50,22 +58,26 @@
 }
 
 .legal-tbl {
-  min-width: 640px;
+  min-width: 720px;
 }
 
-.legal-tbl th,
-.legal-tbl td {
-  padding: 10px 12px 10px 0;
+.tbl.legal-tbl th,
+.tbl.legal-tbl td {
+  padding: 12px 28px 12px 0;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
 
-.legal-tbl td {
+.tbl.legal-tbl td {
   color: var(--text-muted);
 }
 
-.legal-tbl tbody th {
+.tbl.legal-tbl :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.tbl.legal-tbl tbody th {
   color: var(--text);
   font-weight: 600;
 }

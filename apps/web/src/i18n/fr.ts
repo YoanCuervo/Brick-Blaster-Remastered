@@ -27,6 +27,14 @@ export const fr = {
     terms: "Conditions d'utilisation",
     privacy: "Politique de confidentialité",
   },
+  legal: {
+    updated: (date: string) => `Dernière mise à jour : ${date}`,
+    /** Shown on the translated pages only: the French text is the one that applies. */
+    translationNotice:
+      "Cette traduction est fournie pour information : seule la version française fait foi.",
+    readFrench: "Lire la version française",
+    missingContact: "[adresse de contact à renseigner]",
+  },
   errors: {
     generic: "Une erreur est survenue, réessaie plus tard.",
     sessionExpired: "Ta session a expiré : reconnecte-toi pour enregistrer tes parties.",

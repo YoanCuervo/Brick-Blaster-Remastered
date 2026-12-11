@@ -28,6 +28,13 @@ export const en: Dictionary = {
     terms: "Terms of use",
     privacy: "Privacy policy",
   },
+  legal: {
+    updated: (date: string) => `Last updated: ${date}`,
+    translationNotice:
+      "This translation is provided for information only: the French version is the one that applies.",
+    readFrench: "Read the French version",
+    missingContact: "[contact address to be filled in]",
+  },
   errors: {
     generic: "Something went wrong, please try again later.",
     sessionExpired: "Your session has expired: sign in again to save your games.",
