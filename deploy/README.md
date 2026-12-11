@@ -64,9 +64,9 @@ What the GDPR audit (`docs/audits/audit-cnil.md`) could not check from this repo
 - [x] Cloudflare: SSL/TLS mode Full (strict), Always Use HTTPS, minimum TLS 1.2 (F5). The apex and `www` records are proxied; `www` only once Caddy holds its certificate (`curl -sI https://www.<domain>/` answers a 301 from the origin).
 - [x] Cloudflare: Web Analytics, Zaraz, Rocket Loader and Email Address Obfuscation off. Any cookie Cloudflare still sets (`__cf_bm`, `cf_clearance`) is added to the privacy policy (D3). Checked on 2026-12-10: Cloudflare sets no cookie and injects no script.
 - [x] Backups: the server's rotation and the Backblaze B2 lifecycle rule of the infra repository delete the dumps after `BACKUP_RETENTION_DAYS` (30 days); the B2 bucket is in an EU region (C5, G2).
-- [ ] `contact@brickblaster.fr` exists and is read: it is the only channel for data protection requests (`CONTACT_EMAIL`).
-- [ ] DPAs of OVH, Brevo, Cloudflare and Backblaze accepted and archived (G5).
-- [ ] `docker compose config`, from the infra repository, shows the `logging` options of `brick-blaster-api`. A day after the first deployment, the log size matches § Logs.
+- [x] `contact@brickblaster.fr` exists and is read: it is the only channel for data protection requests (`CONTACT_EMAIL`). Checked on 2026-12-11: an OVH Zimbra account read in its webmail (no forwarding); a test email arrived.
+- [x] DPAs of OVH, Brevo, Cloudflare and Backblaze accepted and archived (G5). Each one is part of the provider's terms, accepted with the account; PDFs dated 2026-12-11 are archived outside this repository.
+- [x] `docker compose config`, from the infra repository, shows the `logging` options of `brick-blaster-api`. A day after the first deployment, the log size matches § Logs. Checked on 2026-12-11: `json-file`, `max-size: 10m`, `max-file: "3"`, `compress: "true"`; about 1.5 MB a day.
 
 ## Variables
 
