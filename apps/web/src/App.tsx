@@ -5,6 +5,7 @@ import { ResetPassword } from "./pages/account/ResetPassword";
 import { SignIn } from "./pages/account/SignIn";
 import { SignUp } from "./pages/account/SignUp";
 import { VerifyEmail } from "./pages/account/VerifyEmail";
+import { Changelog } from "./pages/changelog/Changelog";
 import { Home } from "./pages/Home";
 import { LeaderboardPage } from "./pages/leaderboard/Leaderboard";
 import { LegalNotice } from "./pages/legal/LegalNotice";
@@ -33,6 +34,7 @@ const PAGES: Record<string, () => ReactElement> = {
   [ROUTES.legal]: () => <LegalNotice />,
   [ROUTES.terms]: () => <Terms />,
   [ROUTES.privacy]: () => <PrivacyPolicy />,
+  [ROUTES.changelog]: () => <Changelog />,
 };
 
 // The style guide is a review tool: it never ships in the production build.
