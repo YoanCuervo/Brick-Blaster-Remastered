@@ -43,6 +43,7 @@ Brick Blaster est sorti en 1999 sur CD-ROM chez Média Pocket, dans sa collectio
 - Les parties solo et classées, sur les 3 mondes et les 3 difficultés, avec un classement par monde et par difficulté.
 - Un profil avec ses records, ses réglages de jeu enregistrés sur le compte et le téléchargement de la version Windows.
 - La suppression du compte à tout moment, depuis le site.
+- Le site, ses e-mails et le jeu en ligne en français et en anglais ; la langue choisie est gardée sur le compte. La version Windows reste en français.
 - Le strict nécessaire en données : e-mail, pseudo et mot de passe haché ; ni publicité ni mesure d'audience, seulement deux cookies techniques. Le détail est dans la [politique de confidentialité](https://brickblaster.fr/confidentialite).
 
 Les écarts assumés avec l'original et les choix techniques sont détaillés dans le [cadrage](docs/cadrage.md). La suite est dans le [backlog](docs/backlog.md).
