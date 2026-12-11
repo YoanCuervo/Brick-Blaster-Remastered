@@ -3,7 +3,7 @@ import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
 
-export type AccountAction = "avatar" | "pseudo" | "password" | "delete";
+export type AccountAction = "avatar" | "pseudo" | "password" | "language" | "delete";
 
 interface AccountModalProps {
   open: boolean;
@@ -38,6 +38,10 @@ export function AccountModal({ open, onClose, onPick, onSignOut }: AccountModalP
         </button>
         <button className="profile-row" type="button" onClick={() => onPick("password")}>
           {t.profile.changePassword}
+          <Arrow />
+        </button>
+        <button className="profile-row" type="button" onClick={() => onPick("language")}>
+          {t.profile.language}
           <Arrow />
         </button>
         <button className="profile-row" type="button" onClick={() => onPick("delete")}>

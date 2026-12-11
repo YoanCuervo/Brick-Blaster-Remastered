@@ -35,6 +35,15 @@ export const MAX_VOLUME = 64;
 export const MIN_SENSITIVITY = 0.1;
 export const MAX_SENSITIVITY = 3;
 
+/** Languages of the website and of the emails (users.language). */
+export const LANGUAGES = ["fr", "en"] as const;
+export type Language = (typeof LANGUAGES)[number];
+/** French until the player picks another language, and for every account made before. */
+export const DEFAULT_LANGUAGE: Language = "fr";
+
+export const isLanguage = (value: unknown): value is Language =>
+  LANGUAGES.includes(value as Language);
+
 /** Typed by the player to confirm the deletion of their account. */
 export const DELETE_CONFIRMATION = "SUPPRIMER";
 

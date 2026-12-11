@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SHOWN_RANKS, type GameRow, type Profile } from "@brick-blaster/contracts";
-import { signOut } from "../../api/profile";
+import { getMe, signOut } from "../../api/profile";
 import { getProfile } from "../../api/scores";
 import logoFull from "../../assets/logo/logo-full.png";
 import { Avatar } from "../../components/Avatar";
@@ -24,6 +24,7 @@ import {
   formatScore,
   worldName,
 } from "./format";
+import { LanguageModal } from "./LanguageModal";
 import { PasswordModal } from "./PasswordModal";
 import { MultiPanel, SoloPanel } from "./PlayPanels";
 import { PseudoModal } from "./PseudoModal";
@@ -31,7 +32,7 @@ import { StatsModal, counterList } from "./StatsModal";
 import "./Profile.css";
 
 type Mode = "solo" | "multi";
-type ModalId = "account" | "avatar" | "pseudo" | "password" | "stats" | "delete";
+type ModalId = "account" | "avatar" | "pseudo" | "password" | "language" | "stats" | "delete";
 
 // Counters of the profile, in the mockup's order: the last one spans the two columns.
 const COUNTER_ORDER = ["games", "time", "level", "lives", "bricks"];
@@ -122,6 +123,8 @@ export function ProfilePage() {
 
   useEffect(() => {
     let live = true;
+    // Picks up a language changed on another device; no wait, the profile shows meanwhile.
+    void getMe();
     void getProfile().then((reply) => {
       if (!live) return;
       if (reply.ok) setProfile(reply.data);
@@ -418,6 +421,7 @@ export function ProfilePage() {
         }}
       />
       <PasswordModal key={`password-${opening}`} open={modal === "password"} onClose={close} />
+      <LanguageModal key={`language-${opening}`} open={modal === "language"} onClose={close} />
       <StatsModal open={modal === "stats"} profile={profile} onClose={close} />
       <DeleteAccountModal key={`delete-${opening}`} open={modal === "delete"} onClose={close} />
     </div>

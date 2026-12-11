@@ -156,9 +156,13 @@ export const fr = {
     changePassword: "Changer le mot de passe",
     deleteAccount: "Supprimer mon compte",
     signOut: "Se déconnecter",
+    language: "Langues",
     footerTerms: "Conditions",
     footerPrivacy: "Confidentialité",
     chooseAvatar: "Choisir un avatar",
+    chooseLanguage: "Choisir ta langue",
+    languageHint:
+      "Le site et les emails de ton compte (confirmation, mot de passe oublié, avertissements) passent dans cette langue, sur tous tes appareils.",
     pseudoTaken: "Ce pseudo est déjà pris.",
     pseudoRefused: "Ce pseudo n'est pas autorisé.",
     newPseudo: "Nouveau pseudo",

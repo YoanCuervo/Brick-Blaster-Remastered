@@ -75,6 +75,7 @@ describe.skipIf(!migrated)("the game store on MySQL", () => {
       email: `${name}-${tag}@test.invalid`,
       passwordHash: "scrypt$10$8$1$salt$hash",
       pseudo: `${name}${tag}`.slice(0, 15),
+      language: "fr",
       createdAt: START,
     });
     if (!("id" in created)) throw new Error("not created");

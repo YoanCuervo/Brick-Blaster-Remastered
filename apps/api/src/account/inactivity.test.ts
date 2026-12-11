@@ -1,3 +1,4 @@
+import type { Language } from "@brick-blaster/contracts";
 import { describe, expect, it } from "vitest";
 import {
   INACTIVE_KEEP_MS,
@@ -28,11 +29,12 @@ function setup(mailer?: Mailer) {
     await warn(cutoffs);
     await store.cleanup(cutoffs);
   };
-  const account = async (name: string, verified = true) => {
+  const account = async (name: string, verified = true, language: Language = "fr") => {
     const created = await store.createUser({
       email: `${name}@exemple.fr`,
       passwordHash: "h",
       pseudo: name,
+      language,
       createdAt: START,
     });
     if (!("id" in created)) throw new Error("not created");
@@ -77,6 +79,17 @@ describe("inactive accounts", () => {
 
     await t.runAt(INACTIVE_KEEP_MS);
     expect(t.store.users.has(id)).toBe(false);
+  });
+
+  it("warn in the account's language", async () => {
+    const t = setup();
+    await t.account("nova", true, "en");
+    await t.runAt(WARN_AT);
+    const mail = t.mails[0]!;
+    expect(mail.subject).toBe("Your Brick Blaster account will be deleted on 22 November 2029");
+    expect(mail.text).toContain("by 22 November 2029");
+    expect(mail.text).toContain(`Sign me in: ${SITE}/connexion`);
+    expect(mail.html).toContain('<html lang="en">');
   });
 
   it("keep 30 days of notice when the warning goes out late", async () => {

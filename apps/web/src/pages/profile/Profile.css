@@ -655,6 +655,32 @@ a.profile-tile[href]:hover {
   outline: 3px solid var(--orange);
 }
 
+.language-hint {
+  margin: 0;
+  font-size: 14px;
+}
+.language-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.language-choices .btn {
+  gap: 10px;
+}
+/* The switch's flags, at 3:2 and framed like its rail. */
+.language-flag {
+  position: relative;
+  display: inline-flex;
+  width: 27px;
+  height: 18px;
+  overflow: hidden;
+  outline: 1px solid #fff;
+}
+.language-flag .lang-switch-flag {
+  left: 0;
+  width: 100%;
+}
+
 .stats-counters {
   margin: 0;
   display: grid;

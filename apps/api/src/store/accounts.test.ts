@@ -60,6 +60,7 @@ describe.skipIf(!migrated)("the account store on MySQL", () => {
       email: email(name),
       passwordHash: "scrypt$10$8$1$salt$hash",
       pseudo: pseudo(name),
+      language: "fr",
       // Far in the past, so that the purge below can only reach the rows of this test.
       createdAt: at("2000-01-01T12:00:00.123Z"),
     });
@@ -73,14 +74,22 @@ describe.skipIf(!migrated)("the account store on MySQL", () => {
       id,
       passwordHash: "scrypt$10$8$1$salt$hash",
       emailVerified: false,
+      language: "fr",
     });
     expect(await store.getMe(id)).toEqual({
       pseudo: pseudo("a"),
       pseudoChosen: false,
       avatar: null,
+      language: "fr",
     });
     const again = (e: string, p: string) =>
-      store.createUser({ email: e, passwordHash: "h", pseudo: p, createdAt: new Date() });
+      store.createUser({
+        email: e,
+        passwordHash: "h",
+        pseudo: p,
+        language: "fr",
+        createdAt: new Date(),
+      });
     expect(await again(email("a"), pseudo("z"))).toEqual({ taken: "email" });
     expect(await again(email("z"), pseudo("a").toUpperCase())).toEqual({ taken: "pseudo" });
   });
@@ -106,7 +115,24 @@ describe.skipIf(!migrated)("the account store on MySQL", () => {
     expect(await store.setPseudo(b, `NOVA${tag}`)).toBe(false);
     expect(await store.setPseudo(a, `nova${tag}`)).toBe(true);
     await store.setAvatar(a, 7);
-    expect(await store.getMe(a)).toEqual({ pseudo: `nova${tag}`, pseudoChosen: true, avatar: 7 });
+    expect(await store.getMe(a)).toEqual({
+      pseudo: `nova${tag}`,
+      pseudoChosen: true,
+      avatar: 7,
+      language: "fr",
+    });
+  });
+
+  it("keeps the language, French by default, and gives it to the emails", async () => {
+    const id = await newUser("l");
+    await store.setLanguage(id, "en");
+    expect((await store.getMe(id))?.language).toBe("en");
+    expect((await store.findUserByEmail(email("l")))?.language).toBe("en");
+    const [rows] = await pool!.execute<mysql.RowDataPacket[]>(
+      "SELECT DEFAULT(language) AS fallback FROM users WHERE id = ?",
+      [id],
+    );
+    expect(rows[0]!["fallback"]).toBe("fr");
   });
 
   it("keeps the game settings, null until set, the sensitivity to the hundredth", async () => {
@@ -220,7 +246,8 @@ describe.skipIf(!migrated)("the account store on MySQL", () => {
         [idle, fresh, unverified].includes(a.id),
       );
     // The unverified "k" and the recently active "j" are not due.
-    expect(await mine()).toEqual([{ id: idle, email: email("i") }]);
+    await store.setLanguage(idle, "en");
+    expect(await mine()).toEqual([{ id: idle, email: email("i"), language: "en" }]);
     await store.markInactivityWarned(idle, at("2000-03-02T00:00:00Z"), before);
     expect((await activity(idle)).warned).toEqual(at("2000-03-02T00:00:00Z"));
     expect(await mine()).toEqual([]);

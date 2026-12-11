@@ -39,6 +39,12 @@ const ROWS: Row[] = [
     kept: ACCOUNT_LIFE,
   },
   {
+    data: "Language (French or English)",
+    purpose: "Show you the site and send you emails in your language",
+    basis: CONTRACT,
+    kept: ACCOUNT_LIFE,
+  },
+  {
     data: "Game settings (music volume, mouse sensitivity)",
     purpose: "Get your settings back on every device",
     basis: CONTRACT,
@@ -243,7 +249,9 @@ export function PrivacyPolicyEn() {
           instructions on what happens to it after your death.
         </p>
         <ul>
-          <li>Your username, avatar, password and settings can be changed in your profile.</li>
+          <li>
+            Your username, avatar, password, language and settings can be changed in your profile.
+          </li>
           <li>
             You can delete your account at any time from your profile (Account, then “Delete my
             account”). The account, your games, stats and scores are erased immediately, then from

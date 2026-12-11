@@ -50,6 +50,12 @@ const ROWS: Row[] = [
     kept: ACCOUNT_LIFE,
   },
   {
+    data: "Langue (français ou anglais)",
+    purpose: "T'afficher le site et t'envoyer les emails dans ta langue",
+    basis: CONTRACT,
+    kept: ACCOUNT_LIFE,
+  },
+  {
     data: "Réglages du jeu (volume de la musique, sensibilité de la souris)",
     purpose: "Retrouver tes réglages sur chaque appareil",
     basis: CONTRACT,
@@ -257,7 +263,8 @@ function PrivacyPolicyFr() {
         </p>
         <ul>
           <li>
-            Ton pseudo, ton avatar, ton mot de passe et tes réglages se changent dans ton profil.
+            Ton pseudo, ton avatar, ton mot de passe, ta langue et tes réglages se changent dans ton
+            profil.
           </li>
           <li>
             Tu peux supprimer ton compte à tout moment depuis ton profil (Compte, puis « Supprimer

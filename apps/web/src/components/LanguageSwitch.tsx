@@ -1,7 +1,8 @@
 import { useId } from "react";
-import { setLanguage, useLanguage, useT, type Language } from "../i18n/language";
+import { chooseLanguage } from "../api/profile";
+import { useLanguage, useT, type Language } from "../i18n/language";
 
-function FrenchFlag() {
+export function FrenchFlag() {
   return (
     <svg className="lang-switch-flag" viewBox="0 0 3 2" preserveAspectRatio="none">
       <rect width="1" height="2" fill="#0055a4" />
@@ -11,7 +12,7 @@ function FrenchFlag() {
   );
 }
 
-function BritishFlag() {
+export function BritishFlag() {
   // Ids are per instance: two flags on one page must not share a clip path.
   const id = useId();
   return (
@@ -30,7 +31,8 @@ function BritishFlag() {
 
 /**
  * FR [flag] EN: one button that switches the whole site at once; the square slides next to the
- * current language and the rail shows its flag. The choice stays in this browser.
+ * current language and the rail shows its flag. The choice stays in this browser, and on the
+ * account when signed in.
  */
 export function LanguageSwitch() {
   const t = useT();
@@ -43,7 +45,7 @@ export function LanguageSwitch() {
       data-lang={current}
       aria-label={t.language.switchTo}
       title={t.language.switchTo}
-      onClick={() => setLanguage(next)}
+      onClick={() => chooseLanguage(next)}
     >
       <span className="lang-switch-label" lang="fr" aria-hidden="true">
         FR
