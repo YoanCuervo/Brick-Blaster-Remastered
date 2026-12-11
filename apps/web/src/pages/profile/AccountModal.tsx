@@ -1,4 +1,5 @@
 import { Modal } from "../../components/Modal";
+import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
 
@@ -15,42 +16,43 @@ interface AccountModalProps {
 const Arrow = () => <span aria-hidden="true">→</span>;
 
 export function AccountModal({ open, onClose, onPick, onSignOut }: AccountModalProps) {
+  const t = useT();
   return (
     <Modal open={open} onClose={onClose} labelledBy="account-title" width={420}>
       <div className="modal-head">
         <h2 id="account-title" className="h2">
-          Compte
+          {t.profile.account}
         </h2>
-        <button className="close" type="button" aria-label="Fermer" onClick={onClose}>
+        <button className="close" type="button" aria-label={t.common.close} onClick={onClose}>
           ×
         </button>
       </div>
       <div className="account-rows">
         <button className="profile-row" type="button" onClick={() => onPick("avatar")}>
-          Changer d'avatar
+          {t.profile.changeAvatar}
           <Arrow />
         </button>
         <button className="profile-row" type="button" onClick={() => onPick("pseudo")}>
-          Changer de pseudo
+          {t.profile.changePseudo}
           <Arrow />
         </button>
         <button className="profile-row" type="button" onClick={() => onPick("password")}>
-          Changer le mot de passe
+          {t.profile.changePassword}
           <Arrow />
         </button>
         <button className="profile-row" type="button" onClick={() => onPick("delete")}>
-          Supprimer mon compte
+          {t.profile.deleteAccount}
           <Arrow />
         </button>
         <button className="profile-row profile-row-signout" type="button" onClick={onSignOut}>
-          Se déconnecter
+          {t.profile.signOut}
           <Arrow />
         </button>
       </div>
       <footer className="profile-footer">
-        <Link to={ROUTES.legal}>Mentions légales</Link>
-        <Link to={ROUTES.terms}>Conditions</Link>
-        <Link to={ROUTES.privacy}>Confidentialité</Link>
+        <Link to={ROUTES.legal}>{t.footer.legal}</Link>
+        <Link to={ROUTES.terms}>{t.profile.footerTerms}</Link>
+        <Link to={ROUTES.privacy}>{t.profile.footerPrivacy}</Link>
       </footer>
     </Modal>
   );

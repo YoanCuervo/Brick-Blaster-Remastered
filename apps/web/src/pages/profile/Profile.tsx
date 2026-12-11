@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { SHOWN_RANKS, type GameRow, type Profile } from "@brick-blaster/contracts";
-import { GENERIC_ERROR } from "../../api/http";
 import { signOut } from "../../api/profile";
 import { getProfile } from "../../api/scores";
 import logoFull from "../../assets/logo/logo-full.png";
@@ -9,6 +8,7 @@ import { Backdrop } from "../../components/Backdrop";
 import { DemoScreen } from "../../components/DemoScreen";
 import { PROFILE_ART } from "../../components/levelArt";
 import { GameDigits } from "../../components/GameDigits";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { DOWNLOAD_URL, ROUTES } from "../../routes";
 import { AccountModal } from "./AccountModal";
@@ -57,15 +57,18 @@ function ArrowIcon() {
 
 /** Best place over the three ranked leaderboards, as « 37e en Limbes · Moyen ». */
 function RankLine({ profile }: { profile: Profile }) {
+  const t = useT();
   const best = DIFFICULTIES.filter((d) => profile.ranked[d].rank !== null).sort(
     (a, b) => (profile.ranked[a].rank ?? 0) - (profile.ranked[b].rank ?? 0),
   )[0];
-  if (best === undefined) return <span className="muted">Pas encore classé</span>;
-  const rank = profile.ranked[best].rank;
+  if (best === undefined) return <span className="muted">{t.profile.unranked}</span>;
+  const rank = profile.ranked[best].rank ?? 0;
   return (
     <span className="muted">
       {rank}
-      <sup>{rank === 1 ? "er" : "e"}</sup> en Limbes · {difficultyName(best)}
+      <sup>{t.format.ordinal(rank)}</sup>
+      {t.profile.inLimbo}
+      {difficultyName(best)}
     </span>
   );
 }
@@ -78,6 +81,7 @@ function personalRecord(profile: Profile): number {
 }
 
 function GameItem({ game, record }: { game: GameRow; record: boolean }) {
+  const t = useT();
   return (
     <li className={record ? "card profile-game is-record" : "card profile-game"}>
       <span className="profile-game-text">
@@ -86,12 +90,13 @@ function GameItem({ game, record }: { game: GameRow; record: boolean }) {
           {record && (
             <>
               {" · "}
-              <span className="gold">record</span>
+              <span className="gold">{t.profile.recordTag}</span>
             </>
           )}
         </span>
         <span className="profile-game-sub">
-          {formatDay(game.playedAt)} · {formatDuration(game.durationSeconds)} · niveau {game.level}
+          {formatDay(game.playedAt)} · {formatDuration(game.durationSeconds)} ·{" "}
+          {t.profile.level(game.level)}
         </span>
       </span>
       <span className="profile-game-score">
@@ -102,6 +107,7 @@ function GameItem({ game, record }: { game: GameRow; record: boolean }) {
 }
 
 export function ProfilePage() {
+  const t = useT();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<Mode | null>(null);
@@ -111,7 +117,10 @@ export function ProfilePage() {
   const modeButtons = useRef<Record<Mode, HTMLButtonElement | null>>({ solo: null, multi: null });
 
   useEffect(() => {
-    document.title = "Profil · Brick Blaster Remastered";
+    document.title = `${t.profile.title} · Brick Blaster Remastered`;
+  }, [t]);
+
+  useEffect(() => {
     let live = true;
     void getProfile().then((reply) => {
       if (!live) return;
@@ -130,7 +139,7 @@ export function ProfilePage() {
         <Backdrop />
         {failed && (
           <p className="card profile-failed" role="alert">
-            {GENERIC_ERROR}
+            {t.errors.generic}
           </p>
         )}
       </div>
@@ -168,8 +177,8 @@ export function ProfilePage() {
               <Link
                 className="profile-version"
                 to={ROUTES.changelog}
-                title="Nouveautés"
-                aria-label={`Version ${__APP_VERSION__} : nouveautés`}
+                title={t.changelog.title}
+                aria-label={t.profile.version(__APP_VERSION__)}
               >
                 v{__APP_VERSION__}
               </Link>
@@ -187,10 +196,8 @@ export function ProfilePage() {
                   aria-controls={mode === "solo" ? "play-panel" : undefined}
                   onClick={() => toggle("solo")}
                 >
-                  Solo
-                  <small>
-                    {mode === "solo" ? "Choisis ton monde à droite" : "Espace, Arcade, Limbes"}
-                  </small>
+                  {t.profile.solo}
+                  <small>{mode === "solo" ? t.profile.soloPick : t.profile.soloHint}</small>
                 </button>
                 <button
                   ref={(node) => {
@@ -202,10 +209,8 @@ export function ProfilePage() {
                   aria-controls={mode === "multi" ? "play-panel" : undefined}
                   onClick={() => toggle("multi")}
                 >
-                  Multi
-                  <small>
-                    {mode === "multi" ? "Choisis ta difficulté à droite" : "Limbes classé, PvP"}
-                  </small>
+                  {t.profile.multi}
+                  <small>{mode === "multi" ? t.profile.multiPick : t.profile.multiHint}</small>
                 </button>
               </div>
             </div>
@@ -222,13 +227,13 @@ export function ProfilePage() {
             <section className="profile-stats" aria-labelledby="stats-heading">
               <div className="profile-section-head profile-span">
                 <h2 id="stats-heading" className="profile-h2">
-                  Stats
+                  {t.profile.stats}
                 </h2>
                 <button
                   className="profile-go"
                   type="button"
-                  aria-label="Toutes mes stats"
-                  title="Toutes mes stats"
+                  aria-label={t.profile.allStats}
+                  title={t.profile.allStats}
                   onClick={() => open("stats")}
                 >
                   <ArrowIcon />
@@ -257,20 +262,20 @@ export function ProfilePage() {
             <section className="profile-best" aria-labelledby="best-heading">
               <div className="profile-section-head">
                 <h2 id="best-heading" className="profile-h2">
-                  Meilleurs scores
+                  {t.profile.best}
                 </h2>
                 <Link
                   className="profile-go"
                   to={ROUTES.leaderboard}
-                  aria-label="Classements des Limbes"
-                  title="Classements des Limbes"
+                  aria-label={t.profile.leaderboards}
+                  title={t.profile.leaderboards}
                 >
                   <ArrowIcon />
                 </Link>
               </div>
               <div className="card profile-best-card">
                 <h3 id="best-solo" className="profile-h3">
-                  Solo
+                  {t.profile.solo}
                 </h3>
                 <BestScoresTable
                   best={profile.best}
@@ -279,21 +284,21 @@ export function ProfilePage() {
                 />
                 <div className="profile-best-split">
                   <h3 id="best-ranked" className="profile-h3">
-                    Multi · Limbes
+                    {t.profile.rankedBest}
                   </h3>
                   <Link className="link profile-inline-link" to={ROUTES.leaderboard}>
-                    Classements
+                    {t.profile.leaderboardsShort}
                   </Link>
                 </div>
                 <table className="tbl profile-tbl" aria-labelledby="best-ranked">
                   <thead>
                     <tr>
-                      <th scope="col">Difficulté</th>
+                      <th scope="col">{t.profile.difficulty}</th>
                       <th scope="col" className="num">
-                        Rang
+                        {t.profile.rank}
                       </th>
                       <th scope="col" className="num">
-                        Record
+                        {t.profile.record}
                       </th>
                     </tr>
                   </thead>
@@ -319,11 +324,11 @@ export function ProfilePage() {
             <section className="profile-recent" aria-labelledby="recent-heading">
               <div className="profile-section-head">
                 <h2 id="recent-heading" className="profile-h2">
-                  Dernières parties
+                  {t.profile.recent}
                 </h2>
               </div>
               {profile.games.length === 0 ? (
-                <p className="card profile-empty muted">Aucune partie pour l'instant.</p>
+                <p className="card profile-empty muted">{t.profile.noGames}</p>
               ) : (
                 <ol className="profile-games">
                   {profile.games.slice(0, 5).map((game, i) => (
@@ -348,16 +353,16 @@ export function ProfilePage() {
               <span className="profile-name">{profile.pseudo}</span>
               <RankLine profile={profile} />
               <span id="ident-hint" className="profile-ident-hint">
-                {profile.pseudoChosen ? "Gérer mon compte" : "Choisis ton pseudo"}
+                {profile.pseudoChosen ? t.profile.manageAccount : t.profile.choosePseudo}
               </span>
             </span>
           </button>
 
           <section className="profile-chat" aria-labelledby="chat-heading">
             <p id="chat-heading" className="profile-chat-title">
-              Chat
+              {t.profile.chat}
             </p>
-            <p className="profile-chat-note">En construction.</p>
+            <p className="profile-chat-note">{t.profile.chatSoon}</p>
           </section>
 
           <a
@@ -373,11 +378,11 @@ export function ProfilePage() {
               />
             </svg>
             <span className="profile-download-text">
-              Télécharger pour Windows
+              {t.profile.download}
               {DOWNLOAD_URL ? (
-                <span className="muted">.exe, avec le mode coop</span>
+                <span className="muted">{t.profile.downloadNote}</span>
               ) : (
-                <span className="subtle">Bientôt disponible</span>
+                <span className="subtle">{t.profile.downloadSoon}</span>
               )}
             </span>
           </a>

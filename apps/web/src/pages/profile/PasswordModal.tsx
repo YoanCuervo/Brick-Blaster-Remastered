@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { GENERIC_ERROR } from "../../api/http";
 import { changePassword } from "../../api/profile";
 import { Modal } from "../../components/Modal";
 import { TextField } from "../../components/TextField";
+import { useT } from "../../i18n/language";
 import {
-  PASSWORD_RULE,
   checkConfirmation,
   checkPassword,
   focusFirstError,
+  passwordRule,
 } from "../account/validation";
 import { sessionLost } from "./session";
 
@@ -16,25 +16,28 @@ interface PasswordModalProps {
   onClose: () => void;
 }
 
+type Failure = "tooMany" | "generic";
+
 const ORDER = ["password-current", "password-new", "password-confirmation"] as const;
 
 export function PasswordModal({ open, onClose }: PasswordModalProps) {
+  const t = useT();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [wrongCurrent, setWrongCurrent] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const [done, setDone] = useState(false);
 
   const errors: Record<string, string | null> = {
-    "password-current": current === "" ? "Saisis ton mot de passe actuel." : null,
+    "password-current": current === "" ? t.profile.enterCurrent : null,
     "password-new": checkPassword(next),
     "password-confirmation": checkConfirmation(next, confirmation),
   };
   const shown = (id: (typeof ORDER)[number]) => {
-    if (id === "password-current" && wrongCurrent) return "Mot de passe actuel incorrect.";
+    if (id === "password-current" && wrongCurrent) return t.profile.wrongCurrent;
     return submitted ? errors[id] : null;
   };
 
@@ -54,29 +57,28 @@ export function PasswordModal({ open, onClose }: PasswordModalProps) {
     else if (reply.error === "invalid_credentials") {
       setWrongCurrent(true);
       document.getElementById("password-current")?.focus();
-    } else if (reply.error === "too_many_requests") {
-      setFailure("Trop de tentatives. Réessaie dans quelques minutes.");
-    } else if (!sessionLost(reply)) setFailure(GENERIC_ERROR);
+    } else if (reply.error === "too_many_requests") setFailure("tooMany");
+    else if (!sessionLost(reply)) setFailure("generic");
   }
 
   return (
     <Modal open={open} onClose={onClose} labelledBy="password-title">
       <div className="modal-head">
         <h2 id="password-title" className="h2">
-          Changer le mot de passe
+          {t.profile.changePassword}
         </h2>
-        <button className="close" type="button" aria-label="Fermer" onClick={onClose}>
+        <button className="close" type="button" aria-label={t.common.close} onClick={onClose}>
           ×
         </button>
       </div>
       {done ? (
         <>
           <p className="alert alert-success" role="status">
-            Mot de passe modifié. Tes autres appareils ont été déconnectés.
+            {t.profile.passwordChanged}
           </p>
           <div className="modal-actions">
             <button className="btn btn-primary" type="button" onClick={onClose}>
-              Fermer
+              {t.common.close}
             </button>
           </div>
         </>
@@ -88,7 +90,7 @@ export function PasswordModal({ open, onClose }: PasswordModalProps) {
         >
           <TextField
             id="password-current"
-            label="Mot de passe actuel"
+            label={t.account.currentPassword}
             type="password"
             autoComplete="current-password"
             value={current}
@@ -100,17 +102,17 @@ export function PasswordModal({ open, onClose }: PasswordModalProps) {
           />
           <TextField
             id="password-new"
-            label="Nouveau mot de passe"
+            label={t.account.newPassword}
             type="password"
             autoComplete="new-password"
             value={next}
             onChange={(event) => setNext(event.target.value)}
-            hint={PASSWORD_RULE}
+            hint={passwordRule()}
             error={shown("password-new")}
           />
           <TextField
             id="password-confirmation"
-            label="Confirmer le mot de passe"
+            label={t.account.confirmPassword}
             type="password"
             autoComplete="new-password"
             value={confirmation}
@@ -119,15 +121,15 @@ export function PasswordModal({ open, onClose }: PasswordModalProps) {
           />
           {failure && (
             <p className="alert alert-danger" role="alert">
-              {failure}
+              {failure === "tooMany" ? t.profile.tooManyAttempts : t.errors.generic}
             </p>
           )}
           <div className="modal-actions">
             <button className="btn btn-secondary" type="button" onClick={onClose}>
-              Annuler
+              {t.common.cancel}
             </button>
             <button className="btn btn-primary" type="submit" aria-busy={pending}>
-              Enregistrer
+              {t.common.save}
             </button>
           </div>
         </form>

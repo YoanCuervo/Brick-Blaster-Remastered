@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { SHOWN_RANKS, type DifficultyId, type Profile } from "@brick-blaster/contracts";
+import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES, playUrl } from "../../routes";
 import { DIFFICULTIES, WORLDS, difficultyName, formatScore, worldName } from "./format";
@@ -10,13 +11,14 @@ interface PanelProps {
 }
 
 function PanelHead({ title, onClose }: { title: string; onClose: () => void }) {
+  const t = useT();
   return (
     <div className="play-head">
       <h2 id="play-title" className="profile-h2">
         {title}
       </h2>
       <button className="link play-close" type="button" onClick={onClose}>
-        Fermer
+        {t.common.close}
       </button>
     </div>
   );
@@ -42,14 +44,15 @@ function DifficultyStars({ difficulty }: { difficulty: DifficultyId }) {
 }
 
 export function SoloPanel({ profile, onClose }: PanelProps) {
+  const t = useT();
   const last = profile.games.find((game) => !game.ranked);
   return (
     <div id="play-panel" className="card play-panel" role="region" aria-labelledby="play-title">
-      <PanelHead title="Partie solo" onClose={onClose} />
+      <PanelHead title={t.play.soloTitle} onClose={onClose} />
       {last && (
         <Link className="btn play-replay" to={playUrl(last.world, last.difficulty)}>
-          Rejouer : {worldName(last.world)}, {difficultyName(last.difficulty)}
-          <small>Ta dernière partie, lancée tout de suite</small>
+          {t.play.replay(`${worldName(last.world)}, ${difficultyName(last.difficulty)}`)}
+          <small>{t.play.lastGame}</small>
         </Link>
       )}
       <div role="group" aria-labelledby="play-title" className="play-grid play-grid-solo">
@@ -70,11 +73,15 @@ export function SoloPanel({ profile, onClose }: PanelProps) {
                   key={d}
                   className="play-cell"
                   to={playUrl(world.id, d)}
-                  aria-label={`Jouer ${worldName(world.id)},${difficultyName(d)}, record ${record === null ? "aucun" : formatScore(record)}`}
+                  aria-label={t.play.soloLabel(
+                    worldName(world.id),
+                    difficultyName(d),
+                    record === null ? t.play.noRecordLabel : formatScore(record),
+                  )}
                 >
-                  <span className="play-go">Jouer</span>
+                  <span className="play-go">{t.play.play}</span>
                   <span className="play-rec">
-                    {record === null ? "pas de record" : formatScore(record)}
+                    {record === null ? t.play.noRecord : formatScore(record)}
                   </span>
                 </Link>
               );
@@ -87,14 +94,15 @@ export function SoloPanel({ profile, onClose }: PanelProps) {
 }
 
 export function MultiPanel({ profile, onClose }: PanelProps) {
+  const t = useT();
   const last = profile.games.find((game) => game.ranked);
   return (
     <div id="play-panel" className="card play-panel" role="region" aria-labelledby="play-title">
-      <PanelHead title="Limbes classé" onClose={onClose} />
+      <PanelHead title={t.play.ranked} onClose={onClose} />
       {last && (
         <Link className="btn play-replay" to={playUrl("limbes", last.difficulty, true)}>
-          Rejouer : Limbes classé, {difficultyName(last.difficulty)}
-          <small>Ta dernière partie en ligne, lancée tout de suite</small>
+          {t.play.replay(`${t.play.ranked}, ${difficultyName(last.difficulty)}`)}
+          <small>{t.play.lastRanked}</small>
         </Link>
       )}
       <div role="group" aria-labelledby="play-title" className="play-grid play-grid-multi">
@@ -106,17 +114,20 @@ export function MultiPanel({ profile, onClose }: PanelProps) {
               key={d}
               className="play-cell play-cell-ranked"
               to={playUrl("limbes", d, true)}
-              aria-label={`Jouer Limbes classé, ${name}, ${rank === null ? "pas encore classé" : `rang ${rank} sur ${SHOWN_RANKS}`}`}
+              aria-label={t.play.rankedLabel(
+                name,
+                rank === null ? t.play.unrankedLabel : t.play.rankOf(rank, SHOWN_RANKS),
+              )}
             >
               <span className="play-diff">
                 {name}
                 <DifficultyStars difficulty={d} />
               </span>
               <span className="play-go play-rank">
-                {rank === null ? "Non classé" : `${rank} / ${SHOWN_RANKS}`}
+                {rank === null ? t.play.notRanked : `${rank} / ${SHOWN_RANKS}`}
               </span>
               <span className="play-rec">
-                {record === null ? "Pas encore de record" : `Record ${formatScore(record)}`}
+                {record === null ? t.play.noRecordYet : t.play.recordValue(formatScore(record))}
               </span>
             </Link>
           );
@@ -124,7 +135,7 @@ export function MultiPanel({ profile, onClose }: PanelProps) {
       </div>
       <div className="play-foot">
         <Link className="link play-foot-link" to={ROUTES.leaderboard}>
-          Voir les classements
+          {t.play.seeLeaderboards}
         </Link>
       </div>
     </div>
