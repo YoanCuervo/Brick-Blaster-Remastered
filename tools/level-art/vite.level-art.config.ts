@@ -28,7 +28,7 @@ function saveCaptures(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const { url, method } = req as unknown as { url?: string; method?: string };
-        const name = url?.match(/^\/__capture\/([a-z]+_\d+\.png)$/)?.[1];
+        const name = url?.match(/^\/__capture\/([a-z]+_\d+(?:_en)?\.png)$/)?.[1];
         if (method !== "POST" || !name) return next();
         const chunks: Buffer[] = [];
         req.on("data", (chunk: Buffer) => chunks.push(chunk));

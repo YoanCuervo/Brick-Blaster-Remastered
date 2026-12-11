@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useT } from "../i18n/language";
+import { useLanguage, useT } from "../i18n/language";
+import type { LevelArt } from "./levelArt";
 import { Link } from "../router";
 import { ROUTES } from "../routes";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -11,14 +12,15 @@ interface AuthLayoutProps {
   /** Page heading, also the document title. */
   title: string;
   lead: string;
-  /** The level capture of the left panel (levelArt.ts). */
-  art: string;
+  /** The level capture of the left panel (levelArt.ts), in the site's language. */
+  art: LevelArt;
   children: ReactNode;
 }
 
 /** Two columns: illustrated panel on the left, the form card on the right. */
 export function AuthLayout({ title, lead, art, children }: AuthLayoutProps) {
   const t = useT();
+  const language = useLanguage();
   return (
     <PageLayout title={title} actions={false} className="auth">
       <div className="auth-top">
@@ -42,7 +44,7 @@ export function AuthLayout({ title, lead, art, children }: AuthLayoutProps) {
       </div>
       <div className="auth-grid">
         <div className="auth-art">
-          <img src={art} alt="" aria-hidden="true" width={640} height={480} />
+          <img src={art[language]} alt="" aria-hidden="true" width={640} height={480} />
           <div className="auth-tagline">
             <p className="auth-tagline-title">
               {t.auth.tagline}

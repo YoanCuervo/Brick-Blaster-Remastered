@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from "../i18n/language";
 import { BrickArt } from "./BrickArt";
+import type { LevelArt } from "./levelArt";
 
 const SLIDE_MS = 15_000;
 
 /** A new random order, whose first image is never `last`: no image shows twice in a row. */
-function shuffle(images: readonly string[], last?: string): string[] {
+function shuffle(images: readonly LevelArt[], last?: LevelArt): LevelArt[] {
   const order = [...images];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -15,14 +17,15 @@ function shuffle(images: readonly string[], last?: string): string[] {
 }
 
 /** Every image of `images` in turn, in a random order, one every 15 s; decorative. */
-export function ArtSlideshow({ images }: { images: readonly string[] }) {
+export function ArtSlideshow({ images }: { images: readonly LevelArt[] }) {
+  const language = useLanguage();
   const [order, setOrder] = useState(() => shuffle(images));
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     // Fetched now, so a slide never shows an empty frame while it loads.
-    for (const src of images) new Image().src = src;
-  }, [images]);
+    for (const art of images) new Image().src = art[language];
+  }, [images, language]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -36,5 +39,5 @@ export function ArtSlideshow({ images }: { images: readonly string[] }) {
     return () => clearTimeout(timer);
   }, [images, order, index]);
 
-  return <BrickArt src={order[index]} />;
+  return <BrickArt art={order[index]} />;
 }
