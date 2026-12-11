@@ -1,4 +1,12 @@
-import { EMAIL_MAX, EMAIL_PATTERN, PASSWORD_MAX, PASSWORD_MIN, PASSWORD_PATTERN } from "./rules";
+import {
+  EMAIL_MAX,
+  EMAIL_PATTERN,
+  LANGUAGES,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  PASSWORD_PATTERN,
+  type Language,
+} from "./rules";
 
 /*
  * Bodies of the /api/auth routes. Each schema sits next to its type: the API validates against
@@ -28,8 +36,13 @@ const object = <P extends Record<string, unknown>>(properties: P) =>
 export interface SignUpBody {
   email: string;
   password: string;
+  /** The site's language at sign-up; optional so that a page loaded before it existed still works. */
+  language?: Language;
 }
-export const signUpBody = object({ email, password });
+export const signUpBody = {
+  ...object({ email, password }),
+  properties: { email, password, language: { type: "string", enum: LANGUAGES } },
+} as const;
 
 export interface SignInBody {
   email: string;

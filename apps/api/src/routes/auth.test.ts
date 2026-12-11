@@ -46,6 +46,35 @@ describe("sign-up", () => {
     expect(t.mails.at(-1)!.subject).toBe("Tu as déjà un compte Brick Blaster");
   });
 
+  it("keeps the site's language on the account, French by default, and mails in it", async () => {
+    const t = testApp();
+    const signUp = (email: string, language?: string) =>
+      call(t, "POST", "/auth/sign-up", {
+        body: { email, password: PASSWORD, ...(language ? { language } : {}) },
+      });
+    expect((await signUp("en@exemple.fr", "en")).statusCode).toBe(202);
+    expect((await signUp("fr@exemple.fr")).statusCode).toBe(202);
+    expect((await signUp("de@exemple.fr", "de")).statusCode).toBe(400);
+    const [en, fr] = [...t.store.users.values()];
+    expect(en!.language).toBe("en");
+    expect(fr!.language).toBe("fr");
+    expect(t.mails[0]!.subject).toBe("Welcome to Brick Blaster! Confirm your address");
+    expect(t.mails[1]!.subject).toBe("Bienvenue dans Brick Blaster ! Confirme ton adresse");
+  });
+
+  it("writes to an existing account in its own language, not the visitor's", async () => {
+    const t = testApp();
+    await call(t, "POST", "/auth/sign-up", {
+      body: { email: EMAIL, password: PASSWORD, language: "en" },
+    });
+    await call(t, "POST", "/auth/sign-up", {
+      body: { email: EMAIL, password: PASSWORD, language: "fr" },
+    });
+    expect(t.mails[1]!.subject).toBe("Welcome to Brick Blaster! Confirm your address");
+    await call(t, "POST", "/auth/forgot-password", { body: { email: EMAIL } });
+    expect(t.mails[2]!.subject).toBe("Choose a new password");
+  });
+
   it("sends a fresh link to a taken email not yet verified, and kills the old one", async () => {
     const t = testApp();
     await call(t, "POST", "/auth/sign-up", { body: { email: EMAIL, password: PASSWORD } });

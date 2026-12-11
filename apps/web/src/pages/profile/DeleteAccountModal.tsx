@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { DELETE_CONFIRMATION as CONFIRMATION } from "@brick-blaster/contracts";
-import { GENERIC_ERROR } from "../../api/http";
 import { deleteAccount } from "../../api/profile";
 import { Modal } from "../../components/Modal";
+import { useT } from "../../i18n/language";
 import { navigate } from "../../router";
 import { ROUTES } from "../../routes";
 import { sessionLost } from "./session";
@@ -13,10 +12,12 @@ interface DeleteAccountModalProps {
 }
 
 export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
+  const t = useT();
   const [typed, setTyped] = useState("");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
-  const confirmed = typed.trim() === CONFIRMATION;
+  // The word to type follows the page's language; the API gets the contracts' own word.
+  const confirmed = typed.trim() === t.profile.deleteWord;
 
   async function remove() {
     if (!confirmed || pending) return;
@@ -31,11 +32,10 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
   return (
     <Modal open={open} onClose={onClose} labelledBy="delete-title" role="alertdialog">
       <h2 id="delete-title" className="h2">
-        Supprimer mon compte
+        {t.profile.deleteAccount}
       </h2>
       <p id="delete-warning" className="alert alert-danger" style={{ fontWeight: 400 }}>
-        Ton compte, tes scores et tes stats seront supprimés définitivement. Cette action est
-        irréversible.
+        {t.profile.deleteWarning}
       </p>
       <form
         noValidate
@@ -46,7 +46,7 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
         }}
       >
         <div className="field">
-          <label htmlFor="delete-confirm">Pour confirmer, saisis {CONFIRMATION}</label>
+          <label htmlFor="delete-confirm">{t.profile.deleteConfirm(t.profile.deleteWord)}</label>
           <input
             className="input"
             id="delete-confirm"
@@ -60,12 +60,12 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
         </div>
         {failed && (
           <p className="alert alert-danger" role="alert">
-            {GENERIC_ERROR}
+            {t.errors.generic}
           </p>
         )}
         <div className="modal-actions">
           <button className="btn btn-secondary" type="button" onClick={onClose}>
-            Annuler
+            {t.common.cancel}
           </button>
           <button
             className="btn btn-delete"
@@ -73,7 +73,7 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
             disabled={!confirmed}
             aria-busy={pending}
           >
-            Supprimer
+            {t.profile.delete}
           </button>
         </div>
       </form>

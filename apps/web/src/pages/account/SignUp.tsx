@@ -1,23 +1,25 @@
 import { useState, type FormEvent } from "react";
 import { signUp } from "../../api/account";
-import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
 import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
+import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
+import { PrivacyNote } from "./PrivacyNote";
 import {
-  PASSWORD_RULE,
   checkConfirmation,
   checkEmail,
   checkPassword,
   focusFirstError,
+  passwordRule,
 } from "./validation";
 import { VerifyEmailModal } from "./VerifyEmailModal";
 
 const ORDER = ["signup-email", "signup-password", "signup-confirmation"] as const;
 
 export function SignUp() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -51,15 +53,11 @@ export function SignUp() {
   }
 
   return (
-    <AuthLayout
-      art={ACCOUNT_ART.signUp}
-      title="Inscription"
-      lead="Crée ton compte pour garder tes scores."
-    >
+    <AuthLayout art={ACCOUNT_ART.signUp} title={t.account.signUpTitle} lead={t.account.signUpLead}>
       <form noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           id="signup-email"
-          label="Email"
+          label={t.account.email}
           type="email"
           autoComplete="email"
           value={email}
@@ -68,17 +66,17 @@ export function SignUp() {
         />
         <TextField
           id="signup-password"
-          label="Mot de passe"
+          label={t.account.password}
           type="password"
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          hint={PASSWORD_RULE}
+          hint={passwordRule()}
           error={shown("signup-password")}
         />
         <TextField
           id="signup-confirmation"
-          label="Confirmer le mot de passe"
+          label={t.account.confirmPassword}
           type="password"
           autoComplete="new-password"
           value={confirmation}
@@ -86,31 +84,21 @@ export function SignUp() {
           error={shown("signup-confirmation")}
         />
         <button className="btn btn-primary btn-lg" type="submit" aria-busy={pending}>
-          Créer mon compte
+          {t.account.signUpSubmit}
         </button>
         {failed && (
           <p className="alert alert-danger" role="alert">
-            {GENERIC_ERROR}
+            {t.errors.generic}
           </p>
         )}
       </form>
       <p className="muted auth-small auth-center">
-        Déjà un compte ?{" "}
+        {t.account.haveAccount}{" "}
         <Link className="link" to={ROUTES.signIn}>
-          Se connecter
+          {t.nav.signIn}
         </Link>
       </p>
-      <p className="hint auth-center" style={{ margin: 0 }}>
-        En créant un compte, tu acceptes nos{" "}
-        <Link className="link" to={ROUTES.terms}>
-          conditions d'utilisation
-        </Link>
-        . Tes données sont traitées comme l'explique notre{" "}
-        <Link className="link" to={ROUTES.privacy}>
-          politique de confidentialité
-        </Link>
-        .
-      </p>
+      <PrivacyNote terms />
       <VerifyEmailModal email={sentTo} />
     </AuthLayout>
   );

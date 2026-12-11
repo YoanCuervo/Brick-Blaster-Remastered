@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseFlc } from "../data/flc";
 import { COPY_CHUNK, countingFlc, flcBytes, frameBytes } from "../data/flc.testdata";
 import { FADE_STEPS } from "../render/fade";
-import { ENDING_STEPS, FILM_STEP_TICKS, Film } from "./film";
+import { ENDING_STEPS, FILM_STEP_TICKS, Film, playsEndFilm } from "./film";
 
 const file = (drawn: number) => parseFlc(countingFlc(drawn), "test.flc");
 const toPlaying = 1 + FADE_STEPS;
@@ -80,28 +80,9 @@ describe("the end film (0x407143)", () => {
   });
 });
 
-describe("a skippable end film (web only, not in the original)", () => {
-  it("ignores keys too when not skippable, as the original", () => {
-    const f = new Film(file(ENDING_STEPS + 10), ENDING_STEPS);
-    run(f, toPlaying);
-    expect(f.tick(false, true)).toBe(false);
-    expect(f.tick(true, true)).toBe(false);
-  });
-
-  it("keeps the wait for the release: the fire of the last level does not skip it", () => {
-    const f = new Film(file(ENDING_STEPS + 10), ENDING_STEPS, true);
-    for (let i = 0; i < 20; i++) expect(f.tick(true)).toBe(false);
-    expect(f.shown).toBe(false);
-    expect(f.tick(false)).toBe(false);
-    expect(f.shown).toBe(true);
-  });
-
-  it("ends on a new fire or a key, from its fade in onwards", () => {
-    const fired = new Film(file(ENDING_STEPS + 10), ENDING_STEPS, true);
-    run(fired, 2);
-    expect(fired.tick(true)).toBe(true);
-    const keyed = new Film(file(ENDING_STEPS + 10), ENDING_STEPS, true);
-    run(keyed, toPlaying + 20);
-    expect(keyed.tick(false, true)).toBe(true);
+describe("the end film on the website (not in the original)", () => {
+  it("plays only in the .exe: a browser goes on as without the file (0x40715E)", () => {
+    expect(playsEndFilm(true)).toBe(true);
+    expect(playsEndFilm(false)).toBe(false);
   });
 });

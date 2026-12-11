@@ -26,7 +26,7 @@ Projet personnel, qui alimentera un portfolio. Pas d'échéance.
 - Contrôle à la souris (Pointer Lock, sensibilité continue réglable), plus le clavier.
 - Sons, musiques MOD d'origine, 3 difficultés.
 - Menus d'origine (boutons ronds à 4 quadrants), meilleurs scores et réglages conservés localement.
-- Les animations FLC, jouées comme dans l'original : `intro.flc` dans les crédits, `blaster.flc` sur l'écran de fin.
+- Les animations FLC, jouées comme dans l'original : `intro.flc` dans les crédits, `blaster.flc` sur l'écran de fin dans le .exe seulement (le navigateur passe directement au texte de fin).
 - Deux livrables : une version navigateur et un **.exe Windows 10+**.
 - Meilleurs scores de la version navigateur : une table par monde et par difficulté, écart assumé avec l'original (analyse, Écrans et meilleurs scores). Le .exe garde la table unique. Le 3e monde, « Limbes », occupe le bouton vide du menu Monde et a ses tables sans autre changement.
 - Fin de partie de la version navigateur, tous mondes : 1000 points par vie restante après le dernier niveau, écart assumé avec l'original. Le .exe ne les compte pas.

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { GENERIC_ERROR, type RequestError } from "../../api/http";
 import { changePseudo } from "../../api/profile";
 import { Modal } from "../../components/Modal";
 import { TextField } from "../../components/TextField";
+import { useT } from "../../i18n/language";
 import { PSEUDO_MAX, PSEUDO_MIN, checkPseudo } from "./pseudo";
 import { sessionLost } from "./session";
 
@@ -14,12 +14,8 @@ interface PseudoModalProps {
   onSaved: (pseudo: string) => void;
 }
 
-const SERVER_ERRORS: Partial<Record<RequestError, string>> = {
-  pseudo_taken: "Ce pseudo est déjà pris.",
-  pseudo_refused: "Ce pseudo n'est pas autorisé.",
-};
-
 export function PseudoModal({ open, pseudo, onClose, onSaved }: PseudoModalProps) {
+  const t = useT();
   const [value, setValue] = useState(pseudo ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -43,7 +39,13 @@ export function PseudoModal({ open, pseudo, onClose, onSaved }: PseudoModalProps
     setPending(false);
     if (reply.ok) onSaved(next);
     else if (!sessionLost(reply)) {
-      setError(SERVER_ERRORS[reply.error] ?? GENERIC_ERROR);
+      setError(
+        reply.error === "pseudo_taken"
+          ? t.profile.pseudoTaken
+          : reply.error === "pseudo_refused"
+            ? t.profile.pseudoRefused
+            : t.errors.generic,
+      );
       document.getElementById("pseudo-input")?.focus();
     }
   }
@@ -52,9 +54,9 @@ export function PseudoModal({ open, pseudo, onClose, onSaved }: PseudoModalProps
     <Modal open={open} onClose={onClose} labelledBy="pseudo-title">
       <div className="modal-head">
         <h2 id="pseudo-title" className="h2">
-          Changer de pseudo
+          {t.profile.changePseudo}
         </h2>
-        <button className="close" type="button" aria-label="Fermer" onClick={onClose}>
+        <button className="close" type="button" aria-label={t.common.close} onClick={onClose}>
           ×
         </button>
       </div>
@@ -65,13 +67,13 @@ export function PseudoModal({ open, pseudo, onClose, onSaved }: PseudoModalProps
       >
         <TextField
           id="pseudo-input"
-          label="Nouveau pseudo"
+          label={t.profile.newPseudo}
           aside={
             <span className="hint" aria-hidden="true">
               {value.length} / {PSEUDO_MAX}
             </span>
           }
-          hint={`${PSEUDO_MIN} à ${PSEUDO_MAX} caractères, sans accent, unique.`}
+          hint={t.profile.pseudoHint(PSEUDO_MIN, PSEUDO_MAX)}
           error={error}
           maxLength={PSEUDO_MAX}
           autoComplete="off"
@@ -84,10 +86,10 @@ export function PseudoModal({ open, pseudo, onClose, onSaved }: PseudoModalProps
         />
         <div className="modal-actions">
           <button className="btn btn-secondary" type="button" onClick={onClose}>
-            Annuler
+            {t.common.cancel}
           </button>
           <button className="btn btn-primary" type="submit" aria-busy={pending}>
-            Enregistrer
+            {t.common.save}
           </button>
         </div>
       </form>

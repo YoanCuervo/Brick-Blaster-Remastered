@@ -2,11 +2,13 @@ import { useEffect } from "react";
 import { getMe } from "../api/profile";
 import { BrickArt } from "../components/BrickArt";
 import { PageLayout } from "../components/PageLayout";
+import { useT } from "../i18n/language";
 import { Link, navigate } from "../router";
 import { ROUTES } from "../routes";
 import "./Home.css";
 
 export function Home() {
+  const t = useT();
   // A signed-in player's home is the profile.
   useEffect(() => {
     let live = true;
@@ -20,11 +22,11 @@ export function Home() {
 
   return (
     <PageLayout
-      title="Accueil"
+      title={t.home.title}
       className="home"
       actions={
         <Link className="btn btn-secondary" to={ROUTES.signIn}>
-          Se connecter
+          {t.nav.signIn}
         </Link>
       }
     >
@@ -38,22 +40,16 @@ export function Home() {
               <br />
               Remastered
             </h1>
-            <p className="home-pitch">
-              Le casse-briques de 1999, restauré. Trois mondes, Espace, Arcade et Limbes, des
-              dizaines de niveaux et des bonus en pagaille. Joue dans ton navigateur et grimpe au
-              classement en ligne des Limbes.
-            </p>
+            <p className="home-pitch">{t.home.pitch}</p>
             <div className="home-actions">
               <Link className="btn btn-primary btn-xl" to={ROUTES.trial}>
-                Jouer
+                {t.home.play}
               </Link>
               <Link className="btn btn-secondary btn-xl" to={ROUTES.signUp}>
-                S'inscrire
+                {t.nav.signUp}
               </Link>
             </div>
-            <p className="muted home-note">
-              « Jouer » lance une partie d'essai sans compte : monde Espace, difficulté moyenne.
-            </p>
+            <p className="muted home-note">{t.home.note}</p>
           </div>
         </section>
         <figure className="home-art">

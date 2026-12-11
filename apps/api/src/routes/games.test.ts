@@ -17,6 +17,7 @@ async function sessionFor(t: TestApp, n: number, expiresInMs = SESSION_MAX_MS): 
     email: `p${n}@exemple.fr`,
     passwordHash: "unused",
     pseudo: `Pilote${n}`,
+    language: "fr",
     createdAt: t.clock.now,
   });
   if (!("id" in created)) throw new Error("not created");

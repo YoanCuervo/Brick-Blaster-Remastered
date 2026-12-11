@@ -1,9 +1,15 @@
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
+import { useLanguage } from "../../i18n/language";
+import { LegalNoticeEn } from "./LegalNotice.en";
 import { ContactEmail, LegalPage, LegalSection } from "./LegalPage";
 
-/** LCEN art. 6: a non-professional publisher may stay anonymous and name only the host. */
 export function LegalNotice() {
+  return useLanguage() === "en" ? <LegalNoticeEn /> : <LegalNoticeFr />;
+}
+
+/** LCEN art. 6: a non-professional publisher may stay anonymous and name only the host. */
+function LegalNoticeFr() {
   return (
     <LegalPage title="Mentions légales">
       <LegalSection title="Éditeur du site">

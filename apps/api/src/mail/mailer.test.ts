@@ -3,7 +3,7 @@ import { MailError, brevoMailer, logMailer } from "./mailer";
 import { resetPasswordMail, verifyEmailMail } from "./templates";
 
 const SITE = "http://localhost:5174";
-const MAIL = verifyEmailMail("nova@exemple.fr", `${SITE}/verification-email?token=t`, SITE);
+const MAIL = verifyEmailMail("fr", "nova@exemple.fr", `${SITE}/verification-email?token=t`, SITE);
 
 describe("the Brevo mailer", () => {
   it("posts one transactional email with the key in a header, recipient untracked", async () => {
@@ -48,9 +48,24 @@ describe("the log mailer", () => {
 
 describe("the email templates", () => {
   it("escape what they put in HTML", () => {
-    const mail = resetPasswordMail("a@b.fr", 'http://x/?token=<script>"', SITE);
+    const mail = resetPasswordMail("fr", "a@b.fr", 'http://x/?token=<script>"', SITE);
     expect(mail.html).not.toContain("<script>");
     expect(mail.text).toContain("<script>");
+  });
+
+  it("write the whole email in the account's language", () => {
+    const fr = resetPasswordMail("fr", "a@b.fr", "http://x/r", SITE);
+    expect(fr.html).toContain('<html lang="fr">');
+    expect(fr.text).toContain("Choisir un nouveau mot de passe : http://x/r");
+    expect(fr.text).toContain("L'équipe Brick Blaster");
+
+    const en = resetPasswordMail("en", "a@b.fr", "http://x/r", SITE);
+    expect(en.subject).toBe("Choose a new password");
+    expect(en.html).toContain('<html lang="en">');
+    expect(en.html).toContain("Button not working?");
+    expect(en.text).toContain("Choose a new password: http://x/r");
+    expect(en.text).toContain("The Brick Blaster team");
+    expect(en.text).not.toMatch(/[éèàç]/);
   });
 
   it("load the logo from the site, at an absolute address", () => {

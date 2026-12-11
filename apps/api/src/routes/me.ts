@@ -1,6 +1,7 @@
 import {
   type AvatarBody,
   type ChangePasswordBody,
+  type LanguageBody,
   type PseudoBody,
   RESERVED_PSEUDO,
   type SettingsBody,
@@ -8,6 +9,7 @@ import {
   changePasswordBody,
   deleteAccountBody,
   errorReply,
+  languageBody,
   meReply,
   pseudoBody,
   settingsBody,
@@ -65,6 +67,15 @@ export function meRoutes(app: FastifyInstance, deps: AccountDeps): void {
       { schema: { body: avatarBody } },
       async (req, res) => {
         await store.setAvatar(session(req).userId, req.body.avatar);
+        return res.code(204).send();
+      },
+    );
+
+    me.put<{ Body: LanguageBody }>(
+      "/me/language",
+      { schema: { body: languageBody } },
+      async (req, res) => {
+        await store.setLanguage(session(req).userId, req.body.language);
         return res.code(204).send();
       },
     );

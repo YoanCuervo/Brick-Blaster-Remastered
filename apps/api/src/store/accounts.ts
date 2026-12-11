@@ -1,4 +1,11 @@
-import type { AccountSettings, Me, SettingsBody } from "@brick-blaster/contracts";
+import {
+  DEFAULT_LANGUAGE,
+  isLanguage,
+  type AccountSettings,
+  type Language,
+  type Me,
+  type SettingsBody,
+} from "@brick-blaster/contracts";
 import type mysql from "mysql2/promise";
 
 /**
@@ -19,6 +26,7 @@ export interface AccountStore {
   /** False when another account holds the pseudo, whatever its case. */
   setPseudo(userId: number, pseudo: string): Promise<boolean>;
   setAvatar(userId: number, avatar: number): Promise<void>;
+  setLanguage(userId: number, language: Language): Promise<void>;
   /** Null when the account is gone. */
   getSettings(userId: number): Promise<AccountSettings | null>;
   setSettings(userId: number, settings: SettingsBody): Promise<void>;
@@ -54,18 +62,22 @@ export interface NewUser {
   email: string;
   passwordHash: string;
   pseudo: string;
+  language: Language;
   createdAt: Date;
 }
 
 export interface InactiveAccount {
   id: number;
   email: string;
+  language: Language;
 }
 
 export interface UserLogin {
   id: number;
   passwordHash: string;
   emailVerified: boolean;
+  /** The language of the emails sent to this address. */
+  language: Language;
 }
 
 export interface Session {
@@ -111,6 +123,9 @@ export interface CleanupCutoffs {
 type Row = mysql.RowDataPacket;
 type Value = string | number | boolean | Date | Buffer | null;
 
+/** The ENUM column only holds known languages: the guard keeps the type honest. */
+const languageOf = (value: unknown): Language => (isLanguage(value) ? value : DEFAULT_LANGUAGE);
+
 const isDuplicate = (error: unknown): error is { code: string; message: string } =>
   (error as { code?: unknown })?.code === "ER_DUP_ENTRY";
 
@@ -124,9 +139,16 @@ export function createMysqlAccountStore(pool: mysql.Pool): AccountStore {
     async createUser(user) {
       try {
         const result = await run(
-          "INSERT INTO users (email, password_hash, pseudo, created_at, last_active_at) " +
-            "VALUES (?, ?, ?, ?, ?)",
-          [user.email, user.passwordHash, user.pseudo, user.createdAt, user.createdAt],
+          "INSERT INTO users (email, password_hash, pseudo, language, created_at, last_active_at) " +
+            "VALUES (?, ?, ?, ?, ?, ?)",
+          [
+            user.email,
+            user.passwordHash,
+            user.pseudo,
+            user.language,
+            user.createdAt,
+            user.createdAt,
+          ],
         );
         return { id: result.insertId };
       } catch (error: unknown) {
@@ -137,7 +159,7 @@ export function createMysqlAccountStore(pool: mysql.Pool): AccountStore {
 
     async findUserByEmail(email) {
       const [row] = await rows(
-        "SELECT id, password_hash, email_verified_at FROM users WHERE email = ?",
+        "SELECT id, password_hash, email_verified_at, language FROM users WHERE email = ?",
         [email],
       );
       if (!row) return null;
@@ -145,6 +167,7 @@ export function createMysqlAccountStore(pool: mysql.Pool): AccountStore {
         id: Number(row["id"]),
         passwordHash: String(row["password_hash"]),
         emailVerified: row["email_verified_at"] !== null,
+        language: languageOf(row["language"]),
       };
     },
 
@@ -154,14 +177,16 @@ export function createMysqlAccountStore(pool: mysql.Pool): AccountStore {
     },
 
     async getMe(userId) {
-      const [row] = await rows("SELECT pseudo, pseudo_chosen, avatar FROM users WHERE id = ?", [
-        userId,
-      ]);
+      const [row] = await rows(
+        "SELECT pseudo, pseudo_chosen, avatar, language FROM users WHERE id = ?",
+        [userId],
+      );
       if (!row) return null;
       return {
         pseudo: String(row["pseudo"]),
         pseudoChosen: Boolean(row["pseudo_chosen"]),
         avatar: row["avatar"] === null ? null : Number(row["avatar"]),
+        language: languageOf(row["language"]),
       };
     },
 
@@ -191,6 +216,10 @@ export function createMysqlAccountStore(pool: mysql.Pool): AccountStore {
 
     async setAvatar(userId, avatar) {
       await run("UPDATE users SET avatar = ? WHERE id = ?", [avatar, userId]);
+    },
+
+    async setLanguage(userId, language) {
+      await run("UPDATE users SET language = ? WHERE id = ?", [language, userId]);
     },
 
     async getSettings(userId) {
@@ -230,12 +259,16 @@ export function createMysqlAccountStore(pool: mysql.Pool): AccountStore {
       if (!Number.isInteger(limit) || limit < 1) throw new Error(`bad limit ${limit}`);
       // LIMIT takes no placeholder in a prepared statement: the integer is checked above.
       const found = await rows(
-        "SELECT id, email FROM users WHERE email_verified_at IS NOT NULL " +
+        "SELECT id, email, language FROM users WHERE email_verified_at IS NOT NULL " +
           "AND inactivity_warned_at IS NULL AND last_active_at <= ? " +
           `ORDER BY last_active_at LIMIT ${limit}`,
         [lastActiveBefore],
       );
-      return found.map((row) => ({ id: Number(row["id"]), email: String(row["email"]) }));
+      return found.map((row) => ({
+        id: Number(row["id"]),
+        email: String(row["email"]),
+        language: languageOf(row["language"]),
+      }));
     },
 
     async markInactivityWarned(userId, at, lastActiveBefore) {

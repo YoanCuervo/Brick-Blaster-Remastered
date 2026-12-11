@@ -60,6 +60,7 @@ describe("the pseudo", () => {
       pseudo: "Nova Krak!",
       pseudoChosen: true,
       avatar: null,
+      language: "fr",
     });
   });
 
@@ -109,6 +110,24 @@ describe("the avatar", () => {
       const res = await call(t, "PUT", "/me/avatar", { cookie, body: { avatar } });
       expect(res.statusCode).toBe(400);
     }
+  });
+});
+
+describe("the language", () => {
+  it("is French until the player picks English, and only fr or en", async () => {
+    const t = testApp();
+    const cookie = await signedIn(t);
+    const put = (body: object) => call(t, "PUT", "/me/language", { cookie, body });
+    expect((await call(t, "GET", "/me", { cookie })).json()).toMatchObject({ language: "fr" });
+    expect((await put({ language: "en" })).statusCode).toBe(204);
+    expect((await call(t, "GET", "/me", { cookie })).json()).toMatchObject({ language: "en" });
+    for (const language of ["de", "EN", "", null, 1]) {
+      expect((await put({ language })).statusCode).toBe(400);
+    }
+    expect((await put({ language: "fr", extra: 1 })).statusCode).toBe(400);
+    expect((await call(t, "PUT", "/me/language", { body: { language: "en" } })).statusCode).toBe(
+      401,
+    );
   });
 });
 

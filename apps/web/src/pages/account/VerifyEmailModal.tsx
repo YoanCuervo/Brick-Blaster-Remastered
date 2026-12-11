@@ -1,4 +1,5 @@
 import { Modal } from "../../components/Modal";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { ROUTES } from "../../routes";
 
@@ -9,6 +10,7 @@ interface VerifyEmailModalProps {
 
 /** Shown over the sign-up form once the account is created. */
 export function VerifyEmailModal({ email }: VerifyEmailModalProps) {
+  const t = useT();
   return (
     // The account exists: closing leads on to sign-in rather than back to a spent form.
     <div className="verify-modal">
@@ -33,15 +35,15 @@ export function VerifyEmailModal({ email }: VerifyEmailModalProps) {
           </svg>
         </div>
         <h2 id="verify-title" className="h2">
-          Vérifie ta boîte mail
+          {t.account.checkMailTitle}
         </h2>
         <p className="muted" style={{ margin: 0 }}>
-          Un lien de confirmation a été envoyé à{" "}
-          <strong style={{ color: "var(--text)" }}>{email}</strong>. Clique dessus pour activer ton
-          compte, puis connecte-toi.
+          {t.account.checkMailBefore}
+          <strong style={{ color: "var(--text)" }}>{email}</strong>
+          {t.account.checkMailAfter}
         </p>
         <Link className="btn btn-primary btn-lg" to={ROUTES.signIn}>
-          Aller à la connexion
+          {t.account.goToSignIn}
         </Link>
       </Modal>
     </div>

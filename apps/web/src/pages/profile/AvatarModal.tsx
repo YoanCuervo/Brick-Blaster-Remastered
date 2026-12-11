@@ -1,8 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { GENERIC_ERROR } from "../../api/http";
 import { changeAvatar } from "../../api/profile";
 import { AVATARS, AvatarArt } from "../../components/Avatar";
 import { Modal } from "../../components/Modal";
+import { useT } from "../../i18n/language";
 import { sessionLost } from "./session";
 
 interface AvatarModalProps {
@@ -21,6 +21,7 @@ const MOVES: Record<string, number> = {
 };
 
 export function AvatarModal({ open, avatar, onClose, onSaved }: AvatarModalProps) {
+  const t = useT();
   const [selected, setSelected] = useState(avatar);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -54,9 +55,9 @@ export function AvatarModal({ open, avatar, onClose, onSaved }: AvatarModalProps
     <Modal open={open} onClose={onClose} labelledBy="avatar-title" width={440}>
       <div className="modal-head">
         <h2 id="avatar-title" className="h2">
-          Choisir un avatar
+          {t.profile.chooseAvatar}
         </h2>
-        <button className="close" type="button" aria-label="Fermer" onClick={onClose}>
+        <button className="close" type="button" aria-label={t.common.close} onClick={onClose}>
           ×
         </button>
       </div>
@@ -68,14 +69,14 @@ export function AvatarModal({ open, avatar, onClose, onSaved }: AvatarModalProps
       >
         {AVATARS.map((item, index) => (
           <button
-            key={item.label}
+            key={item.name}
             ref={(node) => {
               buttons.current[index] = node;
             }}
             type="button"
             role="radio"
             aria-checked={selected === index}
-            aria-label={item.label}
+            aria-label={t.avatars[item.name]}
             tabIndex={index === (selected ?? 0) ? 0 : -1}
             className="avatar-choice"
             onClick={() => setSelected(index)}
@@ -86,12 +87,12 @@ export function AvatarModal({ open, avatar, onClose, onSaved }: AvatarModalProps
       </div>
       {failed && (
         <p className="alert alert-danger" role="alert">
-          {GENERIC_ERROR}
+          {t.errors.generic}
         </p>
       )}
       <div className="modal-actions">
         <button className="btn btn-secondary" type="button" onClick={onClose}>
-          Annuler
+          {t.common.cancel}
         </button>
         <button
           className="btn btn-primary"
@@ -99,7 +100,7 @@ export function AvatarModal({ open, avatar, onClose, onSaved }: AvatarModalProps
           aria-busy={pending}
           onClick={() => void save()}
         >
-          Valider
+          {t.common.confirm}
         </button>
       </div>
     </Modal>

@@ -1,4 +1,6 @@
 import {
+  DEFAULT_LANGUAGE,
+  type Language,
   type EmailBody,
   type ResetPasswordBody,
   type SignInBody,
@@ -65,9 +67,9 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
     return token;
   };
 
-  const sendVerification = async (userId: number, email: string) => {
+  const sendVerification = async (userId: number, email: string, language: Language) => {
     const token = await issueToken(userId, "verify_email", VERIFY_EMAIL_TTL_MS);
-    send(verifyEmailMail(email, link(SITE_PATHS.verifyEmail, token), deps.siteUrl));
+    send(verifyEmailMail(language, email, link(SITE_PATHS.verifyEmail, token), deps.siteUrl));
   };
 
   const accepted = (res: FastifyReply) => res.code(202).send({});
@@ -77,6 +79,7 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
     { schema: { body: signUpBody }, preHandler: limitByIp(limits.signUp) },
     async (req, res) => {
       const email = normalizeEmail(req.body.email);
+      const language = req.body.language ?? DEFAULT_LANGUAGE;
       // Hashed whatever happens next, so that a taken email answers in the same time.
       const passwordHash = await hasher.hash(req.body.password);
       const existing = await store.findUserByEmail(email);
@@ -84,6 +87,7 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
         if (existing.emailVerified) {
           send(
             alreadyRegisteredMail(
+              existing.language,
               email,
               link(SITE_PATHS.signIn),
               link(SITE_PATHS.forgotPassword),
@@ -91,7 +95,7 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
             ),
           );
         } else {
-          await sendVerification(existing.id, email);
+          await sendVerification(existing.id, email, existing.language);
         }
         return accepted(res);
       }
@@ -100,6 +104,7 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
           email,
           passwordHash,
           pseudo: provisionalPseudo(),
+          language,
           createdAt: now(),
         });
         if ("id" in created) {
@@ -109,7 +114,7 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
             await deps.trials.claimTrial(sha256(trialId), created.id);
             clearTrialCookie(res);
           }
-          await sendVerification(created.id, email);
+          await sendVerification(created.id, email, language);
           return accepted(res);
         }
         // Signed up twice at once: the other request sends the email.
@@ -136,7 +141,7 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
     async (req, res) => {
       const email = normalizeEmail(req.body.email);
       const user = await store.findUserByEmail(email);
-      if (user && !user.emailVerified) await sendVerification(user.id, email);
+      if (user && !user.emailVerified) await sendVerification(user.id, email, user.language);
       return accepted(res);
     },
   );
@@ -194,7 +199,14 @@ export function authRoutes(app: FastifyInstance, deps: AccountDeps): void {
       const user = await store.findUserByEmail(email);
       if (user) {
         const token = await issueToken(user.id, "reset_password", RESET_PASSWORD_TTL_MS);
-        send(resetPasswordMail(email, link(SITE_PATHS.resetPassword, token), deps.siteUrl));
+        send(
+          resetPasswordMail(
+            user.language,
+            email,
+            link(SITE_PATHS.resetPassword, token),
+            deps.siteUrl,
+          ),
+        );
       }
       return accepted(res);
     },
