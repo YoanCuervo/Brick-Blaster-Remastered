@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { requestPasswordReset } from "../../api/account";
-import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
 import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
+import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
+import { PrivacyNote } from "./PrivacyNote";
 import { checkEmail } from "./validation";
 
 export function ForgotPassword() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
@@ -37,44 +39,38 @@ export function ForgotPassword() {
   return (
     <AuthLayout
       art={ACCOUNT_ART.forgotPassword}
-      title="Mot de passe oublié"
-      lead="Indique l'email de ton compte : tu recevras un lien pour choisir un nouveau mot de passe."
+      title={t.account.forgotTitle}
+      lead={t.account.forgotLead}
     >
       <form noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           id="forgot-email"
-          label="Email"
+          label={t.account.email}
           type="email"
           autoComplete="email"
-          placeholder="toi@exemple.fr"
+          placeholder={t.account.emailPlaceholder}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={emailError}
         />
         <button className="btn btn-primary btn-lg" type="submit" aria-busy={pending}>
-          Envoyer le lien
+          {t.account.sendLink}
         </button>
         {sent && (
           <p className="alert alert-success" role="status">
-            Si ce compte existe, un email a été envoyé.
+            {t.account.forgotSent}
           </p>
         )}
         {failed && (
           <p className="alert alert-danger" role="alert">
-            {GENERIC_ERROR}
+            {t.errors.generic}
           </p>
         )}
       </form>
       <Link className="link auth-back" to={ROUTES.signIn}>
-        Retour à la connexion
+        {t.account.backToSignIn}
       </Link>
-      <p className="hint auth-center" style={{ margin: 0 }}>
-        Tes données sont traitées comme l'explique notre{" "}
-        <Link className="link" to={ROUTES.privacy}>
-          politique de confidentialité
-        </Link>
-        .
-      </p>
+      <PrivacyNote />
     </AuthLayout>
   );
 }

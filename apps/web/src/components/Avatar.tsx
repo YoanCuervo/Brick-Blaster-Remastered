@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
+import type { Dictionary } from "../i18n/fr";
+import { useT } from "../i18n/language";
+
+/** Key of an avatar's name in the dictionaries. */
+export type AvatarName = Exclude<keyof Dictionary["avatars"], "of">;
 
 // In-house stand-ins drawn on a 48×48 grid, until the final avatar artwork exists.
-export const AVATARS: readonly { label: string; background: string; art: ReactNode }[] = [
+export const AVATARS: readonly { name: AvatarName; background: string; art: ReactNode }[] = [
   {
-    label: "Mur",
+    name: "wall",
     background: "#315edb",
     art: (
       <g fill="#ffffff">
@@ -18,7 +23,7 @@ export const AVATARS: readonly { label: string; background: string; art: ReactNo
     ),
   },
   {
-    label: "Balle",
+    name: "ball",
     background: "#111111",
     art: (
       <>
@@ -28,7 +33,7 @@ export const AVATARS: readonly { label: string; background: string; art: ReactNo
     ),
   },
   {
-    label: "Raquette",
+    name: "paddle",
     background: "#d22961",
     art: (
       <g fill="#ffffff">
@@ -38,7 +43,7 @@ export const AVATARS: readonly { label: string; background: string; art: ReactNo
     ),
   },
   {
-    label: "Bonus",
+    name: "bonus",
     background: "#3cc677",
     art: (
       <>
@@ -48,7 +53,7 @@ export const AVATARS: readonly { label: string; background: string; art: ReactNo
     ),
   },
   {
-    label: "Étoile",
+    name: "star",
     background: "#f7972f",
     art: (
       <path
@@ -58,17 +63,17 @@ export const AVATARS: readonly { label: string; background: string; art: ReactNo
     ),
   },
   {
-    label: "Diamant",
+    name: "diamond",
     background: "#315edb",
     art: <path d="M24 7 41 24 24 41 7 24Z" fill="#ffffff" />,
   },
   {
-    label: "Éclair",
+    name: "lightning",
     background: "#111111",
     art: <path d="M27 5 11 27 22 27 19 43 37 19 26 19Z" fill="#f7972f" />,
   },
   {
-    label: "Cœur",
+    name: "heart",
     background: "#d22961",
     art: (
       <path
@@ -78,7 +83,7 @@ export const AVATARS: readonly { label: string; background: string; art: ReactNo
     ),
   },
   {
-    label: "Cible",
+    name: "target",
     background: "#3cc677",
     art: (
       <>
@@ -115,11 +120,12 @@ interface AvatarProps {
 
 /** The chosen avatar, or the pseudo's initials on blue while none is chosen. */
 export function Avatar({ avatar, pseudo, size }: AvatarProps) {
+  const t = useT();
   return (
     <div
       className="av"
       role="img"
-      aria-label={`Avatar de ${pseudo}`}
+      aria-label={t.avatars.of(pseudo)}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {avatar === null ? initials(pseudo) : <AvatarArt index={avatar} />}

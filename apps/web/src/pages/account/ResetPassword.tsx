@@ -1,17 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { resetPassword } from "../../api/account";
-import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
 import { ACCOUNT_ART } from "../../components/levelArt";
 import { TextField } from "../../components/TextField";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { ROUTES } from "../../routes";
 import { RESET_DONE_QUERY } from "./SignIn";
-import { PASSWORD_RULE, checkConfirmation, checkPassword, focusFirstError } from "./validation";
+import { checkConfirmation, checkPassword, focusFirstError, passwordRule } from "./validation";
 
 const ORDER = ["reset-password", "reset-confirmation"] as const;
 
 export function ResetPassword() {
+  const t = useT();
   const [token] = useState(() => new URLSearchParams(window.location.search).get("token") ?? "");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -47,33 +48,33 @@ export function ResetPassword() {
   return (
     <AuthLayout
       art={ACCOUNT_ART.resetPassword}
-      title="Nouveau mot de passe"
-      lead="Toutes tes sessions ouvertes seront déconnectées."
+      title={t.account.resetTitle}
+      lead={t.account.resetLead}
     >
       {linkInvalid ? (
         <>
           <p className="alert alert-danger" role="alert">
-            Ce lien n'est plus valide.
+            {t.account.linkExpired}
           </p>
           <Link className="link auth-back" to={ROUTES.forgotPassword}>
-            Mot de passe oublié
+            {t.account.forgotTitle}
           </Link>
         </>
       ) : (
         <form noValidate onSubmit={(event) => void submit(event)}>
           <TextField
             id="reset-password"
-            label="Nouveau mot de passe"
+            label={t.account.newPassword}
             type="password"
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            hint={PASSWORD_RULE}
+            hint={passwordRule()}
             error={shown("reset-password")}
           />
           <TextField
             id="reset-confirmation"
-            label="Confirmer le mot de passe"
+            label={t.account.confirmPassword}
             type="password"
             autoComplete="new-password"
             value={confirmation}
@@ -81,11 +82,11 @@ export function ResetPassword() {
             error={shown("reset-confirmation")}
           />
           <button className="btn btn-primary btn-lg" type="submit" aria-busy={pending}>
-            Enregistrer
+            {t.common.save}
           </button>
           {failed && (
             <p className="alert alert-danger" role="alert">
-              {GENERIC_ERROR}
+              {t.errors.generic}
             </p>
           )}
         </form>

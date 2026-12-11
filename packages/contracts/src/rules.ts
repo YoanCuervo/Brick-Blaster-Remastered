@@ -8,8 +8,6 @@ export const PASSWORD_MIN = 12;
 /** Bounds the work of one hash; far beyond any password manager's output. */
 export const PASSWORD_MAX = 128;
 export const PASSWORD_PATTERN = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).*$";
-export const PASSWORD_RULE =
-  "12 caractères minimum, avec une minuscule, une majuscule, un chiffre et un caractère spécial.";
 
 /** RFC 5321 limit of a forward path. */
 export const EMAIL_MAX = 254;

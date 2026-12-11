@@ -7,11 +7,11 @@ import {
   type Me,
   type PlayerCard,
 } from "@brick-blaster/contracts";
-import { GENERIC_ERROR } from "../../api/http";
 import { getMe } from "../../api/profile";
 import { getLeaderboard, getPlayerCard } from "../../api/scores";
 import { Avatar } from "../../components/Avatar";
 import { PageLayout } from "../../components/PageLayout";
+import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES, difficultyParam, leaderboardUrl } from "../../routes";
 import { DIFFICULTIES, difficultyName, formatScore } from "../profile/format";
@@ -39,6 +39,7 @@ function RankCell({ rank }: { rank: number | null }) {
 }
 
 export function LeaderboardPage() {
+  const t = useT();
   const [difficulty, setDifficulty] = useState<DifficultyId>(
     () => difficultyParam(new URLSearchParams(window.location.search).get("difficulte")) ?? 1,
   );
@@ -136,7 +137,7 @@ export function LeaderboardPage() {
           <span className="lb-who">
             <Avatar avatar={entry.avatar} pseudo={entry.pseudo} size={36} />
             {entry.pseudo}
-            {isMe && <span className="sr-only"> (toi)</span>}
+            {isMe && <span className="sr-only">{t.common.you}</span>}
           </span>
         </th>
         <td>{formatScore(entry.score)}</td>
@@ -146,15 +147,15 @@ export function LeaderboardPage() {
 
   return (
     <PageLayout
-      title="Classement des Limbes"
+      title={t.leaderboard.title}
       actions={
         !playerKnown ? null : player ? (
           <Link className="btn btn-secondary" to={ROUTES.profile}>
-            <span aria-hidden="true">←</span> Retour au profil
+            <span aria-hidden="true">←</span> {t.nav.backToProfile}
           </Link>
         ) : (
           <Link className="btn btn-secondary" to={ROUTES.signIn}>
-            Se connecter
+            {t.nav.signIn}
           </Link>
         )
       }
@@ -162,14 +163,14 @@ export function LeaderboardPage() {
       <div ref={wrapRef} className="lb-page">
         <div className="lb-head">
           <div>
-            <p className="lb-kicker">En ligne · top {SHOWN_RANKS}</p>
+            <p className="lb-kicker">{t.leaderboard.kicker(SHOWN_RANKS)}</p>
             <h1 className="lb-title">
-              Classement
+              {t.leaderboard.headingTop}
               <br />
-              des Limbes
+              {t.leaderboard.headingBottom}
             </h1>
           </div>
-          <div role="tablist" aria-label="Difficulté" className="lb-tabs">
+          <div role="tablist" aria-label={t.leaderboard.difficulty} className="lb-tabs">
             {DIFFICULTIES.map((d) => (
               <button
                 key={d}
@@ -201,13 +202,13 @@ export function LeaderboardPage() {
         >
           <table className="lb">
             <caption className="sr-only">
-              Top {SHOWN_RANKS}, {difficultyName(difficulty)}
+              {t.leaderboard.caption(SHOWN_RANKS, difficultyName(difficulty))}
             </caption>
             <thead>
               <tr>
-                <th scope="col">Rang</th>
-                <th scope="col">Joueur</th>
-                <th scope="col">Score</th>
+                <th scope="col">{t.leaderboard.rank}</th>
+                <th scope="col">{t.leaderboard.player}</th>
+                <th scope="col">{t.leaderboard.score}</th>
               </tr>
             </thead>
             <tbody>
@@ -215,14 +216,14 @@ export function LeaderboardPage() {
               {failed && (
                 <tr>
                   <td colSpan={3} role="alert" className="lb-unranked">
-                    {GENERIC_ERROR}
+                    {t.errors.generic}
                   </td>
                 </tr>
               )}
               {board && board.entries.length === 0 && (
                 <tr>
                   <td colSpan={3} className="lb-unranked">
-                    Personne n'est encore classé à cette difficulté.
+                    {t.leaderboard.empty}
                   </td>
                 </tr>
               )}
@@ -230,7 +231,7 @@ export function LeaderboardPage() {
                 <tr className="lb-gap">
                   <td colSpan={3}>
                     <button className="lb-more" type="button" onClick={() => setExpanded(true)}>
-                      … jusqu'au rang {SHOWN_RANKS}
+                      {t.leaderboard.more(SHOWN_RANKS)}
                     </button>
                   </td>
                 </tr>
@@ -243,10 +244,10 @@ export function LeaderboardPage() {
                     <span className="lb-who">
                       <Avatar avatar={player.avatar} pseudo={player.pseudo} size={36} />
                       {player.pseudo}
-                      <span className="sr-only"> (toi)</span>
+                      <span className="sr-only">{t.common.you}</span>
                     </span>
                   </th>
-                  <td className="lb-unranked">Pas encore classé</td>
+                  <td className="lb-unranked">{t.leaderboard.unranked}</td>
                 </tr>
               )}
             </tbody>
@@ -260,9 +261,9 @@ export function LeaderboardPage() {
               <strong>{card.entry.pseudo}</strong>
             </div>
             <dl>
-              <dt>Meilleur score</dt>
+              <dt>{t.leaderboard.bestScore}</dt>
               <dd>{shownCard ? formatScore(shownCard.score) : "…"}</dd>
-              <dt>Parties jouées</dt>
+              <dt>{t.leaderboard.gamesPlayed}</dt>
               <dd>{shownCard ? formatScore(shownCard.gamesPlayed) : "…"}</dd>
             </dl>
           </div>

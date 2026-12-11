@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { verifyEmail } from "../../api/account";
-import { GENERIC_ERROR } from "../../api/http";
 import { AuthLayout } from "../../components/AuthLayout";
 import { ACCOUNT_ART } from "../../components/levelArt";
+import { useT } from "../../i18n/language";
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
 
@@ -10,6 +10,7 @@ type State = "pending" | "done" | "invalid" | "error";
 
 /** Target of the link in the verification email: « /verification-email?token=… ». */
 export function VerifyEmail() {
+  const t = useT();
   const [token] = useState(() => new URLSearchParams(window.location.search).get("token") ?? "");
   const [state, setState] = useState<State>(token === "" ? "invalid" : "pending");
 
@@ -32,37 +33,37 @@ export function VerifyEmail() {
   return (
     <AuthLayout
       art={ACCOUNT_ART.verifyEmail}
-      title="Confirmation de l'email"
-      lead="Dernière étape avant ta première partie."
+      title={t.account.verifyTitle}
+      lead={t.account.verifyLead}
     >
       {state === "pending" && (
         <p className="muted" role="status" aria-busy="true">
-          Vérification en cours…
+          {t.account.verifyPending}
         </p>
       )}
       {state === "done" && (
         <>
           <p className="alert alert-success" role="status">
-            Email confirmé. Ton compte est actif.
+            {t.account.verifyDone}
           </p>
           <Link className="btn btn-primary btn-lg" to={ROUTES.signIn}>
-            Se connecter
+            {t.nav.signIn}
           </Link>
         </>
       )}
       {state === "invalid" && (
         <>
           <p className="alert alert-danger" role="alert">
-            Ce lien n'est plus valide. Connecte-toi pour en recevoir un nouveau.
+            {t.account.linkExpiredSignIn}
           </p>
           <Link className="btn btn-primary btn-lg" to={ROUTES.signIn}>
-            Aller à la connexion
+            {t.account.goToSignIn}
           </Link>
         </>
       )}
       {state === "error" && (
         <p className="alert alert-danger" role="alert">
-          {GENERIC_ERROR}
+          {t.errors.generic}
         </p>
       )}
     </AuthLayout>

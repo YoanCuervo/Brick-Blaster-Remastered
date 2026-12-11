@@ -7,6 +7,7 @@ import { PageLayout } from "../../components/PageLayout";
 import { useAccountSettings } from "../../hooks/useAccountSettings";
 import { useScoreTables } from "../../hooks/useScoreTables";
 import { SITE_WORLDS, useServerGames, type EngineGame } from "../../hooks/useServerGames";
+import { useT } from "../../i18n/language";
 import { Link, navigate } from "../../router";
 import { ROUTES, WORLD_PARAMS, difficultyParam, signInUrl } from "../../routes";
 import { difficultyName, worldName } from "../profile/format";
@@ -36,6 +37,7 @@ const signInAgain = () =>
   navigate(signInUrl(window.location.pathname + window.location.search), { replace: true });
 
 export function Play() {
+  const t = useT();
   const chosen = readChoice(window.location.search);
   // The engine is only mounted once the session is known to be there.
   const [signedIn, setSignedIn] = useState(false);
@@ -79,11 +81,11 @@ export function Play() {
 
   return (
     <PageLayout
-      title="Jouer"
+      title={t.play.title}
       footer={false}
       actions={
         <Link className="btn btn-secondary" to={ROUTES.profile}>
-          <span aria-hidden="true">←</span> Retour au profil
+          <span aria-hidden="true">←</span> {t.nav.backToProfile}
         </Link>
       }
     >
@@ -99,7 +101,7 @@ export function Play() {
             }}
             info={
               <>
-                <span>{chosen.ranked ? "Limbes classé" : worldName(chosen.world)}</span>
+                <span>{chosen.ranked ? t.play.ranked : worldName(chosen.world)}</span>
                 <span className="muted play-mode">{difficultyName(chosen.difficulty)}</span>
                 <GameOutcomeLine outcome={games.outcome} />
               </>
