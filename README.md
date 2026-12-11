@@ -1,10 +1,10 @@
 # Brick Blaster Remastered
 
-Remake fidèle de **Brick Blaster**, un casse-briques français sorti en 1999 et créé par Eclipse, un groupe de la démoscène. Le jeu tourne dans le navigateur et sous Windows 10+.
+Remake fidèle de **Brick Blaster**, un casse-briques français sorti en 1999 et créé par Eclipse, un groupe de la démoscène. Il se joue en ligne sur [brickblaster.fr](https://brickblaster.fr), avec compte et classements, et sous Windows 10+.
 
 Le jeu était écrit à la main en assembleur x86. Les règles du remake ont été retrouvées par **rétro-ingénierie de l'exécutable** : désassemblage, lecture des routines, puis vérification sur le jeu d'origine. Le remake les reprend au pixel et au tick près, et corrige ce qui rend l'original injouable aujourd'hui : une souris saccadée et un plantage dès que le jeu perd le plein écran.
 
-> Ce dépôt ne contient que du code. Les graphismes, sons, musiques et niveaux appartiennent à Eclipse et ne sont jamais versionnés (voir [Lancer le projet](#lancer-le-projet)).
+> Les graphismes, sons, musiques et niveaux d'origine appartiennent à Eclipse et ne sont pas versionnés (voir [Lancer le projet](#lancer-le-projet)). Le site utilise ses propres assets libres, listés dans [`CREDITS.md`](CREDITS.md).
 
 ## L'édition de 1999
 
@@ -25,6 +25,7 @@ Brick Blaster est sorti en 1999 sur CD-ROM chez Média Pocket, dans sa collectio
 - **Décodeur FLC maison.** Les animations d'origine sont lues par un décodeur écrit pour le projet, sans dépendance.
 - **Musique d'époque.** Les modules MOD originaux sont joués par libopenmpt (en WebAssembly), embarqué dans le projet pour fonctionner hors ligne.
 - **Tests.** Chaque règle décodée est couverte par un test Vitest, soit plus de 570 tests. Des parties entières sont aussi jouées automatiquement, et un joueur simulé vérifie que chaque brique de Limbes reste atteignable.
+- **Scores vérifiés par le serveur.** Chaque partie part d'une graine fournie par le serveur et n'envoie que le journal de ses entrées : l'API la rejoue avec le même moteur, dans des worker threads, et calcule elle-même le score. Aucun score n'est cru sur parole.
 - **Version Windows.** Le même code est empaqueté avec Electron dans un installeur NSIS. Il est servi par un protocole interne (`app://`), avec une politique de sécurité stricte et sans accès réseau.
 
 ## Contenu de la V1
@@ -36,20 +37,31 @@ Brick Blaster est sorti en 1999 sur CD-ROM chez Média Pocket, dans sa collectio
 - Les sons et musiques d'origine, et 3 niveaux de difficulté.
 - **Version navigateur seulement** : un 3ᵉ monde, « Limbes », avec 50 niveaux, des fonds calculés (orbitales de l'atome d'hydrogène) et des musiques sous licence libre (voir [`CREDITS.md`](CREDITS.md)). S'y ajoutent des meilleurs scores par monde et par difficulté.
 
-Les écarts assumés avec l'original et les choix techniques sont détaillés dans le [cadrage](docs/cadrage.md).
+## Contenu de la V2 : le site
+
+- Une partie d'essai sans compte, puis l'inscription par e-mail.
+- Les parties solo et classées, sur les 3 mondes et les 3 difficultés, avec un classement par monde et par difficulté.
+- Un profil avec ses records, ses réglages de jeu enregistrés sur le compte et le téléchargement de la version Windows.
+- La suppression du compte à tout moment, depuis le site.
+- Le strict nécessaire en données : e-mail, pseudo et mot de passe haché ; ni publicité ni mesure d'audience, seulement deux cookies techniques. Le détail est dans la [politique de confidentialité](https://brickblaster.fr/confidentialite).
+
+Les écarts assumés avec l'original et les choix techniques sont détaillés dans le [cadrage](docs/cadrage.md). La suite est dans le [backlog](docs/backlog.md).
 
 ## Stack
 
 | Rôle | Outil |
 |---|---|
-| Langage, rendu | TypeScript, Canvas 2D |
+| Langage, rendu du jeu | TypeScript, Canvas 2D |
+| Site | React, routeur maison |
+| API | Node.js, Fastify, MySQL |
 | Build, serveur de développement | Vite |
 | Musique | chiptune3 (libopenmpt en WebAssembly) |
 | Tests | Vitest |
 | Qualité | ESLint (typescript-eslint), Prettier |
 | Version Windows | Electron, electron-builder |
 | Outils de rétro-ingénierie | Python, Pillow, capstone |
-| Stockage | localStorage (scores et réglages), sans backend |
+| Stockage | MySQL côté API (comptes, parties, classements) ; localStorage pour la version Windows |
+| Déploiement | Docker, Caddy |
 
 ## Lancer le projet
 
@@ -88,6 +100,8 @@ npm test
 
 Autres commandes : `npm run build` (vérification des types et build de production), `npm run lint`, `npm run electron:dev` (le jeu dans Electron).
 
+Le site (`npm run dev:web`, sur http://localhost:5174) s'appuie sur l'API (`npm run dev:api`), qui demande une base MySQL locale et ses variables d'environnement, décrites dans `apps/api/src/config.ts`. Les migrations se lancent avec `npm run migrate`.
+
 ## Organisation du dépôt
 
 Le dépôt est un monorepo (workspaces npm) : les commandes se lancent toutes depuis la racine.
@@ -102,15 +116,19 @@ packages/game/      le jeu : moteur et version navigateur
     audio/          sons et musique
     ui/             menus, réglages, scores, films, transitions
     data/           lecture des formats d'origine (niveaux, images, FLC, WAV, palette)
+packages/contracts/ schémas et types partagés entre le site et l'API
+apps/web/           le site (React)
+apps/api/           l'API (Fastify, MySQL) et ses migrations
 apps/desktop/       processus principal de la version Windows (Electron)
+deploy/             images Docker et configuration Caddy du déploiement
 tools/              extraction des assets, désassemblage, génération des fonds de Limbes
-docs/               cadrage du projet
+docs/               cadrage, backlog, modèle de données
 ```
 
 ## Méthode de travail
 
-Chaque tâche a sa branche et sa pull request vers `develop`, et `main` ne reçoit `develop` que par pull request. Les commits suivent les Conventional Commits. L'historique des [pull requests](https://github.com/YoanCuervo/Brick-Blaster-Remastered/pulls?q=is%3Apr) montre la construction du jeu étape par étape, de la boucle de jeu jusqu'à la version Windows.
+Chaque tâche a sa branche et sa pull request vers `develop`, et `main` ne reçoit `develop` que par pull request. Les commits suivent les Conventional Commits. L'historique des [pull requests](https://github.com/YoanCuervo/Brick-Blaster-Remastered/pulls?q=is%3Apr) montre la construction du jeu étape par étape, de la boucle de jeu jusqu'au site en ligne.
 
 ## Mentions légales
 
-Brick Blaster, ses graphismes, ses sons, ses musiques et ses niveaux appartiennent à Eclipse et à leurs auteurs. Ce projet, personnel et non commercial, n'en distribue aucun : il ne publie que le code du remake. L'installeur Windows, qui embarque les assets d'origine, n'est jamais publié.
+Brick Blaster, ses graphismes, ses sons, ses musiques et ses niveaux appartiennent à Eclipse et à leurs auteurs. Ce projet est personnel et non commercial. L'installeur Windows, qui embarque les assets d'origine, est proposé dans les [releases](https://github.com/YoanCuervo/Brick-Blaster-Remastered/releases/latest). Les mentions légales du site sont sur [brickblaster.fr/mentions-legales](https://brickblaster.fr/mentions-legales).
