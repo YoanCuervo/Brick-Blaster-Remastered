@@ -278,7 +278,7 @@ def space_1():
 
 def space_2():
     """A spiral galaxy seen at a slant: yellow core, grey-blue arms."""
-    img = place(source("andromeda"), (512, 330), 0.95, 12, SPACE_SIZE, (200, 150))
+    img = place(source("andromeda"), (512, 330), 0.95, 12, SPACE_SIZE, (200, 195))
     grey = img.convert("L")
     tone = ramp(
         grey,
