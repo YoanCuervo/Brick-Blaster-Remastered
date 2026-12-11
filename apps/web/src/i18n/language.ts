@@ -1,12 +1,9 @@
+import { DEFAULT_LANGUAGE, isLanguage, type Language } from "@brick-blaster/contracts";
 import { useSyncExternalStore } from "react";
 import { en } from "./en";
 import { fr, type Dictionary } from "./fr";
 
-export const LANGUAGES = ["fr", "en"] as const;
-export type Language = (typeof LANGUAGES)[number];
-
-/** French stays the site's language until the player picks another one. */
-export const DEFAULT_LANGUAGE: Language = "fr";
+export { DEFAULT_LANGUAGE, isLanguage, type Language };
 
 /** Same prefix as the game's own keys (packages/game/src/ui/settings.ts). */
 const STORAGE_KEY = "brick-blaster.language";
@@ -15,9 +12,6 @@ const DICTIONARIES: Record<Language, Dictionary> = { fr, en };
 
 /** Locale of the Intl formats: British English writes dates day first, as French does. */
 const LOCALES: Record<Language, string> = { fr: "fr-FR", en: "en-GB" };
-
-export const isLanguage = (value: unknown): value is Language =>
-  LANGUAGES.includes(value as Language);
 
 /** Anything but a known language, or no storage at all (private mode, tests), reads as French. */
 function readStored(): Language {

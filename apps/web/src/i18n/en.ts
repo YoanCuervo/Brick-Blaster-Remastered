@@ -154,9 +154,13 @@ export const en: Dictionary = {
     changePassword: "Change password",
     deleteAccount: "Delete my account",
     signOut: "Sign out",
+    language: "Languages",
     footerTerms: "Terms",
     footerPrivacy: "Privacy",
     chooseAvatar: "Choose an avatar",
+    chooseLanguage: "Choose your language",
+    languageHint:
+      "The site and your account emails (confirmation, forgotten password, notices) switch to this language, on all your devices.",
     pseudoTaken: "This username is already taken.",
     pseudoRefused: "This username is not allowed.",
     newPseudo: "New username",

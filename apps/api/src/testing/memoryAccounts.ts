@@ -1,4 +1,4 @@
-import type { AccountSettings, Me } from "@brick-blaster/contracts";
+import type { AccountSettings, Language, Me } from "@brick-blaster/contracts";
 import {
   type AccountStore,
   type AccountToken,
@@ -16,6 +16,7 @@ interface UserRow {
   pseudo: string;
   pseudoChosen: boolean;
   avatar: number | null;
+  language: Language;
   settings: AccountSettings;
   emailVerifiedAt: Date | null;
   createdAt: Date;
@@ -63,6 +64,7 @@ export function memoryAccounts(): MemoryAccounts {
         pseudo: user.pseudo,
         pseudoChosen: false,
         avatar: null,
+        language: user.language,
         settings: { musicVolume: null, mouseSensitivity: null },
         emailVerifiedAt: null,
         createdAt: user.createdAt,
@@ -74,7 +76,12 @@ export function memoryAccounts(): MemoryAccounts {
     async findUserByEmail(email) {
       const u = [...users.values()].find((row) => row.email === email);
       return u
-        ? { id: u.id, passwordHash: u.passwordHash, emailVerified: !!u.emailVerifiedAt }
+        ? {
+            id: u.id,
+            passwordHash: u.passwordHash,
+            emailVerified: !!u.emailVerifiedAt,
+            language: u.language,
+          }
         : null;
     },
     async findPasswordHash(userId) {
@@ -82,7 +89,9 @@ export function memoryAccounts(): MemoryAccounts {
     },
     async getMe(userId): Promise<Me | null> {
       const u = users.get(userId);
-      return u ? { pseudo: u.pseudo, pseudoChosen: u.pseudoChosen, avatar: u.avatar } : null;
+      return u
+        ? { pseudo: u.pseudo, pseudoChosen: u.pseudoChosen, avatar: u.avatar, language: u.language }
+        : null;
     },
     async markEmailVerified(userId, at) {
       const u = users.get(userId);
@@ -101,6 +110,10 @@ export function memoryAccounts(): MemoryAccounts {
     async setAvatar(userId, avatar) {
       const u = users.get(userId);
       if (u) u.avatar = avatar;
+    },
+    async setLanguage(userId, language) {
+      const u = users.get(userId);
+      if (u) u.language = language;
     },
     async getSettings(userId) {
       const u = users.get(userId);
@@ -135,7 +148,7 @@ export function memoryAccounts(): MemoryAccounts {
         )
         .sort((a, b) => a.lastActiveAt.getTime() - b.lastActiveAt.getTime())
         .slice(0, limit)
-        .map((u) => ({ id: u.id, email: u.email }));
+        .map((u) => ({ id: u.id, email: u.email, language: u.language }));
     },
     async markInactivityWarned(userId, at, lastActiveBefore) {
       const u = users.get(userId);
