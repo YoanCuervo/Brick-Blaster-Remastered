@@ -67,7 +67,7 @@ import { SheetRecolorer } from "./render/recolor";
 import { WideView } from "./render/demoSides";
 import { SCREEN_HEIGHT, SCREEN_WIDTH, Screen } from "./render/screen";
 import { ACTIVE_SKIN, type PlayerSkin, skinnedCapsule, skinnedFrame } from "./render/skin";
-import { ENDING_STEPS, Film } from "./ui/film";
+import { ENDING_STEPS, Film, playsEndFilm } from "./ui/film";
 import { FinalScreen } from "./ui/final";
 import { type StopReason, leaveTarget } from "./ui/leave";
 import { type Arrow, Menu, type MenuEvent, withLimbesLabel } from "./ui/menu";
@@ -593,15 +593,19 @@ export async function mountGame(
   /** 0x408710: module and fade out of 0x407143, its FLC, a fade out, then the text. */
   function showEnding(): void {
     document.exitPointerLock();
-    endFile = undefined;
     endFilm = null;
-    loadEndFilm().then(
-      (file) => (endFile = file),
-      (error: unknown) => {
-        console.error(error);
-        endFile = null;
-      },
-    );
+    if (playsEndFilm(desktop)) {
+      endFile = undefined;
+      loadEndFilm().then(
+        (file) => (endFile = file),
+        (error: unknown) => {
+          console.error(error);
+          endFile = null;
+        },
+      );
+    } else {
+      endFile = null;
+    }
     const t = new Transition({
       musicTicks: musicTicks(SCORES_MUSIC),
       onMusic: () => audio.playMusic(SCORES_MUSIC),
@@ -622,10 +626,9 @@ export async function mountGame(
       if (endFile === undefined) return;
       // 0x40715E goes on without the film.
       if (endFile === null) return showFinal();
-      // The .exe keeps the original's film, which nothing ends.
-      endFilm = new Film(endFile, ENDING_STEPS, !desktop);
+      endFilm = new Film(endFile, ENDING_STEPS);
     }
-    if (endFilm.tick(fire.take(), anyKeyPressed)) {
+    if (endFilm.tick(fire.take())) {
       // The last picture is on screen as soon as it is decoded: it is the one that fades out.
       films.draw(ctx, endFilm, endFilm.fade);
       startTransition(new Transition(), showFinal);
