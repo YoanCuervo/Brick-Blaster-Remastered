@@ -1,14 +1,19 @@
 import { Link } from "../../router";
 import { ROUTES } from "../../routes";
 import { BACKUP_RETENTION_DAYS, SERVER_LOG_RETENTION_DAYS } from "./legalInfo";
+import { useLanguage } from "../../i18n/language";
 import { ContactEmail, LegalPage, LegalSection } from "./LegalPage";
+import { PrivacyPolicyEn } from "./PrivacyPolicy.en";
 
 /**
  * Written from what the code does: apps/api/migrations (what is stored), apps/api/src/cleanup.ts,
  * auth/sessions.ts and auth/trial.ts (how long), http/rateLimit.ts (the IP, in memory only),
- * app.ts and deploy/compose.yaml (the logs).
- * Any change there must be reflected here.
+ * app.ts and deploy/compose.yaml (the logs), apps/web/src/i18n/language.ts (the language).
+ * Any change there must be reflected here and in PrivacyPolicy.en.tsx, its translation.
  */
+export function PrivacyPolicy() {
+  return useLanguage() === "en" ? <PrivacyPolicyEn /> : <PrivacyPolicyFr />;
+}
 
 interface Row {
   data: string;
@@ -101,7 +106,7 @@ const ROWS: Row[] = [
   },
 ];
 
-export function PrivacyPolicy() {
+function PrivacyPolicyFr() {
   return (
     <LegalPage title="Politique de confidentialité">
       <LegalSection title="Qui traite tes données">
@@ -188,8 +193,8 @@ export function PrivacyPolicy() {
         <p>
           Ils ne contiennent qu'un identifiant aléatoire, ne sont lisibles ni par les pages ni par
           un autre site, et ne servent à aucun suivi. Le navigateur garde aussi, dans son stockage
-          local, tes réglages et la table des meilleurs scores affichée par le jeu. Tout cela est
-          exempté de consentement : il n'y a donc pas de bandeau cookies.
+          local, tes réglages, ta langue et la table des meilleurs scores affichée par le jeu. Tout
+          cela est exempté de consentement : il n'y a donc pas de bandeau cookies.
         </p>
         <p>
           Les polices et toutes les ressources du site sont servies par le site lui-même : aucune
