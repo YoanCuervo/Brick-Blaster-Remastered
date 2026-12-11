@@ -18,6 +18,17 @@ export interface Release {
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: "2.1.0",
+    date: "2026-12-12",
+    added: [
+      {
+        fr: "Le site et le jeu sont disponibles en anglais.",
+        en: "The site and the game are available in English.",
+      },
+    ],
+    fixed: [],
+  },
+  {
     version: "2.0.1",
     date: "2026-12-11",
     added: [

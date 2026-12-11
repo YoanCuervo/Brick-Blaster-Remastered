@@ -1,6 +1,6 @@
 {
   "name": "@brick-blaster/game",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "description": "Brick Blaster engine and browser version",
   "type": "module",

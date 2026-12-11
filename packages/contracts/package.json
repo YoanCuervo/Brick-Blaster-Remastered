@@ -1,6 +1,6 @@
 {
   "name": "@brick-blaster/contracts",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "description": "Request and reply shapes shared by the website and its API",
   "type": "module",

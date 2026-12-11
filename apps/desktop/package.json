@@ -1,7 +1,7 @@
 {
   "name": "@brick-blaster/desktop",
   "productName": "Brick Blaster Remastered",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "description": "Faithful remake of Brick Blaster (Eclipse, 1999)",
   "author": "Brick Blaster Remastered",
