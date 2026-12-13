@@ -248,7 +248,8 @@ export const en: Dictionary = {
   },
   game: {
     begin: "Click to start",
-    pauseHint: "Press P to pause the game",
+    pauseHint: 'Press the "P" key to pause the game',
+    leaveHint: 'Press the "ESC" key to leave the game',
     loading: "Loading the game…",
     loadFailed: "The game could not load.",
     fullscreen: "Full screen",

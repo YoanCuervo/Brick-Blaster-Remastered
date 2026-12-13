@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { GameEndReport, GameHandle, MountOptions, Settings } from "@brick-blaster/game/mount";
+import { usePointerLocked } from "../hooks/usePointerLocked";
 import { useLanguage, useT } from "../i18n/language";
 import { BrickArt } from "./BrickArt";
 import { GameSettings } from "./GameSettings";
@@ -17,6 +18,8 @@ const BAR_SPACE = 48 + 14;
 const INFO_SPACE = 24 + 14;
 /** Room kept under the bar, as the page's bottom padding. */
 const BOTTOM_SPACE = 32;
+/** The key hints beside the card (.game-frame-hints-beside): gap, width, margin to the window. */
+const HINTS_SPACE = 24 + 300 + 16;
 
 export type GameStart = NonNullable<MountOptions["start"]>;
 
@@ -62,6 +65,8 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const sidesRef = useRef<HTMLCanvasElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [scale, setScale] = useState(1);
+  const [hintsBeside, setHintsBeside] = useState(false);
+  const locked = usePointerLocked();
   const [status, setStatus] = useState<Status>("loading");
   const handle = useRef<GameHandle | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -95,6 +100,17 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
     onSettingsChange.current = game?.onSettingsChange;
   });
 
+  // With every control inert, Tab would leave the page for the browser's own bar, and the
+  // browser would then take the mouse back in the middle of the game.
+  useEffect(() => {
+    if (!locked) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") event.preventDefault();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [locked]);
+
   const refit = useCallback(() => {
     const area = rootRef.current?.parentElement;
     if (!hasGame || !area) return;
@@ -107,7 +123,11 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
     const top = area.getBoundingClientRect().top + window.scrollY;
     const width = document.documentElement.clientWidth - 2 * 40 - CARD_CHROME;
     const height = window.innerHeight - top - INFO_SPACE - CARD_CHROME - BAR_SPACE - BOTTOM_SPACE;
-    setScale(fitScale(width, height));
+    const fitted = fitScale(width, height);
+    setScale(fitted);
+    // The hints take what the centred card leaves: they never weigh on the scale.
+    const side = (document.documentElement.clientWidth - SCREEN_WIDTH * fitted - CARD_CHROME) / 2;
+    setHintsBeside(side >= HINTS_SPACE);
   }, [hasGame]);
 
   useLayoutEffect(() => {
@@ -194,6 +214,13 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   };
   const waiting = status === "running" && world !== undefined && !begun;
 
+  const hints = (
+    <div className={hintsBeside ? "game-frame-hints game-frame-hints-beside" : "game-frame-hints"}>
+      <p>{t.game.pauseHint}</p>
+      <p>{t.game.leaveHint}</p>
+    </div>
+  );
+
   const size = { width: SCREEN_WIDTH * scale, height: SCREEN_HEIGHT * scale };
 
   return (
@@ -229,7 +256,6 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
               {waiting && (
                 <button type="button" className="game-frame-begin" onClick={begin}>
                   <span className="game-frame-begin-title">{t.game.begin}</span>
-                  <span className="game-frame-begin-hint">{t.game.pauseHint}</span>
                 </button>
               )}
               {status !== "running" && (
@@ -242,10 +268,13 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
             (children ?? <BrickArt />)
           )}
         </div>
+        {hasGame && hintsBeside && hints}
       </div>
       <div
         className={hasGame ? "game-frame-bar game-frame-bar-live" : "game-frame-bar"}
         style={hasGame ? { width: size.width + CARD_CHROME } : undefined}
+        // No pointer to click with while the game holds the mouse: out of keyboard reach too.
+        inert={locked}
       >
         {hasGame ? (
           // Sensitivity on the left, volume in the middle: grid cells of the bar.
@@ -270,6 +299,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
           )}
         </span>
       </div>
+      {hasGame && !hintsBeside && hints}
     </div>
   );
 }
