@@ -8,6 +8,8 @@ interface ModalProps {
   width?: number;
   /** `alertdialog` for a destructive confirmation. */
   role?: "dialog" | "alertdialog";
+  /** `false` when a stray click outside would lose typed text; Escape still closes. */
+  closeOnScrim?: boolean;
   children: ReactNode;
 }
 
@@ -15,7 +17,15 @@ interface ModalProps {
  * Built on the native <dialog>: showModal() gives the focus trap, the inert page behind,
  * Escape to close and the ::backdrop scrim without any library.
  */
-export function Modal({ open, onClose, labelledBy, width = 460, role, children }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  labelledBy,
+  width = 460,
+  role,
+  closeOnScrim = true,
+  children,
+}: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -26,8 +36,8 @@ export function Modal({ open, onClose, labelledBy, width = 460, role, children }
   }, [open]);
 
   // A click on the dialog element itself, not on its content, lands on the scrim.
-  const closeOnScrim = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) onClose();
+  const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (closeOnScrim && event.target === event.currentTarget) onClose();
   };
 
   const style: CSSProperties = { width, maxWidth: "calc(100vw - 32px)" };
@@ -43,7 +53,7 @@ export function Modal({ open, onClose, labelledBy, width = 460, role, children }
         event.preventDefault();
         onClose();
       }}
-      onClick={closeOnScrim}
+      onClick={handleClick}
     >
       <div className="modal-body">{children}</div>
     </dialog>

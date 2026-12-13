@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { usePointerLocked } from "../hooks/usePointerLocked";
 import { useT } from "../i18n/language";
 import { Link } from "../router";
 import { ROUTES } from "../routes";
@@ -25,6 +26,7 @@ export function PageLayout({
   children,
 }: PageLayoutProps) {
   const t = useT();
+  const locked = usePointerLocked();
   useEffect(() => {
     document.title = `${title} · Brick Blaster Remastered`;
   }, [title]);
@@ -33,7 +35,7 @@ export function PageLayout({
     <div className={className ? `page ${className}` : "page"}>
       <Backdrop />
       {actions !== false && (
-        <header className="topbar">
+        <header className="topbar" inert={locked}>
           <Wordmark />
           <div className="topbar-actions">
             {actions}

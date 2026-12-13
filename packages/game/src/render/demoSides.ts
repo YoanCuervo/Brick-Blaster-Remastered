@@ -41,24 +41,96 @@ export function sidePieces(side: number): SidePiece[] {
   return pieces;
 }
 
+/** The buffer of a WideView, and where the game screen stands in it. */
+export interface ViewLayout {
+  width: number;
+  height: number;
+  /** Whole enlargement of the game screen. */
+  factor: number;
+  x: number;
+  y: number;
+}
+
+/** The whole screen at its own resolution, its sides widened to a page's frame. */
+export function frameLayout(width: number, height: number): ViewLayout {
+  const side = sideWidth(width, height);
+  return { width: SCREEN_WIDTH + 2 * side, height: SCREEN_HEIGHT, factor: 1, x: side, y: 0 };
+}
+
+/**
+ * Above this scale a fractional one is reached from the factor below it: the next one up would
+ * make the buffer larger than a 4K screen, to sharpen edges already under a quarter of a pixel.
+ */
+const MAX_ROUNDED_UP = 4;
+
+/**
+ * The largest game screen that fits a display of `width` × `height` device pixels, whole scale
+ * or not. The buffer enlarges it by a whole factor, and the browser brings that to the display:
+ * one to one when the scale is whole, smoothly otherwise.
+ */
+export function displayLayout(width: number, height: number): ViewLayout {
+  const scale = Math.min(width / SCREEN_WIDTH, height / SCREEN_HEIGHT);
+  if (!(scale > 0)) return frameLayout(0, 0);
+  const factor = Math.max(1, scale < MAX_ROUNDED_UP ? Math.ceil(scale) : Math.floor(scale));
+  const bufferWidth = Math.round((width * factor) / scale);
+  const bufferHeight = Math.round((height * factor) / scale);
+  return {
+    width: bufferWidth,
+    height: bufferHeight,
+    factor,
+    x: Math.floor((bufferWidth - SCREEN_WIDTH * factor) / 2),
+    y: Math.floor((bufferHeight - SCREEN_HEIGHT * factor) / 2),
+  };
+}
+
+/** The canvas in device pixels; Safari only knows its size in CSS pixels. */
+function deviceSize(entry: ResizeObserverEntry): { width: number; height: number } {
+  const box = entry.devicePixelContentBoxSize?.[0];
+  if (box) return { width: box.inlineSize, height: box.blockSize };
+  const { width, height } = entry.contentRect;
+  return {
+    width: Math.round(width * devicePixelRatio),
+    height: Math.round(height * devicePixelRatio),
+  };
+}
+
 /**
  * A page's canvas showing the game screen widened to its own proportions: the screen in the
  * middle, copies of its side decor around it, so worlds and fades always match.
  */
 export class WideView {
-  private side = 0;
+  private layout = frameLayout(0, 0);
+  private last: { screen: CanvasImageSource; decor: boolean } | null = null;
   private readonly out: CanvasRenderingContext2D;
 
+  /**
+   * "frame": a picture in the page, drawn at the game's own resolution.
+   * "display": the canvas covers the display, and shows the game as large as it fits.
+   */
   constructor(
     private readonly canvas: HTMLCanvasElement,
     signal: AbortSignal,
+    mode: "frame" | "display",
   ) {
     const out = canvas.getContext("2d", { alpha: false });
     if (!out) throw new Error("2D context unavailable");
     this.out = out;
-    this.fit();
-    const resize = new ResizeObserver(() => this.fit());
-    resize.observe(canvas);
+    if (mode === "frame") this.fit(frameLayout(canvas.clientWidth, canvas.clientHeight));
+    const resize = new ResizeObserver(([entry]) => {
+      if (mode === "frame") {
+        this.fit(frameLayout(canvas.clientWidth, canvas.clientHeight));
+      } else {
+        const { width, height } = deviceSize(entry!);
+        this.fit(displayLayout(width, height));
+      }
+    });
+    try {
+      resize.observe(canvas, {
+        box: mode === "display" ? "device-pixel-content-box" : "content-box",
+      });
+    } catch {
+      resize.observe(canvas);
+    }
     signal.addEventListener("abort", () => resize.disconnect());
   }
 
@@ -67,16 +139,24 @@ export class WideView {
     return this.canvas.clientHeight > 0;
   }
 
-  private fit(): void {
-    this.side = sideWidth(this.canvas.clientWidth, this.canvas.clientHeight);
-    this.canvas.width = SCREEN_WIDTH + 2 * this.side;
-    this.canvas.height = SCREEN_HEIGHT;
+  private fit(layout: ViewLayout): void {
+    this.layout = layout;
+    this.canvas.width = layout.width;
+    this.canvas.height = layout.height;
     this.out.imageSmoothingEnabled = false;
+    // Resizing cleared the canvas after this frame's draw: without this, it would show black.
+    if (this.last) this.present(this.last.screen, this.last.decor);
   }
 
   /** Draws `screen` between copies of its side decor, or between black sides without `decor`. */
   present(screen: CanvasImageSource, decor = true): void {
-    const { out, side } = this;
+    this.last = { screen, decor };
+    const { out } = this;
+    const { width, factor, x, y } = this.layout;
+    // Counted on the right, never the narrower one, in game pixels: the copies may overrun.
+    const side = Math.ceil((width - x) / factor) - SCREEN_WIDTH;
+    // Back to game pixels, from the left end of the widened screen.
+    out.setTransform(factor, 0, 0, factor, x - side * factor, y);
     out.drawImage(screen, side, 0);
     if (!decor) {
       out.fillStyle = "#000";

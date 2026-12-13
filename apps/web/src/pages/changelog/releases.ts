@@ -18,6 +18,17 @@ export interface Release {
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: "2.1.1",
+    date: "2026-12-13",
+    added: [],
+    fixed: [
+      {
+        fr: "Le plein écran s'adapte désormais à toutes les résolutions.",
+        en: "Full screen now fits every resolution.",
+      },
+    ],
+  },
+  {
     version: "2.1.0",
     date: "2026-12-12",
     added: [

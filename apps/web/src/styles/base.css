@@ -125,6 +125,12 @@ button {
   padding: 16px 40px;
 }
 
+/* The game holds the mouse: nothing here can be clicked. */
+.topbar[inert] {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -409,6 +415,22 @@ button.link {
   border-color: var(--red);
   box-shadow: 0 0 0 1px var(--red);
 }
+/* Browsers force their own light background on autofilled fields: only an inset shadow covers it. */
+.input:autofill {
+  box-shadow: inset 0 0 0 100px var(--black);
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+}
+.input:autofill:focus {
+  box-shadow:
+    0 0 0 1px var(--green),
+    inset 0 0 0 100px var(--black);
+}
+.input[aria-invalid="true"]:autofill {
+  box-shadow:
+    0 0 0 1px var(--red),
+    inset 0 0 0 100px var(--black);
+}
 .field-reveal {
   position: relative;
 }
@@ -427,7 +449,7 @@ button.link {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--black);
+  color: var(--text);
   cursor: pointer;
 }
 .field-reveal-btn:hover,

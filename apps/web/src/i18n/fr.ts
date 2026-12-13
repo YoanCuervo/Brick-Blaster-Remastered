@@ -253,7 +253,8 @@ export const fr = {
   },
   game: {
     begin: "Clique pour commencer",
-    pauseHint: "Appuie sur P pour mettre le jeu en pause",
+    pauseHint: 'Presse la touche "P" pour mettre le jeu en pause',
+    leaveHint: 'Presse la touche "ECHAP" pour sortir du jeu',
     loading: "Chargement du jeu…",
     loadFailed: "Le jeu n'a pas pu se charger.",
     fullscreen: "Plein écran",
