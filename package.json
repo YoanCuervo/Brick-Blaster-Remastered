@@ -1,6 +1,6 @@
 {
   "name": "brick-blaster-remastered",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "Faithful remake of Brick Blaster (Eclipse, 1999)",
   "type": "module",
