@@ -51,7 +51,7 @@ export function PseudoModal({ open, pseudo, onClose, onSaved }: PseudoModalProps
   }
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy="pseudo-title">
+    <Modal open={open} onClose={onClose} labelledBy="pseudo-title" closeOnScrim={false}>
       <div className="modal-head">
         <h2 id="pseudo-title" className="h2">
           {t.profile.changePseudo}
