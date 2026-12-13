@@ -38,4 +38,6 @@ L'ordre compte : l'administration passe d'abord, car le chat, les photos et le p
 
 - Mode duel de l'original, à deux sur le même écran, en local.
 - Éditeur de niveaux.
+- **Version portable du .exe** (M), suggérée par un joueur le 13/12/2026. Un `.zip` à décompresser, en plus de l'installateur, avec scores et réglages dans un dossier à côté de l'exécutable. La version installée garde ses données dans `AppData\Roaming` : une mise à jour ou une désinstallation vide le dossier du jeu. Les scores locaux restent hors du classement du site.
+- **Copie de l'installateur** (S), même retour. electron-builder en laisse une dans `AppData\Local` pour des mises à jour automatiques que le .exe n'utilise pas : la supprimer en fin d'installation.
 - Passage du .exe à Tauri, si un installeur léger devient utile.
