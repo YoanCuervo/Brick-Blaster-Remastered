@@ -6,6 +6,7 @@
 }
 
 .game-frame-card {
+  position: relative;
   padding: 10px;
 }
 
@@ -107,13 +108,6 @@
   background: var(--blue);
   font: 700 25.8px/34px var(--font-display);
 }
-.game-frame-begin-hint {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  color: var(--text);
-  font: 400 14px/20px var(--font-display);
-}
 .game-frame-begin:hover .game-frame-begin-title {
   background: var(--green);
   color: #000000;
@@ -121,6 +115,30 @@
 
 .game-frame-bar {
   flex-wrap: wrap;
+}
+.game-frame-bar[inert] {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.game-frame-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font: 400 13.2px/20px var(--font-display);
+  white-space: nowrap;
+}
+.game-frame-hints p {
+  margin: 0;
+}
+/* Out of the flow, so the card stays centred. Sizes counted in HINTS_SPACE (GameFrame.tsx). */
+.game-frame-hints-beside {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 24px);
+  width: 300px;
+  text-align: left;
 }
 .game-frame-actions {
   flex-wrap: wrap;

@@ -125,6 +125,12 @@ button {
   padding: 16px 40px;
 }
 
+/* The game holds the mouse: nothing here can be clicked. */
+.topbar[inert] {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
