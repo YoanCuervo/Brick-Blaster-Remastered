@@ -182,9 +182,10 @@ export interface MountOptions {
    */
   demo?: boolean;
   /**
-   * A canvas the page shows around the game screen, as in fullscreen: the engine draws the
-   * screen widened to its proportions, the sides filled with the current side decor while the
-   * playfield shows, black otherwise. Left alone while the page hides it.
+   * A canvas the page shows over the whole display, in fullscreen: the engine draws the game
+   * screen on it as large as it fits, the sides filled with the current side decor while the
+   * playfield shows, black otherwise. The game's own canvas stays over it, unseen, at the size
+   * of the game screen: it takes the mouse. Left alone while the page hides it.
    */
   sides?: HTMLCanvasElement;
 }
@@ -948,7 +949,7 @@ export async function mountGame(
         ctx.fillStyle = "#fff";
         ctx.font = "12px monospace";
         ctx.fillText(
-          `TPS ${stats.tps}/${TICK_RATE}  FPS ${stats.fps}  x${screen.currentScale}  [F] fullscreen  [S] stats`,
+          `TPS ${stats.tps}/${TICK_RATE}  FPS ${stats.fps}  x${+screen.currentScale.toFixed(2)}  [F] fullscreen  [S] stats`,
           8,
           476,
         );
@@ -957,8 +958,9 @@ export async function mountGame(
     },
   };
 
-  const demoView = demoOnly ? new WideView(canvas, signal) : null;
-  const sidesView = options.sides && !demoOnly ? new WideView(options.sides, signal) : null;
+  const demoView = demoOnly ? new WideView(canvas, signal, "frame") : null;
+  const sidesView =
+    options.sides && !demoOnly ? new WideView(options.sides, signal, "display") : null;
 
   /** The frame just drawn, widened to the page's views: their sides fade with the screen. */
   function present(): void {

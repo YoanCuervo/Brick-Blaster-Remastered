@@ -4,12 +4,9 @@ import { usePointerLocked } from "../hooks/usePointerLocked";
 import { useLanguage, useT } from "../i18n/language";
 import { BrickArt } from "./BrickArt";
 import { GameSettings } from "./GameSettings";
+import { SCREEN_HEIGHT, SCREEN_WIDTH, fillScale, wholeScale } from "./gameScale";
 import "./GameFrame.css";
 
-// The game's logical screen (packages/game/src/render/screen.ts), kept here so the page does
-// not load the engine just to lay itself out.
-const SCREEN_WIDTH = 640;
-const SCREEN_HEIGHT = 480;
 /** Card padding and border around the screen, both sides. */
 const CARD_CHROME = 22;
 /** The bar under the card and the gap above it. */
@@ -51,12 +48,12 @@ interface GameFrameProps {
   children?: ReactNode;
 }
 
-const fitScale = (width: number, height: number): number =>
-  Math.max(1, Math.floor(Math.min(width / SCREEN_WIDTH, height / SCREEN_HEIGHT)));
-
 type Status = "loading" | "running" | "failed";
 
-/** The game screen in its card, scaled by a whole factor, with the fullscreen control below. */
+/**
+ * The game screen in its card, scaled by a whole factor, with the fullscreen control below.
+ * Fullscreen, it fills the display, whole factor or not.
+ */
 export function GameFrame({ info, actions, game, children }: GameFrameProps) {
   const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -115,7 +112,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
     const area = rootRef.current?.parentElement;
     if (!hasGame || !area) return;
     if (document.fullscreenElement === screenRef.current) {
-      setScale(fitScale(window.innerWidth, window.innerHeight));
+      setScale(fillScale(window.innerWidth, window.innerHeight));
       return;
     }
     // From the top of the area holding the frame, which may center it: the card itself moves
@@ -123,7 +120,7 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
     const top = area.getBoundingClientRect().top + window.scrollY;
     const width = document.documentElement.clientWidth - 2 * 40 - CARD_CHROME;
     const height = window.innerHeight - top - INFO_SPACE - CARD_CHROME - BAR_SPACE - BOTTOM_SPACE;
-    const fitted = fitScale(width, height);
+    const fitted = wholeScale(width, height);
     setScale(fitted);
     // The hints take what the centred card leaves: they never weigh on the scale.
     const side = (document.documentElement.clientWidth - SCREEN_WIDTH * fitted - CARD_CHROME) / 2;
@@ -238,14 +235,9 @@ export function GameFrame({ info, actions, game, children }: GameFrameProps) {
         >
           {hasGame ? (
             <>
-              {/* Fullscreen only: the world's side decor in place of black bars, at the game's
-                  scale, under the game's own canvas. */}
-              <canvas
-                ref={sidesRef}
-                className="game-frame-sides"
-                style={{ height: size.height }}
-                aria-hidden="true"
-              />
+              {/* Fullscreen only: the whole picture, the world's side decor in place of black
+                  bars. The game's own canvas lies over it, unseen, for the mouse. */}
+              <canvas ref={sidesRef} className="game-frame-sides" aria-hidden="true" />
               <canvas
                 ref={canvasRef}
                 className="game-frame-canvas"

@@ -6,7 +6,7 @@ Scope, choices and legal: [`docs/cadrage.md`](docs/cadrage.md). Reverse-engineer
 ## Stack
 
 - Game: TypeScript + Canvas 2D + Vite, no game framework, no React.
-- 640×480 logical resolution, integer pixel scaling, optional fullscreen.
+- 640×480 logical resolution, integer pixel scaling, optional fullscreen. Website fullscreen only: the largest scale that fits, whole or not (`displayLayout` in `packages/game/src/render/demoSides.ts`).
 - Deterministic engine: fixed 60 Hz step (one tick per vertical blank of the original 60 Hz mode, §4.2), seeded RNG. Never use `Math.random()` or wall-clock time in game logic.
 - Music: chiptune3 (libopenmpt WASM), bundled locally. FLC: in-house decoder.
 - Storage: localStorage (high scores, settings). No backend in V1.
