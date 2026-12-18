@@ -1,6 +1,17 @@
 # Credits
 
-Everything here ships with the browser version and is versioned in `packages/game/src/assets/`. The Eclipse assets are not in this repository.
+## Original game (1999)
+
+Members of the Eclipse demomaker team:
+
+- Rez (Christophe Résigné): music
+- Profil (Frédéric Box): graphics
+- Hacker Croll (Marc Radermacher): code (Brick Blaster and WinEOS)
+- Light Show (Régis Vidal): code (WinEOS)
+
+Game company: Carapace (Softplace). Publisher: Média Pocket.
+
+The sections below list the free assets of the browser version: everything there ships with it and is versioned in `packages/game/src/assets/`. The Eclipse assets are not in this repository.
 
 ## Backgrounds of Space and Arcade, website only
 

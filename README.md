@@ -1,10 +1,10 @@
 # Brick Blaster Remastered
 
-Remake fidèle de **Brick Blaster**, un casse-briques français sorti en 1999 et créé par Eclipse, un groupe de la démoscène. Il se joue en ligne sur [brickblaster.fr](https://brickblaster.fr), avec compte et classements, et sous Windows 10+.
+Remake fidèle de **Brick Blaster**, un casse-briques français sorti en 1999 et créé par des membres d'Eclipse, un groupe de la démoscène. Il se joue en ligne sur [brickblaster.fr](https://brickblaster.fr), avec compte et classements, et sous Windows 10+.
 
 Le jeu était écrit à la main en assembleur x86. Les règles du remake ont été retrouvées par **rétro-ingénierie de l'exécutable** : désassemblage, lecture des routines, puis vérification sur le jeu d'origine. Le remake les reprend au pixel et au tick près, et corrige ce qui rend l'original injouable aujourd'hui : une souris saccadée et un plantage dès que le jeu perd le plein écran.
 
-> Les graphismes, sons, musiques et niveaux d'origine appartiennent à Eclipse et ne sont pas versionnés (voir [Lancer le projet](#lancer-le-projet)). Le site utilise ses propres assets libres, listés dans [`CREDITS.md`](CREDITS.md).
+> Les graphismes, sons, musiques et niveaux d'origine appartiennent à leurs auteurs et ayants droit (voir [Crédits du jeu original](#crédits-du-jeu-original)) et ne sont pas versionnés (voir [Lancer le projet](#lancer-le-projet)). Le site utilise ses propres assets libres, listés dans [`CREDITS.md`](CREDITS.md).
 
 ## L'édition de 1999
 
@@ -16,6 +16,17 @@ Brick Blaster est sorti en 1999 sur CD-ROM chez Média Pocket, dans sa collectio
 </p>
 
 <sub>Jaquette © 1999 Média Pocket, reproduite à titre documentaire.</sub>
+
+### Crédits du jeu original
+
+Membres du groupe de démomakers Eclipse :
+
+- Rez (Christophe Résigné) : musiques
+- Profil (Frédéric Box) : graphismes
+- Hacker Croll (Marc Radermacher) : code (Brick Blaster et WinEOS)
+- Light Show (Régis Vidal) : code (WinEOS)
+
+Société de jeu vidéo : Carapace (Softplace). Éditeur : Média Pocket.
 
 ## Points techniques
 
@@ -132,4 +143,4 @@ Chaque tâche a sa branche et sa pull request vers `develop`, et `main` ne reço
 
 ## Mentions légales
 
-Brick Blaster, ses graphismes, ses sons, ses musiques et ses niveaux appartiennent à Eclipse et à leurs auteurs. Ce projet est personnel et non commercial. L'installeur Windows, qui embarque les assets d'origine, est proposé dans les [releases](https://github.com/YoanCuervo/Brick-Blaster-Remastered/releases/latest). Les mentions légales du site sont sur [brickblaster.fr/mentions-legales](https://brickblaster.fr/mentions-legales).
+Brick Blaster, ses graphismes, ses sons, ses musiques et ses niveaux appartiennent à leurs auteurs et ayants droit (voir [Crédits du jeu original](#crédits-du-jeu-original)). Ce projet est personnel et non commercial. L'installeur Windows, qui embarque les assets d'origine, est proposé dans les [releases](https://github.com/YoanCuervo/Brick-Blaster-Remastered/releases/latest). Les mentions légales du site sont sur [brickblaster.fr/mentions-legales](https://brickblaster.fr/mentions-legales).

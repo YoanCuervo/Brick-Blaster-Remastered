@@ -40,14 +40,24 @@ function LegalNoticeFr() {
 
       <LegalSection title="Propriété intellectuelle">
         <p>
-          Brick Blaster est un jeu publié en 1999 par Eclipse. Le jeu, son nom, ses graphismes, ses
-          sons, ses musiques et ses niveaux appartiennent à Eclipse et à leurs auteurs.
+          Brick Blaster est un jeu sorti en 1999, réalisé par la société Carapace (Softplace) et
+          édité par Média Pocket. Il a été créé par des membres du groupe de démomakers Eclipse :
+        </p>
+        <ul>
+          <li>Rez (Christophe Résigné) : musiques</li>
+          <li>Profil (Frédéric Box) : graphismes</li>
+          <li>Hacker Croll (Marc Radermacher) : code (Brick Blaster et WinEOS)</li>
+          <li>Light Show (Régis Vidal) : code (WinEOS)</li>
+        </ul>
+        <p>
+          Le jeu, son nom, ses graphismes, ses sons, ses musiques et ses niveaux appartiennent à
+          leurs auteurs et ayants droit.
         </p>
         <p>
-          Ce site est un remake non officiel, réalisé par un amateur, sans lien avec Eclipse ni avec
-          les auteurs du jeu original, et sans but commercial. Toute personne titulaire de droits
-          sur un élément du site peut écrire à l'adresse de contact : l'élément concerné sera retiré
-          sans délai.
+          Ce site est un remake non officiel, réalisé par un amateur, sans lien avec les auteurs, le
+          studio ni l'éditeur du jeu original, et sans but commercial. Toute personne titulaire de
+          droits sur un élément du site peut écrire à l'adresse de contact : l'élément concerné sera
+          retiré sans délai.
         </p>
         <p>
           Les polices Quantico et Poppins sont distribuées sous licence SIL Open Font License et
