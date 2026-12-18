@@ -35,13 +35,23 @@ export function LegalNoticeEn() {
 
       <LegalSection title="Intellectual property">
         <p>
-          Brick Blaster is a game released in 1999 by Eclipse. The game, its name, graphics, sounds,
-          music and levels belong to Eclipse and to their authors.
+          Brick Blaster is a game released in 1999, made by the company Carapace (Softplace) and
+          published by Média Pocket. It was created by members of the Eclipse demomaker team:
+        </p>
+        <ul>
+          <li>Rez (Christophe Résigné): music</li>
+          <li>Profil (Frédéric Box): graphics</li>
+          <li>Hacker Croll (Marc Radermacher): code (Brick Blaster and WinEOS)</li>
+          <li>Light Show (Régis Vidal): code (WinEOS)</li>
+        </ul>
+        <p>
+          The game, its name, graphics, sounds, music and levels belong to their authors and rights
+          holders.
         </p>
         <p>
-          This site is an unofficial remake made by an amateur, with no link to Eclipse or to the
-          authors of the original game, and with no commercial purpose. Anyone holding rights over
-          an element of the site can write to the contact address: that element will be removed
+          This site is an unofficial remake made by an amateur, with no link to the authors, studio
+          or publisher of the original game, and with no commercial purpose. Anyone holding rights
+          over an element of the site can write to the contact address: that element will be removed
           without delay.
         </p>
         <p>
